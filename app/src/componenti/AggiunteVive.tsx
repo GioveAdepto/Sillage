@@ -1,12 +1,13 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { coda, sincronizza } from "../aggiunte";
+import { codaCorrezioni, sincronizzaCorrezioni } from "../correzioni";
 import { useDati } from "../dati";
 import { useAvviso } from "./Avvisi";
 
 /** Le aggiunte in attesa di rete (per l'avviso in Collezione). */
 export const useInAttesa = () => useSyncExternalStore(coda.ascolta, coda.leggi, coda.leggi);
 
-/** Manda le aggiunte in coda all'avvio, al ritorno della rete e quando l'app torna in primo piano; poi rilegge. */
+/** Manda le aggiunte (e le correzioni di «Correggi») in coda all'avvio, al ritorno della rete e quando l'app torna in primo piano; poi rilegge. */
 export default function AggiunteVive() {
   const { riprova } = useDati();
   const avvisa = useAvviso();
@@ -18,9 +19,15 @@ export default function AggiunteVive() {
           riprova();
         }
         rifiutate.forEach((r) => avvisa("Il database non ha accettato " + r));
+      }).then(() => sincronizzaCorrezioni()).then(({ fatte, rifiutate }) => {
+        if (fatte) {
+          avvisa(fatte === 1 ? "La correzione in attesa è arrivata." : `${fatte} correzioni in attesa sono arrivate.`);
+          riprova();
+        }
+        rifiutate.forEach((r) => avvisa("Il database non ha accettato la correzione di " + r));
       });
     const visibile = () => document.visibilityState === "visible" && vai();
-    if (coda.leggi().length) vai();
+    if (coda.leggi().length || codaCorrezioni.leggi().length) vai();
     window.addEventListener("online", vai);
     document.addEventListener("visibilitychange", visibile);
     return () => {

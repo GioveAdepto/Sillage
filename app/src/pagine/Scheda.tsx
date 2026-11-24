@@ -219,10 +219,22 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
           <button type="button" className="btn-filo" onClick={() => void condividiScheda(p)}>
             Condividi la scheda
           </button>
+          <CorreggiIl p={p} />
           <TogliDallaVetrina p={p} />
         </div>
       </div>
     </article>
+  );
+}
+
+/** «Correggi»: i dati di questo profumo come li vuoi tu, solo nella tua vetrina. */
+function CorreggiIl({ p }: { p: Profumo }) {
+  const { chi } = useDati();
+  if (!chi?.persona) return null;
+  return (
+    <Link className="btn-filo" to={"/correggi/" + p.id}>
+      Correggi
+    </Link>
   );
 }
 
@@ -374,6 +386,7 @@ function RicetteDi({ p }: { p: Profumo }) {
 export function Testata({ p, volo = false, privato = false }: { p: Profumo; volo?: boolean; privato?: boolean }) {
   const campione = privato && eCampione(p);
   const nuovo = privato && eNovita(p);
+  const corretto = privato && !!p.corretto?.length;
   return (
     <>
     <Piedistallo p={p} inVolo={volo} nomeVolo={"boccetta-" + p.id} inMano />
@@ -385,11 +398,12 @@ export function Testata({ p, volo = false, privato = false }: { p: Profumo; volo
         {concPerEsteso(p.conc)} · {p.famiglia}
         {p.genere ? ` · ${p.genere}` : ""}
       </p>
-      {nuovo || p.dupe || campione ? (
+      {nuovo || p.dupe || campione || corretto ? (
         <p className="targhe">
           {nuovo ? <span className="targa">Nuovo · dal {dataAggiunta(p)}</span> : null}
           {campione ? <span className="targa">Campione in prova</span> : null}
           {p.dupe ? <span className="targa">Copia di {p.dupe.split(" (")[0]}</span> : null}
+          {corretto ? <span className="targa corretto">Corretto da te</span> : null}
         </p>
       ) : null}
     </div>

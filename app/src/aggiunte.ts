@@ -26,7 +26,7 @@ export interface SchedaComune {
 }
 
 /** Una richiesta al ponte con tutto nel corpo (le immagini non stanno in un indirizzo), credenziali comprese. */
-async function alPonte(azione: string, campi: Record<string, string> = {}) {
+export async function alPonte(azione: string, campi: Record<string, string> = {}) {
   const r = await fetch(PONTE + "?azione=" + azione, { method: "POST", body: new URLSearchParams({ ...(await credenziali()), ...campi }) });
   let corpo: Record<string, unknown> = {};
   try {

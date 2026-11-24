@@ -43,6 +43,8 @@ più vera, correggila subito.
   `perOutfit`; stesso punteggio di Consigliami, l'outfit conta solo a pari merito); sceglierlo scrive «Oggi ho messo»
   nel diario di Sillage, e «Oggi ho messo» segnato in Sillage arriva nella Bacheca di CheMetto. Chi non ha Sillage o
   non ha profumi non vede niente. Dettagli in `ponte/LEGGIMI.md`.
+- **Correggi** (dalla scheda): ognuno corregge i propri profumi **solo per sé** (ritocchi accanto al possesso, mai
+  nell'anagrafica comune, nel foglio o nelle vetrine viste dagli altri). Dettagli in `ponte/LEGGIMI.md`.
 - **Aggiungi profumo** (Altro): si aggiunge solo da lì. Scheda nell'anagrafica comune + profumo nella vetrina di chi
   aggiunge; dalla cartolina di Fragrantica il telefono misura le barre e legge le scritte (Tesseract, gratis,
   scaricato al primo uso; niente AI a pagamento: scelta dell'utente). Dettagli in `app/LEGGIMI.md` e `ponte/LEGGIMI.md`.

@@ -73,16 +73,20 @@ export function VetrinaDi() {
   useTitolo((dati?.nome ? "La vetrina di " + dati.nome : "Una vetrina") + " · Sillage");
   const boccette = (dati?.profumi ?? []).filter((p) => !eCampione(p)),
     campioni = (dati?.profumi ?? []).filter((p) => eCampione(p));
+  // ogni riga apre la scheda pubblica del profumo: i dati comuni, mai quelli di chi lo ha
   const riga = (p: Profumo) => (
-    <li key={p.id} className="cl-riga vetrina-riga">
-      <Mini p={p} />
-      <span className="cl-mezzo">
-        <span className="cl-nome">
-          {p.name}
-          <small>{p.conc}</small>
+    <li key={p.id}>
+      <Link to={"/p/" + p.id} state={{ vetrina: { di, nome: dati?.nome ?? "" } }} className="cl-riga vetrina-riga">
+        <Mini p={p} />
+        <span className="cl-mezzo">
+          <span className="cl-nome">
+            {p.name}
+            <small>{p.conc}</small>
+          </span>
+          <span className="vetrina-marca">{p.brand}</span>
         </span>
-        <span className="vetrina-marca">{p.brand}</span>
-      </span>
+        <IconaAvanti className="vetrina-freccia" />
+      </Link>
     </li>
   );
   return (

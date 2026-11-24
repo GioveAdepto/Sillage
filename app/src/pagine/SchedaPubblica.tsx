@@ -1,4 +1,4 @@
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { useEffect, useState } from "react";
 import type { Profumo } from "../tipi";
 import { PONTE, useDati } from "../dati";
@@ -99,12 +99,18 @@ export default function SchedaPubblica({ onEntra }: { onEntra?: (modo: "entra" |
   );
 }
 
-/** In alto: chi non è entrato vede il nome dell'app; chi è entrato torna alla sua Collezione. */
+/** In alto: chi non è entrato vede il nome dell'app; chi è entrato torna alla sua Collezione, o alla vetrina da cui viene. */
 function Barra({ fuori }: { fuori: boolean }) {
+  const vetrina = (useLocation().state as { vetrina?: { di: string; nome: string } } | null)?.vetrina;
   return (
     <div className="barra">
       {fuori ? (
         <span className="pubblica-marchio">Sillage</span>
+      ) : vetrina ? (
+        <Link className="torna" to={"/vetrina/" + vetrina.di}>
+          <IconaIndietro />
+          {vetrina.nome}
+        </Link>
       ) : (
         <Link className="torna" to="/">
           <IconaIndietro />

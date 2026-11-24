@@ -20,8 +20,8 @@ Ultimo aggiornamento: 24 novembre 2026.
 
 ## Da provare dall'iPhone (l'utente)
 
-- **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate). Stagioni,
-  ml e campioni nell'app non si cambiano: per ora li corregge Claude (idea per dopo: correggere un profumo dall'app).
+- **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate): ora
+  Andreea li può sistemare da sé con «Correggi», appena pubblicato.
 - **CheMetto ▸ Oggi**: con il proprio account compare un profumo per ogni proposta; scegliendolo, «Oggi ho messo»
   arriva nel diario di Sillage. Con un account senza profumi o senza Sillage non deve vedersi niente di rotto o vuoto.
 - **Sillage ▸ Altro ▸ Aggiungi profumo**: la piramide letta da una schermata di Fragrantica esce giusta.
@@ -37,6 +37,15 @@ Ultimo aggiornamento: 24 novembre 2026.
   passi (`img` in `PASSI_CARTOLINA` / `PASSI_PIRAMIDE` di `Aggiungi.tsx`).
 
 ## In corso in altre sessioni
+
+- **Correggi e vetrine** (richiesta dell'utente del 24/11, disegno approvato): branch `correggi-e-vetrine`, non ancora
+  unito. In Sillage: «Correggi» in fondo alla scheda, solo per sé (`azione=correggi`, tabelle `ritocchi` e
+  `foto_persona`), le righe delle vetrine degli altri aprono la scheda pubblica; nel ponte `azione=profumi` per
+  CheMetto. Provato col ponte locale e nel browser. **Ordine di pubblicazione**: prima la migrazione di CheMetto
+  (`puo_vedere_profumi`), poi questo branch, poi il codice di CheMetto.
+- **CheMetto: foglio del profumo e sezione Profumi** (stessa richiesta): sessione a parte nel repo di CheMetto. Toccando
+  un profumo, ovunque, si apre un foglio dentro CheMetto (voto, durata, scia, accordi, stagioni, giorno/sera, piramide,
+  «Apri in Sillage»); nel profilo di una persona la sezione «Profumi» per partner e chi la segue.
 
 - **Grafica meno piatta** (richiesta dell'utente del 20/11): sessione a parte, branch `grafica-meno-piatta`; prima
   chiede all'utente che esperienza vuole.
