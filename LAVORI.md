@@ -16,12 +16,18 @@ Ultimo aggiornamento: 24 novembre 2026.
 | 17/11 | CheMetto: un profumo per ogni proposta di Oggi; «Oggi ho messo» nei due sensi | `8efee8f`, `d8c03dd`, `03b8618`, `02dac98` |
 | 20/11 | Scheda pubblica `#/p/<id>` (il link da CheMetto, anche senza account), guida a passi in «Aggiungi profumo» (per ora senza schermate), il ponte manda a CheMetto il numero del profumo; in CheMetto (migrazione 070 e codice) il profumo si apre in Sillage da Bacheca, proposte col partner, «Chiedi un parere» e dalla «i» del foglio dei profumi | branch `guida-e-scheda-pubblica`; CheMetto `fdc20a1` e `profumo-in-sillage` |
 | 21/11 | CheMetto (#24): fino a cinque profumi consigliati invece di tre, solo quelli validi (mai fuori stagione); il primo sempre (provato dall'iPhone il 24/11) | `fcfbab7` |
+| 24/11 | «Correggi» un profumo dalla scheda, solo per sé (con foto, piramide, boccetta/campione, ml, note; «Torna ai dati originali»; in coda senza rete); le righe delle vetrine degli altri aprono la scheda pubblica; il ponte dà a CheMetto la vetrina di una persona (`azione=profumi`, per partner e follower; migrazione 078 di CheMetto) | branch `correggi-e-vetrine` |
 | 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 
 ## Da provare dall'iPhone (l'utente)
 
-- **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate). Stagioni,
-  ml e campioni nell'app non si cambiano: per ora li corregge Claude (idea per dopo: correggere un profumo dall'app).
+- **Correggi** (24/11): da una scheda ▸ «Correggi», cambia per esempio le stagioni ▸ «Salva le correzioni»: la scheda
+  mostra «Corretto da te» e Consigliami usa i dati nuovi; in Altro ▸ Le vetrine, dall'account di un'altra persona, lo
+  stesso profumo resta con i dati originali. Poi «Torna ai dati originali». Anche senza rete (parte al ritorno).
+- **Le vetrine degli altri** (24/11): toccando una riga si apre la scheda del profumo; «indietro» torna alla vetrina.
+
+- **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate): ora
+  Andreea li può sistemare da sé con «Correggi», appena pubblicato.
 - **CheMetto ▸ Oggi**: con il proprio account compare un profumo per ogni proposta; scegliendolo, «Oggi ho messo»
   arriva nel diario di Sillage. Con un account senza profumi o senza Sillage non deve vedersi niente di rotto o vuoto.
 - **Sillage ▸ Altro ▸ Aggiungi profumo**: la piramide letta da una schermata di Fragrantica esce giusta.
@@ -37,6 +43,11 @@ Ultimo aggiornamento: 24 novembre 2026.
   passi (`img` in `PASSI_CARTOLINA` / `PASSI_PIRAMIDE` di `Aggiungi.tsx`).
 
 ## In corso in altre sessioni
+
+- **CheMetto: foglio del profumo e sezione Profumi** (richiesta del 24/11): sessione a parte nel repo di CheMetto; la
+  migrazione 078 (`puo_vedere_profumi`) è pubblicata, il codice aspetta l'ok dell'utente. Toccando
+  un profumo, ovunque, si apre un foglio dentro CheMetto (voto, durata, scia, accordi, stagioni, giorno/sera, piramide,
+  «Apri in Sillage»); nel profilo di una persona la sezione «Profumi» per partner e chi la segue.
 
 - **Grafica meno piatta** (richiesta dell'utente del 20/11): sessione a parte, branch `grafica-meno-piatta`; prima
   chiede all'utente che esperienza vuole.

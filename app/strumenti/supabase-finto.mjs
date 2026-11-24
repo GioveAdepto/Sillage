@@ -1,7 +1,8 @@
 /* Un Supabase Auth FINTO per le prove degli account (porta 8898): chiavi pubbliche, accesso con password,
    registrazione, rinnovo, uscita. Nessuna richiesta al progetto vero. Password valida per ogni email: «prova1234».
    Esporta anche firma() per le prove del ponte (token buoni, scaduti, falsi): strumenti/prova-accesso.mjs.
-   Risponde anche a segna_profumo e togli_profumo di CheMetto e le tiene da parte per le prove (/prove/chiamate).
+   Risponde anche a segna_profumo e togli_profumo di CheMetto e le tiene da parte per le prove (/prove/chiamate), e a
+   puo_vedere_profumi: di base no, sì per le coppie (chi guarda → di chi) segnate con POST /prove/permetti {da, a}.
 
    Si lancia dalla cartella app/:   node strumenti/supabase-finto.mjs
    poi il ponte locale con  --var SUPABASE_URL:http://127.0.0.1:8898  e l'app costruita con
@@ -39,7 +40,7 @@ export function firma(email, o = {}) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const rinnovi = new Map(), iscritti = new Set(), chiamate = [];
+  const rinnovi = new Map(), iscritti = new Set(), chiamate = [], permessi = new Set();
   const sessione = (email, scade) => {
     const refresh = randomUUID(); rinnovi.set(refresh, email);
     return { access_token: firma(email, { scade }), token_type: "bearer", expires_in: scade, expires_at: Math.floor(Date.now() / 1000) + scade,
@@ -58,6 +59,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     }
     // per le prove: le chiamate a segna_profumo / togli_profumo arrivate dal ponte (e le cancella)
     if (u.pathname === "/prove/chiamate") { const l = [...chiamate]; chiamate.length = 0; return manda(200, l); }
+    if (u.pathname === "/prove/permetti") { const x = JSON.parse(corpo || "{}"); permessi.add(x.da + ">" + x.a); return manda(200, { ok: true }); }
     if (!req.headers.apikey) return manda(401, { message: "No API key found in request" });
     const d = corpo ? JSON.parse(corpo) : {};
     if (u.pathname === "/auth/v1/token" && u.searchParams.get("grant_type") === "password") {
@@ -92,6 +94,14 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       chiamate.push({ rpc: rpc[1], account, apikey: req.headers.apikey, ...d });
       console.log(rpc[1] + ":", JSON.stringify(d));
       return manda(200, null);
+    }
+    // la sezione «Profumi» nel profilo: chi guarda (dal token) può vedere i profumi di p_persona?
+    if (u.pathname === "/rest/v1/rpc/puo_vedere_profumi") {
+      const token = String(req.headers.authorization || "").replace(/^Bearer /, "");
+      let account = null;
+      try { account = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).sub; } catch {}
+      if (!account) return manda(401, { message: "JWT non valido" });
+      return manda(200, account === d.p_persona || permessi.has(account + ">" + d.p_persona));
     }
     manda(404, { message: "non previsto" });
   }).listen(8898, "127.0.0.1", () => console.log("Supabase finto su " + BASE));

@@ -43,6 +43,8 @@ export interface Profumo {
   img?: string | null;
   attivo?: string | null;
   notePersonali?: string | null;
+  /** «Correggi»: le colonne che la persona ha ritoccato (solo nella sua vista) */
+  corretto?: string[] | null;
   desc?: string | null;
   fragrantica?: string | null;
   aggiunto?: string | null;

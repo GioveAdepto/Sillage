@@ -839,3 +839,24 @@
 .ag-puntini i.si {
   background: var(--ottone);
 }
+
+/* ── «Correggi»: i riquadri con una correzione si segnano in ottone ── */
+.ag-corretto {
+  position: relative;
+  padding-left: 12px;
+  border-left: 2px solid var(--ottone);
+}
+.ag-da-te {
+  color: var(--ottone-testo);
+  font-weight: 500;
+}
+.ag-gia-corretto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+.ag-gia-corretto .link-piano {
+  margin: 0;
+}

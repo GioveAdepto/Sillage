@@ -39,6 +39,8 @@ persona**. Per ora c'è una persona sola, `danilo`: la chiave, e chi legge senza
 | `schede` | un profumo per riga, uguale per tutti: le colonne di Profumi che descrivono il profumo, in `dati` (JSON) |
 | `possessi` | chi ha quale profumo: `tipo_possesso`, `formato_ml`, `num_flaconi`, `residuo_pct`, `note_personali`, `aggiunto`, `attivo`, `nuovo`, e `posto` (l'ordine delle righe nel catalogo) |
 | `foto` | le foto dei profumi aggiunti dall'app (una riga per scheda: tipo e immagine in base64), servite da `GET /api/foto/<id>` |
+| `ritocchi` | «Correggi»: le correzioni di una persona a una scheda (JSON colonna → valore, solo quelle diverse dall'anagrafica). Valgono solo nella sua vista |
+| `foto_persona` | «Correggi»: la foto propria di una persona per una scheda, servita da `GET /api/foto/<persona>/<id>` |
 | `voci` | il diario, con la colonna `persona` |
 | `tab_persona` | Layering, Consigli e ConsigliVoci di ciascuno (la tab Note resta comune, in `tabelle`) |
 | `stato` | `vista:<persona>` (il catalogo pronto per l'app), `ids:<persona>`, `colonne-profumi` (l'ordine delle colonne del foglio), la copia nel foglio |
@@ -103,12 +105,39 @@ Registrazione libera, come CheMetto (scelta dell'utente).
   Sillage fa lo stesso. La vista della persona si ricalcola subito.
 - **Le vetrine degli altri** (decisione dell'utente: agli altri si mostra solo la collezione):
   `azione=vetrine` (chi c'è e quanti profumi ha) e `azione=vetrina&di=<persona>` (i suoi profumi, **senza**
-  note personali e residuo; niente diario, layering né consigli). Le vede solo chi è entrato.
+  note personali e residuo; niente diario, layering né consigli; i dati comuni, mai i ritocchi di «Correggi»). Le
+  vede solo chi è entrato. Nell'app ogni riga apre la scheda pubblica del profumo.
 - Ognuno scrive solo sul suo: diario, residuo e possessi vanno sempre alla persona riconosciuta, mai a
   un'altra. Il foglio Google, `data/*.json` e `data/diario.enc` restano solo di Danilo; `GET /api` (senza
   account) resta la vetrina di Danilo, come prima, ma l'app non lo chiama più: chi non è entrato vede solo
   l'ingresso (`app/LEGGIMI.md`, «L'ingresso»). Lo usano gli strumenti di verifica (`--ponte`).
-- Prova di isolamento obbligatoria a ogni cambio: `app/strumenti/prova-persone.mjs` (70 controlli).
+- Prova di isolamento obbligatoria a ogni cambio: `app/strumenti/prova-persone.mjs` (oltre 100 controlli).
+
+### Correggi (ognuno per sé)
+
+Scelta dell'utente (24/11): chiunque può correggere un profumo **della sua vetrina**, e la correzione vale **solo per lui**.
+**`azione=correggi&id=…`** con l'accesso (o la chiave, per Danilo), `dati` = JSON:
+`{ scheda: {colonna: valore}, possesso: {tipo, ml, note}, foto: {tipo, dati}, originale: true }`, tutto facoltativo.
+- Le colonne della scheda (quelle di «Aggiungi profumo»; mai `id`, `img` o quelle del possesso) vanno in `ritocchi`,
+  **solo se diverse** dall'anagrafica comune: `schede` non cambia mai. La foto va in `foto_persona` e il ritocco
+  `img` punta lì. Boccetta o campione, ml e note personali vanno nel suo `possessi` (solo i campi mandati).
+- `originale: true` («Torna ai dati originali») toglie prima ritocchi e foto; boccetta, ml e note restano.
+  Rimandarla uguale dà lo stesso risultato: la coda dell'app la può reinviare.
+- Dove valgono: nella **vista** della persona (`vista()` mette i ritocchi sopra le sue righe e dice all'app `corretto`:
+  le colonne cambiate), quindi nell'app, in Consigliami, Numeri e nei suoi consigli in CheMetto. **Non** valgono nella
+  scheda pubblica, nelle vetrine viste dagli altri, in `azione=profumi`, nella copia nel foglio né in `azione=modifica`
+  (`leggiTabsPersona` tiene i ritocchi fuori dalle tab). `data/*.json` è la vista di Danilo (`GET /api`): ha i suoi ritocchi.
+- Rifiuta un profumo che non è nella propria vetrina. Prova: `app/strumenti/prova-persone.mjs`.
+
+### CheMetto: la vetrina di una persona
+
+Scelta dell'utente (24/11): in CheMetto, nel profilo di una persona, la sezione «Profumi», per il **partner e chi la
+segue**. **`azione=profumi&account=<uuid CheMetto>&accesso=<token di chi guarda>`**: se chi guarda non è la persona,
+il ponte chiede a CheMetto `puo_vedere_profumi(p_persona)` col token di chi guarda (migrazione di CheMetto).
+Risponde `{ok, nome, profumi: [{id, marca, nome, conc, campione, img}]}` con i dati comuni (mai note, residuo,
+ritocchi), oppure `{nessuno: true, motivo: "non-permesso" | "non-in-sillage"}`, o `{errore}` (accesso mancante o
+scaduto, CheMetto che non risponde). Toccando un profumo CheMetto apre il suo foglio con `azione=scheda`. Prova:
+`app/strumenti/prova-persone.mjs` (il Supabase finto dice sì solo alle coppie segnate con `POST /prove/permetti`).
 
 ### Aggiungi profumo
 
@@ -217,7 +246,9 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
 | `POST /api?azione=catalogo` | tutte le schede (per «Aggiungi profumo»), con l'accesso o la chiave |
 | `POST /api?azione=possesso&op=aggiungi\|togli&id=…` (`tipo`, `ml`) | aggiunge una scheda già in Sillage o la toglie («Togli dalla vetrina») dalla propria vetrina |
 | `POST /api?azione=aggiungi` (`dati` = JSON) | un profumo: scheda comune (nuova o già in Sillage) + nella propria vetrina; con la chiave e `per=<persona>`, nella vetrina di quella persona |
-| `GET /api/foto/<id>.<ext>` | la foto di un profumo aggiunto dall'app |
+| `GET /api/foto/<id>.<ext>` | la foto di un profumo aggiunto dall'app (`/api/foto/<persona>/<id>.<ext>`: la foto di «Correggi») |
+| `POST /api?azione=correggi&id=…` (`dati` = JSON) | «Correggi»: le correzioni di un proprio profumo, solo per sé |
+| `POST /api?azione=profumi&account=…` | per CheMetto: la vetrina di un account, a sé, al partner e a chi lo segue (con l'accesso di chi guarda) |
 | `POST /api?azione=consiglio` (`situazione`, `quando`, `fuso`, `lat`, `lon`, `colori`) | il profumo per l'outfit di CheMetto e «Oggi ho messo», con l'accesso; `nessuno` per chi non è in Sillage |
 | `POST /api?azione=scheda&id=…` | la scheda pubblica di un profumo, **senza account** (il link da CheMetto): solo i dati comuni |
 | `POST /api?azione=vetrine` · `azione=vetrina&di=…` | chi c'è in Sillage · la sua collezione senza dati privati, per chi è entrato |

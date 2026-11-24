@@ -150,3 +150,60 @@ export function dubbi(m: Modulo, accordiMisurati?: number): Record<string, strin
     d.accordi = `Ho misurato ${accordiMisurati} barre ma letto ${nomi} nomi: controllali sulla cartolina.`;
   return d;
 }
+
+// ── «Correggi» ──
+/** Il modulo già compilato con i dati di un profumo della vetrina (quelli che si vedono, ritocchi compresi). */
+export function moduloDa(p: Profumo): Modulo {
+  const forze = String(p.accordi_forza ?? "").split("|");
+  const accordi = (p.accordi ?? []).map((nome, i) => ({ nome, forza: forze[i]?.trim() ?? "" }));
+  while (accordi.length < 5) accordi.push({ nome: "", forza: "" });
+  const testo = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
+  const livello = (k: string) => {
+    const m = new RegExp(k + ":\s*([^·]*)", "i").exec(p.note ?? "");
+    return m ? m[1].split(",").map((x) => x.trim()).filter(Boolean) : [];
+  };
+  return {
+    nome: p.name ?? "",
+    marchio: p.brand ?? "",
+    conc: p.conc ?? "",
+    genere: p.genere ?? "",
+    voto: p.rating ? String(p.rating).replace(".", ",") : "",
+    voti: testo(p.voti),
+    durata: testo(p.longevita),
+    scia: p.sillage ?? "",
+    accordi,
+    stagioni: {
+      inverno: testo(p.stagioni?.inverno),
+      primavera: testo(p.stagioni?.primavera),
+      estate: testo(p.stagioni?.estate),
+      autunno: testo(p.stagioni?.autunno)
+    },
+    giorno: testo(p.giornoPct),
+    occasioni: OCCASIONI.filter((o) => p[o] === "si" || p[o] === "si-mod"),
+    colore: p.colore ?? "verde",
+    famiglia: p.famiglia ?? "",
+    note: p.noteElenco ?? [],
+    piramide: { testa: livello("testa"), cuore: livello("cuore"), fondo: livello("fondo") },
+    fragrantica: p.fragrantica ?? ""
+  };
+}
+
+/** Le colonne cambiate fra due moduli: solo quelle vanno al ponte, così i campi non toccati restano come sono. */
+export function colonneCambiate(prima: Modulo, dopo: Modulo): Record<string, string> {
+  const a = scheda(prima), b = scheda(dopo);
+  return Object.fromEntries(Object.entries(b).filter(([k, v]) => a[k] !== v));
+}
+
+/** Le colonne di ogni riquadro del modulo: un riquadro con una colonna corretta si segna in ottone. */
+export const RIQUADRI: Record<string, string[]> = {
+  profumo: ["profumo", "marchio", "concentrazione", "genere", "rating", "voti", "longevita_h", "sillage"],
+  accordi: ["accordi", "accordi_forza"],
+  stagioni: [...STAG, "stagione"],
+  giorno: ["giorno_pct", "momento"],
+  occasioni: [...OCCASIONI],
+  carattere: ["colore", "famiglia", "fragrantica"],
+  piramide: ["piramide", "note"],
+  foto: ["img"]
+};
+export const riquadroCorretto = (corretto: readonly string[] | null | undefined, riquadro: string) =>
+  !!corretto?.some((c) => RIQUADRI[riquadro]?.includes(c));

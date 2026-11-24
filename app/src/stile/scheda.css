@@ -199,6 +199,12 @@
   text-transform: uppercase;
   color: var(--ottone-testo);
 }
+/* «Corretto da te»: piena, perché si distingua dalle altre */
+.targa.corretto {
+  background: var(--ottone-pieno);
+  color: var(--su-inchiostro);
+  border-color: var(--ottone-pieno);
+}
 
 .misure {
   display: grid;

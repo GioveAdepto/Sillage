@@ -81,9 +81,11 @@ src/diario/coda.ts       il diario e la coda delle scritture (niente React: lo u
 src/diario/uso.tsx       useDiario, l'invio al ritorno della rete, useSegna
 src/diario/pezzi.tsx     «Lo metto oggi», occasione e momento di una voce, «Su di te»
 src/aggiunte.ts          «Aggiungi profumo»: le chiamate al ponte e la coda delle aggiunte senza rete
+src/correzioni.ts        «Correggi»: la correzione di un proprio profumo e la sua coda senza rete
 src/cartolina/           misura.ts (le barre della cartolina), boccetta.ts (il ritaglio scontornato), immagini.ts
                          (aprire e rimpicciolire nel telefono), scontorna.ts (una foto propria, @imgly), proposte.ts
-                         (dal modulo alle colonne del catalogo, stagione/momento/colore/occasioni proposti),
+                         (dal modulo alle colonne del catalogo, stagione/momento/colore/occasioni proposti; per
+                         «Correggi» moduloDa, colonneCambiate e i riquadri corretti),
                          scritte.ts (le zone da leggere e come capire il testo letto), lettore.ts (Tesseract,
                          scaricato al primo uso; finto con VITE_LETTORE=finto)
 src/meteo-contesto.tsx   il meteo per tutta l'app (useMeteo): Consigliami e il filtro «Adesso»
@@ -96,7 +98,7 @@ src/componenti/          Guscio, Icone, Piedistallo (con la boccetta presa in ma
                          VersioneNuova, Avvisi, Ruota (degli accordi), Righe (sezioni, classifiche),
                          Tessera (profumo che porta alla teca), GuidaPassi (la guida con le schermate di Aggiungi profumo), pezzi comuni (Boccetta, Mini, meno movimento),
                          dalPonte (le letture dal ponte delle vetrine degli altri)
-src/pagine/              Collezione, Scheda (con Testata e DatiComuni, usati anche dalla scheda pubblica), SchedaPubblica, Consigliami, Diario, Numeri, Layering, Guida, Acquisti, Confronta,
+src/pagine/              Collezione, Scheda (con Testata e DatiComuni, usati anche dalla scheda pubblica), SchedaPubblica, Correggi (usa i pezzi di Aggiungi), Consigliami, Diario, Numeri, Layering, Guida, Acquisti, Confronta,
                          Vetrine (e la vetrina di un altro), Impostazioni, Altro, Segnaposto (pagina non trovata)
 src/stile/               token.css (tutti i colori, chiaro e scuro), base, collezione, scheda, consigliami, diario,
                          viste, rifiniture (vetrina, luce sul vetro, esame, avviso, cassetto), pagine
@@ -158,8 +160,9 @@ Barra in basso con cinque voci: Collezione, Consigliami, Diario, Numeri, Altro.
 | `#/profumo/24` | **Scheda**: piedistallo col faretto, voto/durata/sillage, «Lo metto oggi» (con occasione e momento, e il link all'appunto), piramide, accordi con la forza, stagioni (quella di ora in ottone), giorno e sera, uso, note personali, «Su di te» (dagli appunti), racconto, parentele (copia di…), somiglia a, layering, formato e residuo da toccare, link a Fragrantica, «Confronta con…», «Condividi la scheda». La boccetta vola dalla teca al piedistallo (View Transition), ci ondeggia come presa in mano e, toccata, si guarda da vicino | fatta |
 | `#/p/24` | **Scheda pubblica** (il link da CheMetto): si apre **anche senza account**, da sola, senza barra né vetrina dietro. Solo i dati comuni (`azione=scheda` del ponte, senza credenziali): foto, voto, durata, scia, piramide, accordi, stagioni, giorno e sera, uso, racconto, link a Fragrantica; mai di chi è, note personali, residuo o diario. Senza account in fondo «Vuoi la tua vetrina?» con «Entra» e «Registrati»: portano all'ingresso («Torna alla scheda del profumo»), e dopo l'accesso si torna qui. Chi è entrato e ha il profumo va dritto alla sua scheda (`#/profumo/24`); chi non ce l'ha vede questa con «Mettilo nella mia vetrina» (`#/aggiungi?id=24`, che apre subito quel profumo). Sull'iPhone il link da CheMetto si apre in Safari, che non ha l'accesso dell'app installata: la prima volta si entra anche lì | fatta (17-20/11) |
 | `#/aggiungi` | **Aggiungi profumo**: cerca per nome tra le schede di Sillage (se c'è: boccetta o campione, ml, note, «Metti in vetrina»); se no, la cartolina di Fragrantica ▸ dati da controllare (in ambra quello che non torna) ▸ foto ▸ piramide facoltativa ▸ Salva. Vedi «Aggiungi profumo» | fatta |
+| `#/correggi/24` | **Correggi** (dalla scheda, solo chi è entrato, solo i propri profumi): lo stesso modulo di Aggiungi profumo già compilato, più la foto, la piramide, boccetta o campione, ml e note. Vale **solo per te** (Consigliami, Numeri, i tuoi consigli in CheMetto); gli altri e la scheda pubblica restano con i dati originali. Al ponte va solo quello che è cambiato; i riquadri con una correzione sono segnati in ottone («corretto da te») e sulla scheda compare la targa «Corretto da te». «Torna ai dati originali» toglie le correzioni e la foto (boccetta, ml e note restano). Senza rete la correzione aspetta in coda (`src/correzioni.ts`) e parte al ritorno della rete, unita alle altre dello stesso profumo | fatta (24/11) |
 | `#/altro` | **Altro**: indice di Aggiungi profumo, Layering, Guida, Acquisti, Confronta, Le vetrine, Impostazioni, e da dove arrivano i dati | fatta |
-| `#/vetrine`, `#/vetrina/p…` | **Le vetrine**: le altre persone di Sillage e la collezione di ciascuna, in sola lettura | fatta (account, tappa 4) |
+| `#/vetrine`, `#/vetrina/p…` | **Le vetrine**: le altre persone di Sillage e la collezione di ciascuna, in sola lettura, con i dati comuni (mai le correzioni di chi le ha fatte). Ogni riga apre la scheda pubblica del profumo (`#/p/<id>`, «indietro» torna a quella vetrina); se il profumo è anche tuo, la tua scheda | fatta (account, tappa 4; righe toccabili 24/11) |
 | `#/consigliami?quando=domani&occ=ufficio` | **Consigliami**: oggi, stasera o domani e l'occasione (nell'indirizzo); ora, aria, cielo e stagione; la prima scelta sul piedistallo con i motivi (I., II.… a favore, «ma» contro), «Se vuoi osare, con…» (la ricetta di layering, con «Lo faccio») e «Lo metto oggi»; quattro alternative coi tre motivi più forti e «Lo metto»; le ore sulla pelle; «Mai indossati, se vuoi riscoprirli»; il pulsante per il meteo di dove sei | fatta (tappe 2 e 3) |
 | `#/diario?mese=2026-11&giorno=2026-11-12` | **Diario**: il mese con le boccette nei giorni, il giorno scelto (aggiungi un profumo o un layering, togli, occasione e momento, appunto con voto), la cronologia | fatta (tappa 3) |
 | `#/diario?vista=settimana` | **La settimana**: un suggerimento al giorno da lunedì a domenica, con l'occasione da cambiare e «Lo metto» per oggi; i giorni passati dicono cosa hai messo | fatta (tappa 3) |
@@ -438,7 +441,9 @@ suoi; non legge né tocca niente di Danilo; vede la sua vetrina senza note perso
 lavori di Claude; la vetrina pubblica di Danilo resta identica. In più il profumo per CheMetto (`azione=consiglio`):
 chi non è in Sillage (o ha un accesso falso) riceve `nessuno` senza errore, chi non ha profumi nessun consiglio,
 ognuno solo i suoi profumi e il suo «Oggi ho messo»; la scheda pubblica (`azione=scheda`) senza entrare, di un
-profumo di Danilo e di uno di lei, senza i dati di chi lo ha; un «Oggi ho messo» segnato nell'app di Sillage va nella
+profumo di Danilo e di uno di lei, senza i dati di chi lo ha; «Correggi» (`azione=correggi`) solo nella vista di lei, mai per
+Danilo, la scheda pubblica o la vetrina vista dagli altri, con la sua foto e «Torna ai dati originali»; la vetrina per
+CheMetto (`azione=profumi`) a sé, col permesso finto (`POST /prove/permetti` sul Supabase finto) e senza; un «Oggi ho messo» segnato nell'app di Sillage va nella
 Bacheca di CheMetto (il Supabase finto registra `segna_profumo` e `togli_profumo`; ponte locale con
 `--var CHEMETTO_CHIAVE_PUBBLICA:finta`), quelli di CheMetto (`da=chemetto`), della chiave o di giorni lontani no. Nell'app: Impostazioni ▸ Registrati (password
 di ogni email nel Supabase finto: `prova1234`), vetrina vuota, Altro ▸ Le vetrine, «Togli dalla vetrina».
