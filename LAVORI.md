@@ -16,9 +16,12 @@ Ultimo aggiornamento: 24 novembre 2026.
 | 17/11 | CheMetto: un profumo per ogni proposta di Oggi; «Oggi ho messo» nei due sensi | `8efee8f`, `d8c03dd`, `03b8618`, `02dac98` |
 | 20/11 | Scheda pubblica `#/p/<id>` (il link da CheMetto, anche senza account), guida a passi in «Aggiungi profumo» (per ora senza schermate), il ponte manda a CheMetto il numero del profumo; in CheMetto (migrazione 070 e codice) il profumo si apre in Sillage da Bacheca, proposte col partner, «Chiedi un parere» e dalla «i» del foglio dei profumi | branch `guida-e-scheda-pubblica`; CheMetto `fdc20a1` e `profumo-in-sillage` |
 | 21/11 | CheMetto (#24): fino a cinque profumi consigliati invece di tre, solo quelli validi (mai fuori stagione); il primo sempre (provato dall'iPhone il 24/11) | `fcfbab7` |
+| 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate). Stagioni,
+  ml e campioni nell'app non si cambiano: per ora li corregge Claude (idea per dopo: correggere un profumo dall'app).
 - **CheMetto ▸ Oggi**: con il proprio account compare un profumo per ogni proposta; scegliendolo, «Oggi ho messo»
   arriva nel diario di Sillage. Con un account senza profumi o senza Sillage non deve vedersi niente di rotto o vuoto.
 - **Sillage ▸ Altro ▸ Aggiungi profumo**: la piramide letta da una schermata di Fragrantica esce giusta.
@@ -32,14 +35,6 @@ Ultimo aggiornamento: 24 novembre 2026.
   schermate dell'utente** (scheda nell'app Fragrantica, dopo Condividi, foglio con «Salva immagine», la piramide), in
   `C:\Projects\Sillage\SchedeProfumiFragrantica\guida`: poi vanno rimpicciolite in `app/public/img/guida/` e messe nei
   passi (`img` in `PASSI_CARTOLINA` / `PASSI_PIRAMIDE` di `Aggiungi.tsx`).
-
-## Profumi di Andreea (24/11)
-
-- Richiesta dell'utente: aggiungere alla vetrina di Andreea (`pcni975`) i profumi delle cartoline «_Andreea» (Light
-  Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris) e Fatenah di Arabian Oud. Fatenah non ha la
-  cartolina (2 voti su Fragrantica): dati dalle schermate in `SchedeProfumiFragranticaFatenah` (barre misurate al
-  pixel) e da Parfumo (voto 8,5/10 su 5); stagioni stimate dalla recensione. Serve il ponte con `per=<persona>`
-  (branch `profumi-di-andreea`): aspetta il via libera per `main`, poi le aggiunte.
 
 ## In corso in altre sessioni
 
