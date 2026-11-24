@@ -33,6 +33,14 @@ Ultimo aggiornamento: 24 novembre 2026.
   `C:\Projects\Sillage\SchedeProfumiFragrantica\guida`: poi vanno rimpicciolite in `app/public/img/guida/` e messe nei
   passi (`img` in `PASSI_CARTOLINA` / `PASSI_PIRAMIDE` di `Aggiungi.tsx`).
 
+## Profumi di Andreea (24/11)
+
+- Richiesta dell'utente: aggiungere alla vetrina di Andreea (`pcni975`) i profumi delle cartoline «_Andreea» (Light
+  Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris) e Fatenah di Arabian Oud. Fatenah non ha la
+  cartolina (2 voti su Fragrantica): dati dalle schermate in `SchedeProfumiFragranticaFatenah` (barre misurate al
+  pixel) e da Parfumo (voto 8,5/10 su 5); stagioni stimate dalla recensione. Serve il ponte con `per=<persona>`
+  (branch `profumi-di-andreea`): aspetta il via libera per `main`, poi le aggiunte.
+
 ## In corso in altre sessioni
 
 - **Grafica meno piatta** (richiesta dell'utente del 20/11): sessione a parte, branch `grafica-meno-piatta`; prima
@@ -45,8 +53,12 @@ Ultimo aggiornamento: 24 novembre 2026.
 - Branch vecchi del 5/11 mai uniti, con un commit ciascuno:
   - `no-zoom`: niente zoom nell'app installata, ma tocca solo l'app di prima. L'app nuova oggi si può
     ingrandire (`app/index.html`, viewport): chiedere all'utente se vuole lo stesso anche lì.
-  - `date-asad-angelsear`: date d'ingresso di Asad e ANGELSEAR scambiate, sulle code di allora
-    (`data/aggiunte.json`, `data/correzioni.json`). Controllare nel database se le date sono giuste; poi cancellarlo.
+  - `date-asad-angelsear`: **corrette nel database il 21/11** (Asad 5 settembre, ANGELSEAR 14 agosto, verificate nella
+    storia del repo; `data/correzioni.json`). Il branch si può cancellare: va fatto a mano, il sistema blocca la
+    cancellazione di un branch non unito.
+- 78 branch già uniti in `main` cancellati da GitHub il 21/11 (l'elenco coi commit è nelle note della sessione).
+- `cloudflare/workers-autoconfig`: branch automatico di Cloudflare di aprile, vuoto (tutto già in `main`); si può
+  cancellare a mano.
 - L'app di prima nella radice (`index.html`, `js/`, `css/`, `sw.js`): serve ai confronti automatici e per tornare
   indietro; quando non servirà più si può togliere.
 

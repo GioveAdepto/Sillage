@@ -14,7 +14,8 @@
      POST /api?azione=catalogo         tutte le schede, per «Aggiungi profumo» (accesso o chiave)
      POST /api?azione=possesso&op=aggiungi|togli&id[&tipo&ml]  aggiungi una scheda già in Sillage / «Togli dalla vetrina» (accesso o chiave)
      POST /api?azione=vetrine          chi c'è in Sillage; azione=vetrina&di=… la sua collezione, senza privati
-     POST /api?azione=aggiungi         un profumo nuovo (dati=JSON): scheda comune + nella propria vetrina (accesso o chiave)
+     POST /api?azione=aggiungi         un profumo nuovo (dati=JSON): scheda comune + nella propria vetrina (accesso o chiave);
+                                       con la chiave e per=<persona>, nella vetrina di quella persona (lo fa Claude, su richiesta)
      POST /api?azione=consiglio        il profumo per l'outfit di CheMetto, col consiglio di Consigliami (accesso)
      POST /api?azione=scheda&id        la scheda pubblica di un profumo, senza account: solo i dati comuni (link da CheMetto)
      GET  /api/foto/<id>.webp          la foto di un profumo aggiunto dall'app
@@ -981,7 +982,16 @@ async function rispondi(request, env, ctx) {
     if (azione === "vetrine") return json(await vetrine(db));
     if (azione === "vetrina") return json(await vetrina(db, p.get("di")));
     if (azione === "aggiungi") {
-      const esito = await aggiungi(db, chi.persona, p);
+      /* Claude, con la chiave di servizio, può aggiungere un profumo nella vetrina di un'altra persona quando l'utente
+         lo chiede (per=<persona>): la scheda va nell'anagrafica comune come sempre, il possesso a quella persona.
+         Con l'accesso di un account `per` non conta: ognuno aggiunge solo a sé. */
+      let persona = chi.persona;
+      if (p.get("per") && chi.da === "chiave") {
+        const altra = await db.prepare("SELECT id FROM persone WHERE id = ?").bind(String(p.get("per"))).first();
+        if (!altra) return json({ errore: "persona sconosciuta: " + p.get("per") });
+        persona = altra.id;
+      }
+      const esito = await aggiungi(db, persona, p);
       if (esito.ok && !esito.gia) copiaDopo(env, ctx);
       return json(esito);
     }

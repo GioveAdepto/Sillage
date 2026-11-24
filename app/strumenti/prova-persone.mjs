@@ -85,6 +85,24 @@ verifica("vetrina di nessuno", /sconosciuta/.test((await post("azione=vetrina&di
 verifica("le vetrine senza essere entrati: no", /^chiave/.test((await post("azione=vetrine")).errore || ""));
 verifica("il catalogo senza essere entrati: no", /^chiave/.test((await post("azione=catalogo")).errore || ""));
 
+// Claude, con la chiave e per=<persona>, aggiunge un profumo nella vetrina di un'altra persona (su richiesta dell'utente)
+{
+  const nuovo = (nome, cliente) => JSON.stringify({ cliente, scheda: { marchio: "Prova Per", profumo: nome, concentrazione: "EDP" }, possesso: { tipo: "full", ml: 50, note: "" } });
+  const danPrimaPer = (await post("azione=leggi", D)).profumi.length, leiPrimaPer = (await post("azione=leggi", L)).profumi.length;
+  r = await post("azione=aggiungi", { chiave: "prova", per: P, dati: nuovo("Per lei", "per-1") });
+  verifica("con la chiave e per=lei: aggiunto", r.ok === true && r.nuovo === true, J(r));
+  const idPer = r.id;
+  const lei2 = (await post("azione=leggi", L)).profumi, dan2 = (await post("azione=leggi", D)).profumi;
+  verifica("…nella vetrina di lei", lei2.length === leiPrimaPer + 1 && lei2.some((x) => x.id === idPer && x.formatoMl === 50), J(lei2.map((x) => x.id)));
+  verifica("…e non in quella di Danilo", dan2.length === danPrimaPer && !dan2.some((x) => x.id === idPer));
+  verifica("con la chiave e una persona che non c'è: no", /sconosciuta/.test((await post("azione=aggiungi", { chiave: "prova", per: "pzzzzzz", dati: nuovo("Nessuno", "per-2") })).errore || ""));
+  r = await post("azione=aggiungi", { ...L, per: "danilo", dati: nuovo("Da lei", "per-3") });
+  const dan3 = (await post("azione=leggi", D)).profumi;
+  verifica("con l'accesso di lei, per=danilo non conta: va a lei", r.ok === true && !dan3.some((x) => x.id === r.id) && (await post("azione=leggi", L)).profumi.some((x) => x.id === r.id), J(r));
+  // via le prove, per non cambiare i conti dopo
+  for (const id of [idPer, r.id]) await post("azione=possesso&op=togli&id=" + id, L);
+}
+
 // La scheda pubblica (il link da CheMetto, #/p/…): senza essere entrati, solo i dati comuni di un profumo
 const suoi = (await post("azione=leggi", L)).profumi;
 for (const x of [danPrima.profumi[0], suoi[0]]) {

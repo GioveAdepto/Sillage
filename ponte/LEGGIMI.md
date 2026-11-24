@@ -127,6 +127,10 @@ comune** (senza approvazione); mai nella vetrina degli altri.
   - **se è nuova**: l'id lo dà il ponte (il più alto + 1, riprova se due aggiunte arrivano insieme); il possesso va
     in fondo alla vetrina di chi aggiunge con `aggiunto` = oggi e `nuovo` = si. Risponde `{ok, id, nuovo: true}`.
   - `possesso`: `{tipo: "full"|"campione", ml, note}`.
+  - **Per un'altra persona** (`per=<persona>`, solo con la chiave di servizio): Claude aggiunge il profumo nella vetrina
+    di quella persona quando l'utente lo chiede (per esempio dalle cartoline salvate per lei). La scheda va nell'anagrafica
+    comune come sempre; il possesso a quella persona, mai a Danilo. Con l'accesso di un account `per` non conta: ognuno
+    aggiunge solo a sé. Prova: `app/strumenti/prova-persone.mjs`.
   - `foto` (facoltativa): `{tipo: "image/webp"|"image/png"|"image/jpeg", dati: base64}`, al più ~1 MB; va nella
     tabella **`foto`** (una riga per scheda, base64) e la colonna `img` diventa `api/foto/<id>.<ext>?v=<ora>`.
     Le 41 foto di prima restano in `app/public/img/`.
@@ -212,7 +216,7 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
 | `POST /api?azione=registrati&nome=…` | un account nuovo diventa una persona con la vetrina vuota, con l'accesso |
 | `POST /api?azione=catalogo` | tutte le schede (per «Aggiungi profumo»), con l'accesso o la chiave |
 | `POST /api?azione=possesso&op=aggiungi\|togli&id=…` (`tipo`, `ml`) | aggiunge una scheda già in Sillage o la toglie («Togli dalla vetrina») dalla propria vetrina |
-| `POST /api?azione=aggiungi` (`dati` = JSON) | un profumo: scheda comune (nuova o già in Sillage) + nella propria vetrina |
+| `POST /api?azione=aggiungi` (`dati` = JSON) | un profumo: scheda comune (nuova o già in Sillage) + nella propria vetrina; con la chiave e `per=<persona>`, nella vetrina di quella persona |
 | `GET /api/foto/<id>.<ext>` | la foto di un profumo aggiunto dall'app |
 | `POST /api?azione=consiglio` (`situazione`, `quando`, `fuso`, `lat`, `lon`, `colori`) | il profumo per l'outfit di CheMetto e «Oggi ho messo», con l'accesso; `nessuno` per chi non è in Sillage |
 | `POST /api?azione=scheda&id=…` | la scheda pubblica di un profumo, **senza account** (il link da CheMetto): solo i dati comuni |
