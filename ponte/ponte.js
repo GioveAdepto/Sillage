@@ -317,7 +317,8 @@ async function profumiDiAccount(env, db, p, url) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(account)) return { errore: "richiesta non valida" };
   const token = String(p.get("accesso") || "").trim();
   const a = await verificaAccesso(env, token);
-  if (!a.account) return { errore: "accesso " + (a.errore || "mancante") + ": rientra nell'account" };
+  // come per il consiglio: un accesso scaduto o mancante non è un errore, CheMetto riprova col token rinnovato
+  if (!a.account) return { nessuno: true, motivo: motivoNessuno(token ? { accessoNonValido: a.errore || "non valido" } : {}) };
   if (a.account !== account) {
     if (!env.SUPABASE_URL || !env.CHEMETTO_CHIAVE_PUBBLICA) return { errore: "CheMetto non raggiungibile ora" };
     const r = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/puo_vedere_profumi", {
