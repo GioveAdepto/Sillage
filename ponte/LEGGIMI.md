@@ -135,8 +135,9 @@ Scelta dell'utente (24/11): in CheMetto, nel profilo di una persona, la sezione 
 segue**. **`azione=profumi&account=<uuid CheMetto>&accesso=<token di chi guarda>`**: se chi guarda non è la persona,
 il ponte chiede a CheMetto `puo_vedere_profumi(p_persona)` col token di chi guarda (migrazione di CheMetto).
 Risponde `{ok, nome, profumi: [{id, marca, nome, conc, campione, img}]}` con i dati comuni (mai note, residuo,
-ritocchi), oppure `{nessuno: true, motivo: "non-permesso" | "non-in-sillage"}`, o `{errore}` (accesso mancante o
-scaduto, CheMetto che non risponde). Toccando un profumo CheMetto apre il suo foglio con `azione=scheda`. Prova:
+ritocchi), oppure `{nessuno: true, motivo}`: `"non-permesso"`, `"non-in-sillage"`, o come per il consiglio
+`"senza-accesso"`, `"accesso-scaduto"` (CheMetto rinnova il token e riprova), `"accesso-non-valido"`; `{errore}` solo se
+CheMetto non risponde. Toccando un profumo CheMetto apre il suo foglio con `azione=scheda`. Prova:
 `app/strumenti/prova-persone.mjs` (il Supabase finto dice sì solo alle coppie segnate con `POST /prove/permetti`).
 
 ### Aggiungi profumo

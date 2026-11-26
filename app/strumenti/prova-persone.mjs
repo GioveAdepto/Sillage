@@ -259,7 +259,12 @@ const contoD = accountDi("danilo@esempio.it");
   const soloCM = firma("solo-chemetto@esempio.it");
   r = await post("azione=profumi", { account: accountDi("solo-chemetto@esempio.it"), accesso: soloCM });
   verifica("CheMetto: chi non è in Sillage: nessuno, senza errore", r.nessuno === true && r.motivo === "non-in-sillage", J(r));
-  verifica("CheMetto: senza accesso: no", /^accesso/.test((await post("azione=profumi", { account: contoLei })).errore || ""));
+  r = await post("azione=profumi", { account: contoLei });
+  verifica("CheMetto: senza accesso: nessuno «senza-accesso», senza errore", r.nessuno === true && r.motivo === "senza-accesso" && !r.errore, J(r));
+  r = await post("azione=profumi", { account: contoLei, accesso: firma("danilo@esempio.it", { scade: -60 }) });
+  verifica("CheMetto: accesso scaduto: nessuno «accesso-scaduto» (CheMetto rinnova e riprova)", r.nessuno === true && r.motivo === "accesso-scaduto", J(r));
+  r = await post("azione=profumi", { account: contoLei, accesso: "non.un.token" });
+  verifica("CheMetto: accesso falso: nessuno «accesso-non-valido»", r.nessuno === true && r.motivo === "accesso-non-valido", J(r));
   verifica("CheMetto: account non valido: no", /non valida/.test((await post("azione=profumi", { account: "danilo", accesso: lei })).errore || ""));
 
   // «Torna ai dati originali»: via ritocchi e foto; boccetta o campione, ml e note restano sue
