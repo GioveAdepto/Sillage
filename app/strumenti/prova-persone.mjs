@@ -1,6 +1,6 @@
 /* Prove della seconda persona e dell'isolamento sul ponte LOCALE (127.0.0.1:8787, chiave «prova») con il
    Supabase FINTO (8898): registrazione, vetrina vuota, catalogo comune, possesso (per «Aggiungi profumo»), diario e residuo propri,
-   vetrine degli altri senza i dati privati, e soprattutto che una persona non legga né scriva niente di un'altra.
+   vetrine degli altri senza i dati privati, «Correggi» solo per sé, la vetrina per CheMetto, e soprattutto che una persona non legga né scriva niente di un'altra.
    Mai contro il ponte pubblicato. Su un database locale nuovo (app/LEGGIMI.md, «Provare gli account»). */
 import { firma, accountDi } from "./supabase-finto.mjs";
 const U = process.env.PONTE_LOCALE || "http://127.0.0.1:8787/api"; // su un'altra porta: PONTE_LOCALE=…
@@ -85,6 +85,34 @@ verifica("vetrina di nessuno", /sconosciuta/.test((await post("azione=vetrina&di
 verifica("le vetrine senza essere entrati: no", /^chiave/.test((await post("azione=vetrine")).errore || ""));
 verifica("il catalogo senza essere entrati: no", /^chiave/.test((await post("azione=catalogo")).errore || ""));
 
+// Claude, con la chiave e per=<persona>, aggiunge un profumo nella vetrina di un'altra persona (su richiesta dell'utente)
+{
+  const nuovo = (nome, cliente) => JSON.stringify({ cliente, scheda: { marchio: "Prova Per", profumo: nome, concentrazione: "EDP" }, possesso: { tipo: "full", ml: 50, note: "" } });
+  const danPrimaPer = (await post("azione=leggi", D)).profumi.length, leiPrimaPer = (await post("azione=leggi", L)).profumi.length;
+  r = await post("azione=aggiungi", { chiave: "prova", per: P, dati: nuovo("Per lei", "per-1") });
+  verifica("con la chiave e per=lei: aggiunto", r.ok === true && r.nuovo === true, J(r));
+  const idPer = r.id;
+  const lei2 = (await post("azione=leggi", L)).profumi, dan2 = (await post("azione=leggi", D)).profumi;
+  verifica("…nella vetrina di lei", lei2.length === leiPrimaPer + 1 && lei2.some((x) => x.id === idPer && x.formatoMl === 50), J(lei2.map((x) => x.id)));
+  verifica("…e non in quella di Danilo", dan2.length === danPrimaPer && !dan2.some((x) => x.id === idPer));
+  verifica("con la chiave e una persona che non c'è: no", /sconosciuta/.test((await post("azione=aggiungi", { chiave: "prova", per: "pzzzzzz", dati: nuovo("Nessuno", "per-2") })).errore || ""));
+  r = await post("azione=aggiungi", { ...L, per: "danilo", dati: nuovo("Da lei", "per-3") });
+  const dan3 = (await post("azione=leggi", D)).profumi;
+  verifica("con l'accesso di lei, per=danilo non conta: va a lei", r.ok === true && !dan3.some((x) => x.id === r.id) && (await post("azione=leggi", L)).profumi.some((x) => x.id === r.id), J(r));
+  // via le prove, per non cambiare i conti dopo
+  for (const id of [idPer, r.id]) await post("azione=possesso&op=togli&id=" + id, L);
+}
+
+// La scheda pubblica (il link da CheMetto, #/p/…): senza essere entrati, solo i dati comuni di un profumo
+const suoi = (await post("azione=leggi", L)).profumi;
+for (const x of [danPrima.profumi[0], suoi[0]]) {
+  r = await post("azione=scheda", { id: String(x.id) });
+  verifica("scheda pubblica di " + x.name + ": c'è, senza entrare", r.ok === true && r.profumo?.id === x.id && r.profumo.name === x.name, J(r).slice(0, 150));
+  verifica("…senza dati di chi lo ha", !["notePersonali", "residuoPct", "tipoPossesso", "formatoMl", "numFlaconi", "aggiunto", "attivo", "nuovo"].some((k) => k in (r.profumo || {})), Object.keys(r.profumo || {}).join(","));
+}
+verifica("scheda pubblica di un numero che non c'è", /sconosciuto/.test((await post("azione=scheda", { id: "99999" })).errore || ""));
+verifica("scheda pubblica senza numero", /non valida/.test((await post("azione=scheda")).errore || ""));
+
 // Quello che resta solo di Claude (con la chiave)
 for (const a of ["modifica", "sincronizza", "importa&conferma=si", "confronta", "riporta&conferma=si"])
   verifica("lei non può: " + a.split("&")[0], /^chiave/.test((await post("azione=" + a, { ...L, dati: "{}" })).errore || ""));
@@ -113,8 +141,8 @@ r = await post("azione=consiglio", { ...C, accesso: vuota });
 verifica("consiglio a chi è in Sillage senza profumi: nessun consiglio, nessun errore",
   r.ok === true && r.consigli.length === 0 && r.vetrina.length === 0 && r.oggiHoMesso === null, J(r));
 r = await post("azione=consiglio", { ...C, ...D, colori: "#1c1c1c,#5e4232" });
-verifica("consiglio a Danilo: tre profumi per l'ufficio, la sua vetrina, le foto con l'indirizzo intero",
-  r.ok === true && r.occasione === "ufficio" && r.consigli.length === 3 && r.vetrina.length === 41 &&
+verifica("consiglio a Danilo: da uno a cinque profumi per l'ufficio, la sua vetrina, le foto con l'indirizzo intero",
+  r.ok === true && r.occasione === "ufficio" && r.consigli.length >= 1 && r.consigli.length <= 5 && r.vetrina.length === 41 &&
   r.consigli.every((x) => /^https?:\/\//.test(x.img) && x.nome && Array.isArray(x.pro)), J(r));
 const senzaColori = await post("azione=consiglio", { ...C, ...D }), grigi = await post("azione=consiglio", { ...C, ...D, colori: "#8a8b8d" });
 verifica("con un outfit neutro il consiglio è lo stesso di senza outfit",
@@ -125,7 +153,7 @@ verifica("con un outfit neutro il consiglio è lo stesso di senza outfit",
   for (const o of ["", "#5e4232,#6a1f2d,#3a2a23", "#f4f4f2,#9cc3e6"]) corpo.append("outfit", o);
   r = await (await fetch(U + "?azione=consiglio", { method: "POST", body: corpo })).json();
   const tre = (r.consigli || []).map((x) => x.id);
-  verifica("consiglio con tre proposte: un profumo per proposta, sempre tra i 3, il primo per quella neutra",
+  verifica("consiglio con tre proposte: un profumo per proposta, sempre tra i consigli, il primo per quella neutra",
     r.perOutfit?.length === 3 && r.perOutfit.every((x) => tre.includes(x.id)) && r.perOutfit[0].id === tre[0], J(r.perOutfit));
   verifica("senza proposte: perOutfit vuoto", (await post("azione=consiglio", { ...C, ...D })).perOutfit?.length === 0);
 }
@@ -157,9 +185,10 @@ const contoLei = accountDi("lei@esempio.it");
 verifica("e il ponte lo copia in CheMetto, col token di lei", ch.length === 1 && ch[0].rpc === "segna_profumo" && ch[0].account === contoLei &&
   ch[0].p_giorno === oggiLocale && ch[0].p_nome === suo24.name && ch[0].p_marca === suo24.brand && ch[0].apikey, J(ch));
 verifica("la foto solo con https (in locale niente)", ch[0]?.p_img === null, J(ch[0]));
+verifica("col numero in Sillage, per il link dalla Bacheca (070 di CheMetto)", ch[0]?.p_id === 24, J(ch[0]));
 verifica("lei toglie il 24 dall'app di Sillage", (await post(`azione=diario&op=togli&id=24&data=${oggiLocale}&t=${tSil}`, L)).tolta === true);
 ch = await chiamate(1);
-verifica("in CheMetto torna l'ultima voce rimasta (il 3 scelto da CheMetto)", ch.length === 1 && ch[0].rpc === "segna_profumo" && ch[0].p_nome === danPrima.profumi.find((x) => x.id === 3).name, J(ch));
+verifica("in CheMetto torna l'ultima voce rimasta (il 3 scelto da CheMetto)", ch.length === 1 && ch[0].rpc === "segna_profumo" && ch[0].p_nome === danPrima.profumi.find((x) => x.id === 3).name && ch[0].p_id === 3, J(ch));
 verifica("lei toglie anche il 3 (da CheMetto)", (await post(`azione=diario&op=togli&id=3&data=${oggiLocale}&t=${tLei}&da=chemetto`, L)).tolta === true);
 ch = await chiamate(0);
 verifica("…e il ponte non chiama CheMetto", ch.length === 0, J(ch));
@@ -175,6 +204,81 @@ verifica("una voce di un giorno lontano non va in CheMetto", ch.length === 0, J(
 await post(`azione=diario&op=metti&id=24&data=${oggiLocale}&t=${String(Date.now() + 3)}`, { chiave: "prova" });
 ch = await chiamate(0);
 verifica("con la chiave di servizio (senza account) niente CheMetto", ch.length === 0, J(ch));
+
+// «Correggi» (ognuno per sé): i ritocchi valgono solo nella vista di chi li fa
+const contoD = accountDi("danilo@esempio.it");
+{
+  const dan3 = (await post("azione=leggi", D)).profumi.find((x) => x.id === 3);
+  const lei3 = (await post("azione=leggi", L)).profumi.find((x) => x.id === 3);
+  r = await post("azione=correggi&id=3", { ...L, dati: JSON.stringify({ scheda: { inverno: "91", profumo: "Il mio nome", marchio: lei3.brand },
+    possesso: { tipo: "campione", ml: 5, note: "  solo   mia " } }) });
+  verifica("lei corregge il 3: contano solo i campi diversi dall'originale", r.ok === true && r.corretto?.sort().join() === "inverno,profumo", J(r));
+  let suo = (await post("azione=leggi", L)).profumi.find((x) => x.id === 3);
+  verifica("nella sua vista: inverno 91, il suo nome, campione da 5 ml, la sua nota, «corretto»",
+    suo.stagioni?.inverno === 91 && suo.name === "Il mio nome" && suo.tipoPossesso === "campione" && suo.formatoMl === 5 &&
+    suo.notePersonali === "solo mia" && suo.corretto?.sort().join() === "inverno,profumo", J(suo));
+  const dan3dopo = (await post("azione=leggi", D)).profumi.find((x) => x.id === 3);
+  verifica("Danilo non vede il ritocco di lei", JSON.stringify(dan3dopo) === JSON.stringify(dan3), J(dan3dopo));
+  r = await post("azione=scheda", { id: "3" });
+  verifica("la scheda pubblica resta quella comune", r.profumo?.name === dan3.name && r.profumo.stagioni?.inverno === dan3.stagioni?.inverno, J(r.profumo));
+  r = await post("azione=vetrina&di=" + P, D);
+  const visto = r.profumi?.find((x) => x.id === 3);
+  verifica("la vetrina di lei vista da Danilo: dati comuni, senza «corretto»", visto?.name === dan3.name && visto.stagioni?.inverno === dan3.stagioni?.inverno && !("corretto" in visto), J(visto));
+  // colonne che non sono della scheda: non passano
+  r = await post("azione=correggi&id=3", { ...L, dati: JSON.stringify({ scheda: { residuo_pct: "5", id: "99", attivo: "no", img: "x.webp" } }) });
+  verifica("residuo, id, attivo e img non si correggono così", r.ok === true && r.corretto?.sort().join() === "inverno,profumo", J(r));
+  verifica("un profumo che non ha: no", /vetrina/.test((await post("azione=correggi&id=7", { ...L, dati: "{}" })).errore || ""));
+  verifica("un profumo che non c'è: no", /sconosciuto/.test((await post("azione=correggi&id=99999", { ...L, dati: "{}" })).errore || ""));
+  verifica("senza essere entrati: no", /^chiave/.test((await post("azione=correggi&id=3", { dati: "{}" })).errore || ""));
+  // la sua foto
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  r = await post("azione=correggi&id=3", { ...L, dati: JSON.stringify({ foto: { tipo: "image/png", dati: png } }) });
+  verifica("lei mette la sua foto", r.ok === true && r.corretto?.includes("img"), J(r));
+  suo = (await post("azione=leggi", L)).profumi.find((x) => x.id === 3);
+  const fotoSua = U.replace(/\/api$/, "") + "/" + String(suo.img).split("?")[0];
+  verifica("la foto è sua (api/foto/<persona>/3.png)", String(suo.img).startsWith("api/foto/" + P + "/3.png"), suo.img);
+  let rf = await fetch(fotoSua);
+  verifica("…e il ponte la serve", rf.status === 200 && rf.headers.get("content-type") === "image/png", rf.status);
+  verifica("Danilo ha ancora la foto comune", (await post("azione=leggi", D)).profumi.find((x) => x.id === 3).img === dan3.img);
+  verifica("foto non valida: no", /foto/.test((await post("azione=correggi&id=3", { ...L, dati: JSON.stringify({ foto: { tipo: "image/gif", dati: png } }) })).errore || ""));
+
+  // CheMetto: la vetrina di un account (sezione «Profumi» nel profilo)
+  r = await post("azione=profumi", { account: contoLei, accesso: lei });
+  const ids = (r.profumi || []).map((x) => x.id).sort().join();
+  verifica("CheMetto, la propria vetrina: nome e profumi", r.ok === true && r.nome === "Giulia R." && ids === "24,3", J(r));
+  verifica("…solo id, marca, nome, concentrazione, campione e foto (indirizzo intero)",
+    r.profumi.every((x) => Object.keys(x).sort().join() === "campione,conc,id,img,marca,nome" && (x.img === null || /^https?:\/\//.test(x.img))), J(r.profumi));
+  verifica("…con i dati comuni, non i ritocchi", r.profumi.find((x) => x.id === 3)?.nome === dan3.name, J(r.profumi));
+  r = await post("azione=profumi", { account: contoLei, accesso: io });
+  verifica("CheMetto: Danilo senza permesso non vede i profumi di lei", r.nessuno === true && r.motivo === "non-permesso" && !r.profumi, J(r));
+  await fetch("http://127.0.0.1:8898/prove/permetti", { method: "POST", body: JSON.stringify({ da: contoD, a: contoLei }) });
+  r = await post("azione=profumi", { account: contoLei, accesso: io });
+  verifica("CheMetto: col permesso (partner o follower) sì", r.ok === true && (r.profumi || []).map((x) => x.id).sort().join() === "24,3", J(r));
+  r = await post("azione=profumi", { account: contoD, accesso: lei });
+  verifica("CheMetto: il permesso non vale al contrario", r.nessuno === true && r.motivo === "non-permesso", J(r));
+  const soloCM = firma("solo-chemetto@esempio.it");
+  r = await post("azione=profumi", { account: accountDi("solo-chemetto@esempio.it"), accesso: soloCM });
+  verifica("CheMetto: chi non è in Sillage: nessuno, senza errore", r.nessuno === true && r.motivo === "non-in-sillage", J(r));
+  r = await post("azione=profumi", { account: contoLei });
+  verifica("CheMetto: senza accesso: nessuno «senza-accesso», senza errore", r.nessuno === true && r.motivo === "senza-accesso" && !r.errore, J(r));
+  r = await post("azione=profumi", { account: contoLei, accesso: firma("danilo@esempio.it", { scade: -60 }) });
+  verifica("CheMetto: accesso scaduto: nessuno «accesso-scaduto» (CheMetto rinnova e riprova)", r.nessuno === true && r.motivo === "accesso-scaduto", J(r));
+  r = await post("azione=profumi", { account: contoLei, accesso: "non.un.token" });
+  verifica("CheMetto: accesso falso: nessuno «accesso-non-valido»", r.nessuno === true && r.motivo === "accesso-non-valido", J(r));
+  verifica("CheMetto: account non valido: no", /non valida/.test((await post("azione=profumi", { account: "danilo", accesso: lei })).errore || ""));
+
+  // «Torna ai dati originali»: via ritocchi e foto; boccetta o campione, ml e note restano sue
+  r = await post("azione=correggi&id=3", { ...L, dati: JSON.stringify({ originale: true }) });
+  verifica("«Torna ai dati originali»", r.ok === true && r.corretto?.length === 0, J(r));
+  suo = (await post("azione=leggi", L)).profumi.find((x) => x.id === 3);
+  verifica("…di nuovo i dati comuni e la foto comune, senza «corretto»", suo.name === dan3.name && suo.stagioni?.inverno === dan3.stagioni?.inverno &&
+    suo.img === dan3.img && !("corretto" in suo), J(suo));
+  verifica("…il suo campione da 5 ml con la sua nota resta", suo.tipoPossesso === "campione" && suo.formatoMl === 5 && suo.notePersonali === "solo mia", J(suo));
+  rf = await fetch(fotoSua);
+  verifica("…e la sua foto non c'è più", rf.status === 404, rf.status);
+  // com'era prima, per non cambiare i conti dopo
+  await post("azione=correggi&id=3", { ...L, dati: JSON.stringify({ possesso: { tipo: lei3.tipoPossesso, ml: lei3.formatoMl, note: lei3.notePersonali } }) });
+}
 
 // Danilo e le copie non sono cambiati
 const pubblicoDopo = JSON.stringify({ ...(await (await fetch(U)).json()), aggiornato: 0 });

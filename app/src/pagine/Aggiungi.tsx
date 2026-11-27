@@ -1,9 +1,10 @@
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useDati } from "../dati";
 import { immagine } from "../profumo";
 import type { Profumo } from "../tipi";
 import { useTitolo } from "../componenti/comuni";
+import GuidaPassi, { type Passo as PassoGuida } from "../componenti/GuidaPassi";
 import { IconaAvanti, IconaCerca, IconaIndietro, IconaSi, IconaX } from "../componenti/Icone";
 import { catalogoComune, manda, nuovoCliente, type Aggiunta, type SchedaComune } from "../aggiunte";
 import { misuraCartolina, type Misura } from "../cartolina/misura";
@@ -12,7 +13,7 @@ import { apri, fotoPerIlPonte } from "../cartolina/immagini";
 import { noteDellaSchermata, scritteDellaCartolina } from "../cartolina/lettore";
 import type { Immagine } from "../cartolina/misura";
 import {
-  CONCENTRAZIONI, NOMI_OCC, OCCASIONI, STAG, coloreDa, dubbi, moduloVuoto, occasioniDa, scheda, type Colore, type Modulo
+  CONCENTRAZIONI, NOMI_OCC, OCCASIONI, STAG, coloreDa, dubbi, moduloVuoto, occasioniDa, riquadroCorretto, scheda, type Colore, type Modulo
 } from "../cartolina/proposte";
 
 /* Altro ▸ Aggiungi profumo. Si cerca per nome tra le schede già in Sillage (se c'è, la si prende con i suoi dati e
@@ -23,7 +24,7 @@ import {
 
 type Passo = "cerca" | "presente" | "cartolina" | "dati" | "foto" | "piramide" | "salva" | "fatto";
 type Lettura = "niente" | "in-corso" | "letta" | "senza-rete" | "errore";
-interface Foto {
+export interface Foto {
   tipo: string;
   dati: string;
   anteprima: string;
@@ -40,6 +41,66 @@ const PASSI: [Passo, string][] = [
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const comeProfumo = (s: SchedaComune) => ({ id: s.id, brand: s.brand, name: s.name, img: s.img }) as Profumo;
 const NOMI_COLORE: Record<Colore, string> = { blu: "Fresco", verde: "Aromatico", rosso: "Caldo" };
+
+/* La guida, passo per passo. Le schermate (img) sono quelle dell'iPhone di Danilo, in public/img/guida/: un passo
+   senza img resta solo testo. */
+const PASSI_CARTOLINA: PassoGuida[] = [
+  {
+    testo: (
+      <>
+        Nell'app <b>Fragrantica</b> apri il profumo.
+      </>
+    ),
+    didascalia: "Apri il profumo nell'app Fragrantica."
+  },
+  {
+    testo: (
+      <>
+        Tocca <b>Condividi</b>.
+      </>
+    ),
+    didascalia: "Tocca Condividi: compare la cartolina."
+  },
+  {
+    testo: (
+      <>
+        Tocca <b>Salva immagine</b>.
+      </>
+    ),
+    didascalia: "Tocca Salva immagine: la cartolina va nel rullino."
+  },
+  {
+    testo: (
+      <>
+        Torna qui e <b>sceglila dal rullino</b>.
+      </>
+    )
+  }
+];
+const PASSI_PIRAMIDE: PassoGuida[] = [
+  {
+    testo: (
+      <>
+        Nella scheda di Fragrantica scorri fino alla <b>piramide</b>.
+      </>
+    ),
+    didascalia: "Così: le note di testa, cuore e fondo, intere."
+  },
+  {
+    testo: (
+      <>
+        Si vedono intere le tre righe: <b>testa, cuore, fondo</b>.
+      </>
+    )
+  },
+  {
+    testo: (
+      <>
+        Premi insieme <b>tasto laterale e volume su</b>.
+      </>
+    )
+  }
+];
 
 export default function Aggiungi() {
   useTitolo("Aggiungi profumo · Sillage");
@@ -60,6 +121,28 @@ export default function Aggiungi() {
   const [avanza, setAvanza] = useState("");
   const cartolina = useRef<{ img: Immagine; misura: Misura } | null>(null);
   const cliente = useRef(nuovoCliente());
+
+  /* Da una scheda pubblica (#/p/24 ▸ «Mettilo nella mia vetrina»): #/aggiungi?id=24 apre subito quel profumo, come
+     se lo si fosse trovato cercando. */
+  const [cerca] = useSearchParams();
+  const daId = Number(cerca.get("id"));
+  useEffect(() => {
+    if (!Number.isInteger(daId) || daId <= 0) return;
+    let vivo = true;
+    catalogoComune()
+      .then((schede) => {
+        const s = schede.find((x) => x.id === daId);
+        if (vivo && s && !perId.has(daId)) {
+          setScelta(s);
+          setPasso("presente");
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [daId]);
 
   // a ogni passo si torna in cima
   useEffect(() => {
@@ -195,23 +278,7 @@ export default function Aggiungi() {
         <Passi qui="cartolina" />
         <h1 className="ag-titolo">Profumo nuovo</h1>
         <p className="testo ag-testo">Sillage legge tutto dalla cartolina che fa l'app di Fragrantica.</p>
-        <ol className="ag-guida">
-          <li>
-            <span>
-              Nell'app <b>Fragrantica</b> apri il profumo.
-            </span>
-          </li>
-          <li>
-            <span>
-              Tocca <b>Condividi</b> e salva l'immagine.
-            </span>
-          </li>
-          <li>
-            <span>
-              Torna qui e <b>sceglila dal rullino</b>.
-            </span>
-          </li>
-        </ol>
+        <GuidaPassi passi={PASSI_CARTOLINA} titolo="Come si salva la cartolina" />
         <label className="ag-rullino">
           <input
             type="file"
@@ -229,6 +296,20 @@ export default function Aggiungi() {
         <button className="link-piano" type="button" onClick={() => (setLettura("niente"), setPasso("dati"))}>
           Non ho la cartolina: scrivo io i dati
         </button>
+        <dl className="ag-serve">
+          <div>
+            <dt>Dalla cartolina</dt>
+            <dd>nome, marchio, voto, durata, scia, accordi, stagioni, giorno e sera, la boccetta</dd>
+          </div>
+          <div>
+            <dt>Lo scegli tu dopo</dt>
+            <dd>concentrazione (EDT, EDP…), boccetta o campione, ml</dd>
+          </div>
+          <div>
+            <dt>Facoltativi</dt>
+            <dd>la piramide (da una schermata) e una tua foto</dd>
+          </div>
+        </dl>
       </section>
     );
 
@@ -265,128 +346,7 @@ export default function Aggiungi() {
           </ul>
         ) : null}
 
-        <Blocco titolo="Il profumo">
-          <div className="ag-campi">
-            <Campo et="Nome" largo grande v={m.nome} cambia={(nome) => cambia({ nome })} dubbio={!m.nome.trim() && lettura !== "in-corso" ? "Serve il nome." : ""} />
-            <Campo et="Marchio" v={m.marchio} cambia={(marchio) => cambia({ marchio })} />
-            <div className="ag-campo">
-              <label htmlFor="ag-genere">Genere</label>
-              <select id="ag-genere" value={m.genere} onChange={(e) => cambia({ genere: e.target.value })}>
-                <option value="">—</option>
-                <option value="uomo">da uomo</option>
-                <option value="donna">da donna</option>
-                <option value="unisex">unisex</option>
-              </select>
-            </div>
-            <div className={"ag-campo largo" + (d.conc ? " dubbio" : "")}>
-              <span className="ag-et">Concentrazione</span>
-              <div className="chips" role="group" aria-label="Concentrazione">
-                {CONCENTRAZIONI.map((c) => (
-                  <button key={c} type="button" className={"chip" + (d.conc ? " dubbio" : "")} aria-pressed={m.conc === c} onClick={() => cambia({ conc: c })}>
-                    {c}
-                  </button>
-                ))}
-              </div>
-              {d.conc ? <Perche>{d.conc}</Perche> : null}
-            </div>
-            <Campo et="Voto" v={m.voto} cambia={(voto) => cambia({ voto })} dubbio={d.voto} decimale />
-            <Campo et="Voti" v={m.voti} cambia={(voti) => cambia({ voti })} numero />
-            <Campo et="Durata (ore)" v={m.durata} cambia={(durata) => cambia({ durata })} numero />
-            <Campo et="Scia" v={m.scia} cambia={(scia) => cambia({ scia })} />
-          </div>
-        </Blocco>
-
-        <Blocco titolo="Accordi" scala="forza">
-          <ul className="ag-righe">
-            {m.accordi.map((a, i) => (
-              <li key={i}>
-                <input
-                  className="ag-n"
-                  value={a.nome}
-                  placeholder={"Accordo " + (i + 1)}
-                  aria-label={"Accordo " + (i + 1)}
-                  onChange={(e) => cambia({ accordi: m.accordi.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)) })}
-                />
-                <span className="traccia">
-                  <i style={{ "--w": Math.min(100, Number(a.forza) || 0) + "%" } as CSSProperties} />
-                </span>
-                <input
-                  className="ag-v"
-                  inputMode="numeric"
-                  value={a.forza}
-                  aria-label={"Forza di " + (a.nome || "accordo " + (i + 1))}
-                  onChange={(e) => cambia({ accordi: m.accordi.map((x, j) => (j === i ? { ...x, forza: e.target.value } : x)) })}
-                />
-              </li>
-            ))}
-          </ul>
-          {d.accordi ? <Perche>{d.accordi}</Perche> : null}
-        </Blocco>
-
-        <Blocco titolo="Stagioni" scala="su 100">
-          <ul className="ag-righe">
-            {STAG.map((k) => (
-              <li key={k} className={d.stagioni ? "dubbio" : ""}>
-                <span className="ag-n fisso">{k[0].toUpperCase() + k.slice(1)}</span>
-                <span className="traccia">
-                  <i style={{ "--w": Math.min(100, Number(m.stagioni[k]) || 0) + "%" } as CSSProperties} />
-                </span>
-                <input
-                  className="ag-v"
-                  inputMode="numeric"
-                  value={m.stagioni[k]}
-                  aria-label={k}
-                  onChange={(e) => cambia({ stagioni: { ...m.stagioni, [k]: e.target.value } })}
-                />
-              </li>
-            ))}
-          </ul>
-          {d.stagioni ? <Perche>{d.stagioni}</Perche> : null}
-          {!STAG.some((k) => m.stagioni[k]) ? <p className="nota-piccola">Senza stagioni Consigliami non lo propone finché non le aggiungi.</p> : null}
-        </Blocco>
-
-        <Blocco titolo="Giorno e notte">
-          <div className="ag-giorno">
-            <label htmlFor="ag-g">Giorno</label>
-            <input id="ag-g" className="ag-v" inputMode="numeric" value={m.giorno} onChange={(e) => cambia({ giorno: e.target.value })} />
-            <span className="ag-asta">
-              <b style={{ width: Math.min(100, Number(m.giorno) || 0) + "%" }} />
-            </span>
-            <span>{m.giorno ? 100 - (Number(m.giorno) || 0) + " Notte" : "Notte"}</span>
-          </div>
-          {d.giorno ? <Perche>{d.giorno}</Perche> : null}
-        </Blocco>
-
-        <Blocco titolo="Occasioni" scala="proposte, cambiale">
-          <div className="chips">
-            {OCCASIONI.map((o) => (
-              <button
-                key={o}
-                type="button"
-                className="chip"
-                aria-pressed={m.occasioni.includes(o)}
-                onClick={() => cambia({ occasioni: m.occasioni.includes(o) ? m.occasioni.filter((x) => x !== o) : [...m.occasioni, o] })}
-              >
-                {NOMI_OCC[o]}
-              </button>
-            ))}
-          </div>
-        </Blocco>
-
-        <Blocco titolo="Carattere" scala="proposto">
-          <div className="chips">
-            {(["blu", "verde", "rosso"] as Colore[]).map((c) => (
-              <button key={c} type="button" className="chip" aria-pressed={m.colore === c} onClick={() => cambia({ colore: c })}>
-                <i className={"ag-gemma " + c} aria-hidden="true" />
-                {NOMI_COLORE[c]}
-              </button>
-            ))}
-          </div>
-          <div className="ag-campi">
-            <Campo et="Famiglia (facoltativa)" largo v={m.famiglia} cambia={(famiglia) => cambia({ famiglia })} />
-            <Campo et="Link Fragrantica (facoltativo)" largo v={m.fragrantica} cambia={(fragrantica) => cambia({ fragrantica })} />
-          </div>
-        </Blocco>
+        <CampiDati m={m} cambia={cambia} d={d} nomeDubbio={!m.nome.trim() && lettura !== "in-corso" ? "Serve il nome." : ""} />
 
         <button className="btn-filo pieno largo" type="button" disabled={!pronto} onClick={() => setPasso("foto")}>
           Avanti: la foto
@@ -516,6 +476,149 @@ export default function Aggiungi() {
 
 // ── i pezzi ──
 
+/** I campi della scheda (nome, numeri, accordi, stagioni, giorno, occasioni, carattere): in «Aggiungi profumo» e in
+    «Correggi». `corretto`: le colonne già corrette, i loro riquadri in ottone. */
+export function CampiDati({
+  m,
+  cambia,
+  d,
+  nomeDubbio = "",
+  corretto
+}: {
+  m: Modulo;
+  cambia: (c: Partial<Modulo>) => void;
+  d: Record<string, string>;
+  nomeDubbio?: string;
+  corretto?: readonly string[] | null;
+}) {
+  return (
+    <>
+    <Blocco titolo="Il profumo" corretto={riquadroCorretto(corretto, "profumo")}>
+      <div className="ag-campi">
+        <Campo et="Nome" largo grande v={m.nome} cambia={(nome) => cambia({ nome })} dubbio={nomeDubbio} />
+        <Campo et="Marchio" v={m.marchio} cambia={(marchio) => cambia({ marchio })} />
+        <div className="ag-campo">
+          <label htmlFor="ag-genere">Genere</label>
+          <select id="ag-genere" value={m.genere} onChange={(e) => cambia({ genere: e.target.value })}>
+            <option value="">—</option>
+            <option value="uomo">da uomo</option>
+            <option value="donna">da donna</option>
+            <option value="unisex">unisex</option>
+          </select>
+        </div>
+        <div className={"ag-campo largo" + (d.conc ? " dubbio" : "")}>
+          <span className="ag-et">Concentrazione</span>
+          <div className="chips" role="group" aria-label="Concentrazione">
+            {CONCENTRAZIONI.map((c) => (
+              <button key={c} type="button" className={"chip" + (d.conc ? " dubbio" : "")} aria-pressed={m.conc === c} onClick={() => cambia({ conc: c })}>
+                {c}
+              </button>
+            ))}
+          </div>
+          {d.conc ? <Perche>{d.conc}</Perche> : null}
+        </div>
+        <Campo et="Voto" v={m.voto} cambia={(voto) => cambia({ voto })} dubbio={d.voto} decimale />
+        <Campo et="Voti" v={m.voti} cambia={(voti) => cambia({ voti })} numero />
+        <Campo et="Durata (ore)" v={m.durata} cambia={(durata) => cambia({ durata })} numero />
+        <Campo et="Scia" v={m.scia} cambia={(scia) => cambia({ scia })} />
+      </div>
+    </Blocco>
+
+    <Blocco titolo="Accordi" scala="forza" corretto={riquadroCorretto(corretto, "accordi")}>
+      <ul className="ag-righe">
+        {m.accordi.map((a, i) => (
+          <li key={i}>
+            <input
+              className="ag-n"
+              value={a.nome}
+              placeholder={"Accordo " + (i + 1)}
+              aria-label={"Accordo " + (i + 1)}
+              onChange={(e) => cambia({ accordi: m.accordi.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)) })}
+            />
+            <span className="traccia">
+              <i style={{ "--w": Math.min(100, Number(a.forza) || 0) + "%" } as CSSProperties} />
+            </span>
+            <input
+              className="ag-v"
+              inputMode="numeric"
+              value={a.forza}
+              aria-label={"Forza di " + (a.nome || "accordo " + (i + 1))}
+              onChange={(e) => cambia({ accordi: m.accordi.map((x, j) => (j === i ? { ...x, forza: e.target.value } : x)) })}
+            />
+          </li>
+        ))}
+      </ul>
+      {d.accordi ? <Perche>{d.accordi}</Perche> : null}
+    </Blocco>
+
+    <Blocco titolo="Stagioni" scala="su 100" corretto={riquadroCorretto(corretto, "stagioni")}>
+      <ul className="ag-righe">
+        {STAG.map((k) => (
+          <li key={k} className={d.stagioni ? "dubbio" : ""}>
+            <span className="ag-n fisso">{k[0].toUpperCase() + k.slice(1)}</span>
+            <span className="traccia">
+              <i style={{ "--w": Math.min(100, Number(m.stagioni[k]) || 0) + "%" } as CSSProperties} />
+            </span>
+            <input
+              className="ag-v"
+              inputMode="numeric"
+              value={m.stagioni[k]}
+              aria-label={k}
+              onChange={(e) => cambia({ stagioni: { ...m.stagioni, [k]: e.target.value } })}
+            />
+          </li>
+        ))}
+      </ul>
+      {d.stagioni ? <Perche>{d.stagioni}</Perche> : null}
+      {!STAG.some((k) => m.stagioni[k]) ? <p className="nota-piccola">Senza stagioni Consigliami non lo propone finché non le aggiungi.</p> : null}
+    </Blocco>
+
+    <Blocco titolo="Giorno e notte" corretto={riquadroCorretto(corretto, "giorno")}>
+      <div className="ag-giorno">
+        <label htmlFor="ag-g">Giorno</label>
+        <input id="ag-g" className="ag-v" inputMode="numeric" value={m.giorno} onChange={(e) => cambia({ giorno: e.target.value })} />
+        <span className="ag-asta">
+          <b style={{ width: Math.min(100, Number(m.giorno) || 0) + "%" }} />
+        </span>
+        <span>{m.giorno ? 100 - (Number(m.giorno) || 0) + " Notte" : "Notte"}</span>
+      </div>
+      {d.giorno ? <Perche>{d.giorno}</Perche> : null}
+    </Blocco>
+
+    <Blocco titolo="Occasioni" scala="proposte, cambiale" corretto={riquadroCorretto(corretto, "occasioni")}>
+      <div className="chips">
+        {OCCASIONI.map((o) => (
+          <button
+            key={o}
+            type="button"
+            className="chip"
+            aria-pressed={m.occasioni.includes(o)}
+            onClick={() => cambia({ occasioni: m.occasioni.includes(o) ? m.occasioni.filter((x) => x !== o) : [...m.occasioni, o] })}
+          >
+            {NOMI_OCC[o]}
+          </button>
+        ))}
+      </div>
+    </Blocco>
+
+    <Blocco titolo="Carattere" scala="proposto" corretto={riquadroCorretto(corretto, "carattere")}>
+      <div className="chips">
+        {(["blu", "verde", "rosso"] as Colore[]).map((c) => (
+          <button key={c} type="button" className="chip" aria-pressed={m.colore === c} onClick={() => cambia({ colore: c })}>
+            <i className={"ag-gemma " + c} aria-hidden="true" />
+            {NOMI_COLORE[c]}
+          </button>
+        ))}
+      </div>
+      <div className="ag-campi">
+        <Campo et="Famiglia (facoltativa)" largo v={m.famiglia} cambia={(famiglia) => cambia({ famiglia })} />
+        <Campo et="Link Fragrantica (facoltativo)" largo v={m.fragrantica} cambia={(fragrantica) => cambia({ fragrantica })} />
+      </div>
+    </Blocco>
+    </>
+  );
+}
+
 function Cerca({ perId, prendi, nuovo }: { perId: Map<number, Profumo>; prendi: (s: SchedaComune) => void; nuovo: () => void }) {
   const [q, setQ] = useState("");
   const [schede, setSchede] = useState<SchedaComune[] | null>(null);
@@ -597,16 +700,19 @@ function Cerca({ perId, prendi, nuovo }: { perId: Map<number, Profumo>; prendi: 
   );
 }
 
-function SceltaFoto({
+export function SceltaFoto({
   foto,
   fotoCartolina,
   setFoto,
-  nome
+  nome,
+  attuale = ""
 }: {
   foto: Foto | null;
   fotoCartolina: Foto | null;
   setFoto: (f: Foto | null) => void;
   nome: string;
+  /** «Correggi»: la foto di adesso, che resta se non se ne sceglie un'altra */
+  attuale?: string;
 }) {
   const [lavoro, setLavoro] = useState<{ testo: string; pct: number | null } | null>(null);
   const [errore, setErrore] = useState("");
@@ -625,7 +731,7 @@ function SceltaFoto({
   }
   return (
     <>
-      <Scena src={foto?.anteprima ?? ""} alt={"Boccetta di " + nome} />
+      <Scena src={foto?.anteprima ?? attuale} alt={"Boccetta di " + nome} />
       {lavoro ? (
         <p className="ag-lavoro" role="status">
           {lavoro.testo}
@@ -639,6 +745,12 @@ function SceltaFoto({
             <IconaSi />
             <b>Questa</b>
             <span>Presa dalla cartolina, già scontornata.</span>
+          </button>
+        ) : attuale ? (
+          <button type="button" className="ag-opzione" aria-pressed={!foto} onClick={() => setFoto(null)}>
+            <IconaSi />
+            <b>Questa</b>
+            <span>La foto di adesso.</span>
           </button>
         ) : (
           <button type="button" className="ag-opzione" aria-pressed={!foto} onClick={() => setFoto(null)}>
@@ -668,7 +780,7 @@ function SceltaFoto({
   );
 }
 
-function Piramide({ m, cambia, noti }: { m: Modulo; cambia: (c: Partial<Modulo>) => void; noti: string[] }) {
+export function Piramide({ m, cambia, noti, corretto }: { m: Modulo; cambia: (c: Partial<Modulo>) => void; noti: string[]; corretto?: boolean }) {
   const [stato, setStato] = useState<"" | "leggo" | string>("");
   const [nuova, setNuova] = useState<{ livello: keyof Modulo["piramide"]; testo: string } | null>(null);
   async function schermata(file: File) {
@@ -685,7 +797,9 @@ function Piramide({ m, cambia, noti }: { m: Modulo; cambia: (c: Partial<Modulo>)
   const togli = (l: keyof Modulo["piramide"], i: number) => cambia({ piramide: { ...m.piramide, [l]: m.piramide[l].filter((_, j) => j !== i) } });
   return (
     <>
-      <p className="testo ag-testo">Facoltativa. Su Fragrantica fai una schermata della parte con le note di testa, cuore e fondo.</p>
+      <p className="testo ag-testo">Facoltativa. Sillage legge le note da una schermata di Fragrantica.</p>
+      <GuidaPassi passi={PASSI_PIRAMIDE} titolo="La schermata della piramide" />
+      <p className="nota-piccola">Va bene chiara o scura. Le note che non entrano nella schermata le aggiungi a mano.</p>
       <label className="btn-filo largo">
         <input
           type="file"
@@ -706,7 +820,7 @@ function Piramide({ m, cambia, noti }: { m: Modulo; cambia: (c: Partial<Modulo>)
       ) : stato ? (
         <Perche>{stato}</Perche>
       ) : null}
-      <Blocco titolo="Note" scala="cambiale">
+      <Blocco titolo="Note" scala="cambiale" corretto={corretto}>
         {(["testa", "cuore", "fondo"] as const).map((l) => (
           <div className="ag-livello" key={l}>
             <b>{l[0].toUpperCase() + l.slice(1)}</b>
@@ -743,7 +857,7 @@ function Piramide({ m, cambia, noti }: { m: Modulo; cambia: (c: Partial<Modulo>)
   );
 }
 
-function Possesso({
+export function Possesso({
   v,
   cambia
 }: {
@@ -790,7 +904,7 @@ function Possesso({
   );
 }
 
-function Scena({ src, alt, piccola = false }: { src: string; alt: string; piccola?: boolean }) {
+export function Scena({ src, alt, piccola = false }: { src: string; alt: string; piccola?: boolean }) {
   return (
     <div className={"ag-scena" + (piccola ? " piccola" : "")}>
       <span className="ag-fascio" />
@@ -837,7 +951,7 @@ function Passi({ qui }: { qui: Passo }) {
   );
 }
 
-function Indietro({ a, children }: { a: () => void; children: ReactNode }) {
+export function Indietro({ a, children }: { a: () => void; children: ReactNode }) {
   return (
     <button type="button" className="ag-indietro" onClick={a}>
       <IconaIndietro />
@@ -846,20 +960,20 @@ function Indietro({ a, children }: { a: () => void; children: ReactNode }) {
   );
 }
 
-function Blocco({ titolo, scala, children }: { titolo: string; scala?: string; children: ReactNode }) {
+export function Blocco({ titolo, scala, corretto, children }: { titolo: string; scala?: string; corretto?: boolean; children: ReactNode }) {
   return (
-    <section className="sez">
+    <section className={"sez" + (corretto ? " ag-corretto" : "")}>
       <div className="sez-testa">
         <h3>{titolo}</h3>
         <i className="linea" />
-        {scala ? <span className="scala">{scala}</span> : null}
+        {corretto ? <span className="scala ag-da-te">corretto da te</span> : scala ? <span className="scala">{scala}</span> : null}
       </div>
       {children}
     </section>
   );
 }
 
-function Campo({
+export function Campo({
   et,
   v,
   cambia,
@@ -897,7 +1011,7 @@ function Campo({
   );
 }
 
-const Perche = ({ children }: { children: ReactNode }) => (
+export const Perche = ({ children }: { children: ReactNode }) => (
   <p className="ag-perche">
     <IconaAttenzione />
     <span>{children}</span>
@@ -922,7 +1036,7 @@ const IconaAttenzione = () => (
     <path d="M12 7.5v5.5M12 16.5h.01" />
   </svg>
 );
-const IconaInfo = () => (
+export const IconaInfo = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
     <circle cx="12" cy="12" r="9" />
     <path d="M12 11v5.5M12 7.5h.01" />

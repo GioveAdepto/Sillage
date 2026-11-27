@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 20 novembre 2026.
+Ultimo aggiornamento: 27 novembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -14,12 +14,30 @@ Ultimo aggiornamento: 20 novembre 2026.
 | 16/11 | Pagina d'ingresso: senza account si vede solo «Entra con il tuo account di CheMetto» | `61d2c0b` |
 | 17/11 | Aggiungi profumo, con la cartolina di Fragrantica letta nel telefono (gratis) e la piramide da schermata | `10f47d9`, `ff6f178`, `6a328a4` |
 | 17/11 | CheMetto: un profumo per ogni proposta di Oggi; «Oggi ho messo» nei due sensi | `8efee8f`, `d8c03dd`, `03b8618`, `02dac98` |
+| 20/11 | Scheda pubblica `#/p/<id>` (il link da CheMetto, anche senza account), guida a passi in «Aggiungi profumo» (per ora senza schermate), il ponte manda a CheMetto il numero del profumo; in CheMetto (migrazione 070 e codice) il profumo si apre in Sillage da Bacheca, proposte col partner, «Chiedi un parere» e dalla «i» del foglio dei profumi | branch `guida-e-scheda-pubblica`; CheMetto `fdc20a1` e `profumo-in-sillage` |
+| 21/11 | CheMetto (#24): fino a cinque profumi consigliati invece di tre, solo quelli validi (mai fuori stagione); il primo sempre (provato dall'iPhone il 24/11) | `fcfbab7` |
+| 24/11 | «Correggi» un profumo dalla scheda, solo per sé (con foto, piramide, boccetta/campione, ml, note; «Torna ai dati originali»; in coda senza rete); le righe delle vetrine degli altri aprono la scheda pubblica; il ponte dà a CheMetto la vetrina di una persona (`azione=profumi`, per partner e follower; migrazione 078 di CheMetto) | branch `correggi-e-vetrine` |
+| 26/11 | CheMetto: toccando un profumo, ovunque, si apre un foglio dentro CheMetto (voto, durata, scia, accordi, stagioni, giorno/sera, piramide, «Apri in Sillage»); nel profilo di una persona la sezione «Profumi» per il partner e chi la segue | CheMetto `d9a2183` (migrazione 078), `c1718d5` |
+| 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Correggi** (24/11): da una scheda ▸ «Correggi», cambia per esempio le stagioni ▸ «Salva le correzioni»: la scheda
+  mostra «Corretto da te» e Consigliami usa i dati nuovi; in Altro ▸ Le vetrine, dall'account di un'altra persona, lo
+  stesso profumo resta con i dati originali. Poi «Torna ai dati originali». Anche senza rete (parte al ritorno).
+- **CheMetto ▸ profumi** (26/11): toccando un profumo (Oggi, Bacheca, proposte) si apre il foglio con i dati, senza
+  uscire; «Apri in Sillage» porta alla scheda. Nel profilo di Andreea (partner) la sezione «Profumi» con i suoi 6; nel
+  profilo di chi non è partner né ti segue, o non usa Sillage, la sezione non c'è.
+- **Le vetrine degli altri** (24/11): toccando una riga si apre la scheda del profumo; «indietro» torna alla vetrina.
+
+- **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate): ora
+  Andreea li può sistemare da sé con «Correggi», appena pubblicato.
 - **CheMetto ▸ Oggi**: con il proprio account compare un profumo per ogni proposta; scegliendolo, «Oggi ho messo»
   arriva nel diario di Sillage. Con un account senza profumi o senza Sillage non deve vedersi niente di rotto o vuoto.
 - **Sillage ▸ Altro ▸ Aggiungi profumo**: la piramide letta da una schermata di Fragrantica esce giusta.
+- **Da CheMetto a Sillage** (20/11): nella Bacheca, sotto un outfit condiviso da oggi in poi, «Sillage ›» apre la
+  scheda del profumo in Safari; senza accesso a Sillage in Safari si vede la scheda pubblica con «Entra», con l'accesso
+  la propria scheda. Anche la «i» nel foglio dei profumi di Oggi. I profumi già in Bacheca prima restano senza link.
 
 ## Pronto sul branch, da unire (con il via libera dell'utente)
 
@@ -31,13 +49,15 @@ Ultimo aggiornamento: 20 novembre 2026.
 
 ## Da fare (chiesti dall'utente il 17/11)
 
-- **Guida con schermate per «Aggiungi profumo»**: spiegare passo per passo, con immagini, come recuperare la
-  cartolina dall'app Fragrantica (scheda del profumo ▸ Condividi ▸ salva l'immagine), come fare la schermata della
-  piramide e quali dati servono. Le schermate vere dall'iPhone vanno chieste all'utente.
-- **Dal profumo consigliato in CheMetto a Sillage**: chi vede il profumo consigliato per l'outfit deve poter
-  arrivare a Sillage per saperne di più, sia l'utente stesso sia le persone esterne che lo vedono (per esempio nella
-  Bacheca). Prima chiedere all'utente che esperienza vuole, soprattutto per chi non ha un account di Sillage: oggi
-  senza account si vede solo la pagina d'ingresso.
+- **Le schermate della guida di «Aggiungi profumo»**: la guida è pubblicata (20/11), per ora solo testo. **Aspetta le
+  schermate dell'utente** (scheda nell'app Fragrantica, dopo Condividi, foglio con «Salva immagine», la piramide), in
+  `C:\Projects\Sillage\SchedeProfumiFragrantica\guida`: poi vanno rimpicciolite in `app/public/img/guida/` e messe nei
+  passi (`img` in `PASSI_CARTOLINA` / `PASSI_PIRAMIDE` di `Aggiungi.tsx`).
+
+## In corso in altre sessioni
+
+- **Grafica meno piatta** (richiesta dell'utente del 20/11): sessione a parte, branch `grafica-meno-piatta`; prima
+  chiede all'utente che esperienza vuole.
 
 ## Da decidere
 
@@ -46,8 +66,12 @@ Ultimo aggiornamento: 20 novembre 2026.
 - Branch vecchi del 5/11 mai uniti, con un commit ciascuno:
   - `no-zoom`: niente zoom nell'app installata, ma tocca solo l'app di prima. L'app nuova oggi si può
     ingrandire (`app/index.html`, viewport): chiedere all'utente se vuole lo stesso anche lì.
-  - `date-asad-angelsear`: date d'ingresso di Asad e ANGELSEAR scambiate, sulle code di allora
-    (`data/aggiunte.json`, `data/correzioni.json`). Controllare nel database se le date sono giuste; poi cancellarlo.
+  - `date-asad-angelsear`: **corrette nel database il 21/11** (Asad 5 settembre, ANGELSEAR 14 agosto, verificate nella
+    storia del repo; `data/correzioni.json`). Il branch si può cancellare: va fatto a mano, il sistema blocca la
+    cancellazione di un branch non unito.
+- 78 branch già uniti in `main` cancellati da GitHub il 21/11 (l'elenco coi commit è nelle note della sessione).
+- `cloudflare/workers-autoconfig`: branch automatico di Cloudflare di aprile, vuoto (tutto già in `main`); si può
+  cancellare a mano.
 - L'app di prima nella radice (`index.html`, `js/`, `css/`, `sw.js`): serve ai confronti automatici e per tornare
   indietro; quando non servirà più si può togliere.
 

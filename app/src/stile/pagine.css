@@ -80,8 +80,19 @@
   margin: 4px 0 10px;
 }
 .vetrina-altro .vetrina-riga {
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 52px minmax(0, 1fr) 16px;
   min-height: 64px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.vetrina-altro .vetrina-riga:active {
+  background: var(--avorio);
+}
+.vetrina-freccia {
+  width: 16px;
+  height: 16px;
+  color: var(--cenere);
 }
 .vetrina-marca {
   font: 400 11.5px/1.2 var(--f-dati);

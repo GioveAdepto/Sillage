@@ -4,6 +4,8 @@ import Collezione from "./pagine/Collezione";
 import Scheda from "./pagine/Scheda";
 import Altro from "./pagine/Altro";
 import Aggiungi from "./pagine/Aggiungi";
+import Correggi from "./pagine/Correggi";
+import SchedaPubblica from "./pagine/SchedaPubblica";
 import Consigliami from "./pagine/Consigliami";
 import Diario from "./pagine/Diario";
 import Impostazioni from "./pagine/Impostazioni";
@@ -24,6 +26,7 @@ export const router = createHashRouter([
     children: [
       { index: true, element: <Collezione /> },
       { path: "profumo/:id", element: <Scheda /> },
+      { path: "p/:id", element: <SchedaPubblica /> },
       { path: "consigliami", element: <Consigliami /> },
       { path: "diario", element: <Diario /> },
       { path: "impostazioni", element: <Impostazioni /> },
@@ -36,6 +39,7 @@ export const router = createHashRouter([
       { path: "vetrina/:di", element: <VetrinaDi /> },
       { path: "altro", element: <Altro /> },
       { path: "aggiungi", element: <Aggiungi /> },
+      { path: "correggi/:id", element: <Correggi /> },
       ...IN_ARRIVO.filter((p) => !p.pronta).map((p) => ({ path: p.percorso, element: <Segnaposto pagina={p} /> })),
       { path: "*", element: <Segnaposto /> }
     ]

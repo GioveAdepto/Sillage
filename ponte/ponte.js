@@ -14,9 +14,13 @@
      POST /api?azione=catalogo         tutte le schede, per «Aggiungi profumo» (accesso o chiave)
      POST /api?azione=possesso&op=aggiungi|togli&id[&tipo&ml]  aggiungi una scheda già in Sillage / «Togli dalla vetrina» (accesso o chiave)
      POST /api?azione=vetrine          chi c'è in Sillage; azione=vetrina&di=… la sua collezione, senza privati
-     POST /api?azione=aggiungi         un profumo nuovo (dati=JSON): scheda comune + nella propria vetrina (accesso o chiave)
+     POST /api?azione=aggiungi         un profumo nuovo (dati=JSON): scheda comune + nella propria vetrina (accesso o chiave);
+                                       con la chiave e per=<persona>, nella vetrina di quella persona (lo fa Claude, su richiesta)
      POST /api?azione=consiglio        il profumo per l'outfit di CheMetto, col consiglio di Consigliami (accesso)
-     GET  /api/foto/<id>.webp          la foto di un profumo aggiunto dall'app
+     POST /api?azione=scheda&id        la scheda pubblica di un profumo, senza account: solo i dati comuni (link da CheMetto)
+     GET  /api/foto/<id>.webp          la foto di un profumo aggiunto dall'app (/api/foto/<persona>/<id>.webp: la foto di «Correggi»)
+     POST /api?azione=correggi&id      «Correggi» (dati=JSON): i ritocchi di una persona a un suo profumo, solo per lei (accesso o chiave)
+     POST /api?azione=profumi&account  per CheMetto: la vetrina di un account (accesso di chi guarda; sé, partner o follower)
      POST /api?azione=modifica         aggiunte e correzioni al catalogo (dati=JSON), con la chiave
      POST /api?azione=sincronizza      riscrive subito la copia nel foglio, con la chiave
      POST /api?azione=importa&conferma=si  ricopia il catalogo DAL foglio (solo per rimediare), con la chiave
@@ -83,7 +87,13 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS tab_persona (persona TEXT NOT NULL, tab TEXT NOT NULL, colonne TEXT NOT NULL,
      righe TEXT NOT NULL, aggiornato INTEGER, PRIMARY KEY (persona, tab))`,
   // «Aggiungi profumo»: le foto dei profumi nuovi (base64), servite da GET /api/foto/<id>. Le 41 di prima restano in img/.
-  `CREATE TABLE IF NOT EXISTS foto (scheda INTEGER PRIMARY KEY, tipo TEXT NOT NULL, dati TEXT NOT NULL, aggiornato INTEGER NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS foto (scheda INTEGER PRIMARY KEY, tipo TEXT NOT NULL, dati TEXT NOT NULL, aggiornato INTEGER NOT NULL)`,
+  /* «Correggi» (ognuno per sé): i ritocchi di una persona ai dati comuni di una scheda, colonna per colonna (JSON), e
+     la sua foto. Valgono solo nella sua vista: mai nelle schede, nella copia nel foglio o nelle vetrine viste dagli altri. */
+  `CREATE TABLE IF NOT EXISTS ritocchi (persona TEXT NOT NULL, scheda INTEGER NOT NULL, dati TEXT NOT NULL, aggiornato INTEGER NOT NULL,
+     PRIMARY KEY (persona, scheda))`,
+  `CREATE TABLE IF NOT EXISTS foto_persona (persona TEXT NOT NULL, scheda INTEGER NOT NULL, tipo TEXT NOT NULL, dati TEXT NOT NULL,
+     aggiornato INTEGER NOT NULL, PRIMARY KEY (persona, scheda))`
 ];
 let schemaPronto = false;
 async function schema(env) {
@@ -233,6 +243,21 @@ async function catalogo(db) {
   return { ok: true, profumi };
 }
 
+/* La scheda pubblica di un profumo (il link da CheMetto, anche per chi non ha un account): solo i dati comuni
+   dell'anagrafica, come il catalogo. Mai chi lo ha, note personali, residuo, diario, layering o consigli. */
+async function schedaPubblica(db, id) {
+  id = Number(id);
+  if (!Number.isInteger(id) || id <= 0) return { errore: "richiesta non valida" };
+  const [r, col] = await Promise.all([db.prepare("SELECT id, dati FROM schede WHERE id = ?").bind(id).first(),
+    leggiStato(db, "colonne-profumi")]);
+  if (!r) return { errore: "profumo sconosciuto: " + id };
+  const dati = Object.fromEntries(Object.entries(JSON.parse(r.dati)).filter(([c]) => !COLONNE_POSSESSO.includes(c)));
+  const righe = ricomponiProfumi(JSON.parse(col || "[]"), [{ id, dati }], [{ scheda: id, posto: 0, attivo: "si" }]).righe;
+  const x = profumiPerApp(righe)[0];
+  ["tipoPossesso", "formatoMl", "numFlaconi", "aggiunto", "attivo", "nuovo", ...PRIVATI].forEach(k => delete x[k]);
+  return { ok: true, profumo: x };
+}
+
 /* Aggiungere una scheda già in Sillage («Aggiungi profumo») e «Togli dalla vetrina» sulla propria collezione. Togliere non cancella: il possesso resta con
    attivo=no, così le voci del diario che lo nominano restano leggibili, e aggiungerlo di nuovo lo riaccende. */
 const oggi = () => new Date().toISOString().slice(0, 10);
@@ -275,15 +300,91 @@ async function vetrine(db) {
     FROM persone p ORDER BY p.creata`).all();
   return { ok: true, persone: r.results };
 }
+/* Agli altri i profumi si mostrano con i dati comuni, come li ha l'anagrafica: i ritocchi di «Correggi» restano di chi li ha fatti. */
+const perGliAltri = t => profumiPerApp(t.Profumi.righe).map(x => Object.fromEntries(Object.entries(x).filter(([k]) => !PRIVATI.includes(k))));
 async function vetrina(db, di) {
-  const [persona, pezzo] = await Promise.all([
-    db.prepare("SELECT id, nome FROM persone WHERE id = ?").bind(String(di || "")).first(),
-    leggiStato(db, "vista:" + String(di || ""))
+  const persona = await db.prepare("SELECT id, nome FROM persone WHERE id = ?").bind(String(di || "")).first();
+  if (!persona) return { errore: "vetrina sconosciuta" };
+  const t = await leggiTabsPersona(db, persona.id);
+  return { ok: true, di: persona.id, nome: persona.nome, note: notePerApp(t.Note.righe), layering: [], consigli: [], profumi: perGliAltri(t) };
+}
+
+/* Per CheMetto (sezione «Profumi» nel profilo di una persona): la vetrina di un account, a chi la guarda con il suo
+   accesso. Il permesso lo dice CheMetto (funzione puo_vedere_profumi, col token di chi guarda: sé stessi, il partner,
+   chi la segue). Solo i dati comuni, nella forma di vocePerCheMetto; mai note personali, residuo, diario o ritocchi. */
+async function profumiDiAccount(env, db, p, url) {
+  const account = String(p.get("account") || "").trim().toLowerCase();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(account)) return { errore: "richiesta non valida" };
+  const token = String(p.get("accesso") || "").trim();
+  const a = await verificaAccesso(env, token);
+  // come per il consiglio: un accesso scaduto o mancante non è un errore, CheMetto riprova col token rinnovato
+  if (!a.account) return { nessuno: true, motivo: motivoNessuno(token ? { accessoNonValido: a.errore || "non valido" } : {}) };
+  if (a.account !== account) {
+    if (!env.SUPABASE_URL || !env.CHEMETTO_CHIAVE_PUBBLICA) return { errore: "CheMetto non raggiungibile ora" };
+    const r = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/puo_vedere_profumi", {
+      method: "POST",
+      headers: { apikey: env.CHEMETTO_CHIAVE_PUBBLICA, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_persona: account })
+    });
+    if (!r.ok) return { errore: "CheMetto non risponde (HTTP " + r.status + ")" };
+    if ((await r.json().catch(() => null)) !== true) return { nessuno: true, motivo: "non-permesso" };
+  }
+  const persona = await db.prepare("SELECT id, nome FROM persone WHERE account = ?").bind(account).first();
+  if (!persona) return { nessuno: true, motivo: "non-in-sillage" };
+  const base = url.origin + "/";
+  return { ok: true, nome: persona.nome, profumi: perGliAltri(await leggiTabsPersona(db, persona.id)).map(x => vocePerCheMetto(x, base)) };
+}
+
+/* «Correggi» (ognuno per sé): una persona ritocca i dati di un profumo della sua vetrina. I campi della scheda vanno
+   nei suoi ritocchi (solo quelli diversi dall'anagrafica comune, che non cambia); boccetta o campione, ml e note nel
+   suo possesso; la foto nella sua foto_persona. originale=true toglie prima ritocchi e foto («Torna ai dati originali»).
+   Rifarla con gli stessi dati dà lo stesso risultato: la coda dell'app la può rimandare. */
+async function correggi(db, persona, p) {
+  const id = Number(p.get("id"));
+  if (!Number.isInteger(id) || id <= 0) return { errore: "richiesta non valida" };
+  let d;
+  try { d = JSON.parse(p.get("dati") || "{}"); } catch (e) { return { errore: "dati non validi" }; }
+  const [sc, mio, vecchi, col] = await db.batch([
+    db.prepare("SELECT dati FROM schede WHERE id = ?").bind(id),
+    db.prepare("SELECT attivo FROM possessi WHERE persona = ? AND scheda = ?").bind(persona, id),
+    db.prepare("SELECT dati FROM ritocchi WHERE persona = ? AND scheda = ?").bind(persona, id),
+    db.prepare("SELECT valore FROM stato WHERE chiave = 'colonne-profumi'")
   ]);
-  if (!persona || !pezzo) return { errore: "vetrina sconosciuta" };
-  const v = JSON.parse("{" + pezzo + "}");
-  return { ok: true, di: persona.id, nome: persona.nome, note: v.note, layering: [], consigli: [],
-           profumi: v.profumi.map(x => Object.fromEntries(Object.entries(x).filter(([k]) => !PRIVATI.includes(k)))) };
+  if (!sc.results.length) return { errore: "profumo sconosciuto: " + id };
+  if (!mio.results.length || String(mio.results[0].attivo).toLowerCase() === "no") return { errore: "non è nella tua vetrina: " + id };
+  const originale = JSON.parse(sc.results[0].dati);
+  const colonne = JSON.parse((col.results[0] && col.results[0].valore) || "[]");
+  const ammesse = colonne.filter(c => c !== "id" && c !== "img" && !COLONNE_POSSESSO.includes(c));
+  const ora = Date.now(), passi = [];
+  const rit = d.originale ? {} : JSON.parse((vecchi.results[0] && vecchi.results[0].dati) || "{}");
+  if (d.originale) passi.push(db.prepare("DELETE FROM foto_persona WHERE persona = ? AND scheda = ?").bind(persona, id));
+  // dopo originale (prima si toglie tutto) possono venire altri ritocchi: la coda dell'app li unisce in una richiesta
+  for (const [k, v] of Object.entries(d.scheda || {}))
+    if (ammesse.includes(k) && v !== null && v !== undefined) rit[k] = String(v).trim().slice(0, 3000);
+  const foto = fotoDa(d.foto);
+  if (foto && foto.errore) return foto;
+  if (foto) {
+    passi.push(db.prepare(`INSERT INTO foto_persona (persona, scheda, tipo, dati, aggiornato) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(persona, scheda) DO UPDATE SET tipo = excluded.tipo, dati = excluded.dati, aggiornato = excluded.aggiornato`)
+      .bind(persona, id, foto.tipo, foto.b64, ora));
+    rit.img = "api/foto/" + persona + "/" + id + "." + foto.ext + "?v=" + ora;
+  }
+  // un ritocco uguale all'anagrafica comune non è un ritocco
+  for (const k of Object.keys(rit)) if (k !== "img" && String(rit[k]).trim() === String(originale[k] ?? "").trim()) delete rit[k];
+  passi.push(Object.keys(rit).length
+    ? db.prepare(`INSERT INTO ritocchi (persona, scheda, dati, aggiornato) VALUES (?, ?, ?, ?)
+        ON CONFLICT(persona, scheda) DO UPDATE SET dati = excluded.dati, aggiornato = excluded.aggiornato`).bind(persona, id, JSON.stringify(rit), ora)
+    : db.prepare("DELETE FROM ritocchi WHERE persona = ? AND scheda = ?").bind(persona, id));
+  // il possesso: solo i campi mandati
+  const pos = d.possesso || {}, campi = [], valori = [];
+  if (pos.tipo === "full" || pos.tipo === "campione") { campi.push("tipo_possesso = ?"); valori.push(pos.tipo); }
+  if ("ml" in pos) { const ml = Number(pos.ml); campi.push("formato_ml = ?"); valori.push(ml > 0 && ml <= 1000 ? String(Math.round(ml * 10) / 10) : ""); }
+  if ("note" in pos) { campi.push("note_personali = ?"); valori.push(String(pos.note || "").replace(/\s+/g, " ").trim().slice(0, 300)); }
+  if (campi.length) passi.push(db.prepare("UPDATE possessi SET " + campi.join(", ") + ", aggiornato = ? WHERE persona = ? AND scheda = ?")
+    .bind(...valori, ora, persona, id));
+  await db.batch(passi);
+  await db.batch(passiVista(db, persona, await leggiTabsPersona(db, persona), ora));
+  return { ok: true, corretto: Object.keys(rit) };
 }
 
 // ── AGGIUNGI PROFUMO ──────────────────────────────────────────────────────
@@ -295,6 +396,16 @@ const FOTO_TIPI = { "image/webp": "webp", "image/png": "png", "image/jpeg": "jpg
 const normale = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // il numero in fondo al link di Fragrantica (…/Encre-Noire-1834.html) è il profumo, qualunque sia la lingua del sito
 const numeroFragrantica = s => { const m = String(s || "").match(/fragrantica\.[a-z.]+\/[^?#]*?-(\d+)\.html/i); return m ? m[1] : ""; };
+
+// la foto, se c'è: base64 di un'immagine piccola (la fa il telefono, ~600 px)
+function fotoDa(f) {
+  if (!f || !f.dati) return null;
+  const ext = FOTO_TIPI[f.tipo];
+  const b64 = String(f.dati).replace(/^data:[^,]*,/, "");
+  if (!ext || !/^[A-Za-z0-9+/=]+$/.test(b64)) return { errore: "foto non valida" };
+  if (b64.length > 1400000) return { errore: "foto troppo grande" };
+  return { tipo: f.tipo, ext, b64 };
+}
 
 async function aggiungi(db, persona, p) {
   let d;
@@ -333,15 +444,8 @@ async function aggiungi(db, persona, p) {
     return { ok: true, ...r, giaInVetrina: !!esito.gia };
   }
 
-  // la foto, se c'è: base64 di un'immagine piccola (la fa il telefono, ~600 px)
-  let foto = null;
-  if (d.foto && d.foto.dati) {
-    const ext = FOTO_TIPI[d.foto.tipo];
-    const b64 = String(d.foto.dati).replace(/^data:[^,]*,/, "");
-    if (!ext || !/^[A-Za-z0-9+/=]+$/.test(b64)) return { errore: "foto non valida" };
-    if (b64.length > 1400000) return { errore: "foto troppo grande" };
-    foto = { tipo: d.foto.tipo, ext, b64 };
-  }
+  const foto = fotoDa(d.foto);
+  if (foto && foto.errore) return foto;
   // l'id nuovo: il più alto più uno (se due aggiunte arrivano insieme, la seconda prende il successivo)
   let id = 0;
   for (let prova = 0; prova < 5 && !id; prova++) {
@@ -371,9 +475,11 @@ async function aggiungi(db, persona, p) {
 
 /** GET /api/foto/<id>.<ext>: la foto di un profumo aggiunto dall'app. */
 async function servFoto(db, percorso) {
-  const m = percorso.match(/^\/api\/foto\/(\d+)(\.[a-z]+)?$/);
+  const m = percorso.match(/^\/api\/foto\/(?:([a-z0-9]{1,20})\/)?(\d+)(\.[a-z]+)?$/);
   if (!m) return new Response("Non trovato", { status: 404 });
-  const f = await db.prepare("SELECT tipo, dati FROM foto WHERE scheda = ?").bind(Number(m[1])).first();
+  const f = m[1]
+    ? await db.prepare("SELECT tipo, dati FROM foto_persona WHERE persona = ? AND scheda = ?").bind(m[1], Number(m[2])).first()
+    : await db.prepare("SELECT tipo, dati FROM foto WHERE scheda = ?").bind(Number(m[2])).first();
   if (!f) return new Response("Non trovato", { status: 404, headers: { "Access-Control-Allow-Origin": "*" } });
   const byte = Uint8Array.from(atob(f.dati), c => c.charCodeAt(0));
   return new Response(byte, { headers: { "Content-Type": f.tipo, "Cache-Control": "public, max-age=31536000, immutable",
@@ -440,7 +546,10 @@ const notePerApp = righe => piene(righe).map(r => r.nota).filter(Boolean);
 /* Il catalogo per l'app, pronto da incollare nella risposta. Si ricalcola
    solo quando il catalogo cambia. */
 function vista(t) {
-  const profumi = profumiPerApp(t.Profumi.righe);
+  // i ritocchi di «Correggi» della persona sopra le sue righe; corretto dice all'app quali colonne ha cambiato
+  const rit = t.ritocchi || {};
+  const profumi = profumiPerApp(t.Profumi.righe.map(r => (rit[Number(r.id)] ? { ...r, ...rit[Number(r.id)] } : r)));
+  profumi.forEach(x => { if (rit[x.id]) x.corretto = Object.keys(rit[x.id]); });
   return {
     pezzo: '"profumi":' + JSON.stringify(profumi) + ',"note":' + JSON.stringify(notePerApp(t.Note.righe)) +
            ',"layering":' + JSON.stringify(layeringPerApp(t.Layering.righe)) +
@@ -687,20 +796,23 @@ function confrontaViste(vecchia, nuova) {
 }
 
 /** Le tab di una persona lette dalle tabelle nuove, nella stessa forma di leggiTabs: le sue schede e i suoi
-    possessi ricomposti in Profumi, le sue tab, e la tab Note comune. Cinque letture in un colpo solo. */
+    possessi ricomposti in Profumi, le sue tab, la tab Note comune e i suoi ritocchi. Sei letture in un colpo solo. */
 async function leggiTabsPersona(db, persona) {
-  const [s, p, tp, col, n] = await db.batch([
+  const [s, p, tp, col, n, rt] = await db.batch([
     db.prepare("SELECT id, dati FROM schede WHERE id IN (SELECT scheda FROM possessi WHERE persona = ?)").bind(persona),
     db.prepare("SELECT * FROM possessi WHERE persona = ? ORDER BY posto").bind(persona),
     db.prepare("SELECT tab, colonne, righe FROM tab_persona WHERE persona = ?").bind(persona),
     db.prepare("SELECT valore FROM stato WHERE chiave = 'colonne-profumi'"),
-    db.prepare("SELECT colonne, righe FROM tabelle WHERE tab = 'Note'")
+    db.prepare("SELECT colonne, righe FROM tabelle WHERE tab = 'Note'"),
+    db.prepare("SELECT scheda, dati FROM ritocchi WHERE persona = ?").bind(persona)
   ]);
   const colonne = JSON.parse((col.results[0] && col.results[0].valore) || "[]");
   const note = n.results[0] ? { colonne: JSON.parse(n.results[0].colonne), righe: JSON.parse(n.results[0].righe) } : { colonne: [], righe: [] };
   const t = { Profumi: ricomponiProfumi(colonne, s.results.map(r => ({ id: r.id, dati: JSON.parse(r.dati) })), p.results), Note: note };
   TABS_PERSONA.forEach(n => { t[n] = { colonne: [], righe: [] }; });
   tp.results.forEach(r => { t[r.tab] = { colonne: JSON.parse(r.colonne), righe: JSON.parse(r.righe) }; });
+  // fuori dalle tab: li usa solo la vista della persona (mai il foglio, le schede o gli altri)
+  t.ritocchi = Object.fromEntries(rt.results.map(r => [Number(r.scheda), JSON.parse(r.dati)]));
   return t;
 }
 
@@ -875,7 +987,7 @@ async function consiglioOutfit(env, db, p, url) {
     situazione: p.get("situazione"), occasione: p.get("occasione"), momento: p.get("momento"),
     quando: p.get("quando") === "domani" ? "domani" : "oggi", fuso,
     colori: String(p.get("colori") || "").split(",").map(c => c.trim()).filter(Boolean).slice(0, 12),
-    // le proposte di Oggi (campo ripetuto): per ognuna il suo profumo tra i 3 consigli
+    // le proposte di Oggi (campo ripetuto): per ognuna il suo profumo tra i consigli mandati
     outfit: p.getAll("outfit").slice(0, 12).map(o => String(o).split(",").map(c => c.trim()).filter(Boolean).slice(0, 12))
   };
   const meteo = profumi.length ? await meteoPer(numero("lat"), numero("lon")) : null;
@@ -908,7 +1020,8 @@ async function copiaInCheMetto(env, db, persona, data, token, base) {
     if (!x) return;
     const v = vocePerCheMetto(x, base);
     rpc = "segna_profumo";
-    corpo = { p_giorno: data, p_marca: v.marca, p_nome: v.nome, p_img: v.img && v.img.startsWith("https://") ? v.img : null };
+    // p_id: il numero in Sillage, per il link dalla Bacheca alla scheda pubblica (migrazione 070 di CheMetto)
+    corpo = { p_giorno: data, p_marca: v.marca, p_nome: v.nome, p_img: v.img && v.img.startsWith("https://") ? v.img : null, p_id: x.id };
   }
   const r = await fetch(env.SUPABASE_URL + "/rest/v1/rpc/" + rpc, {
     method: "POST",
@@ -953,9 +1066,11 @@ async function rispondi(request, env, ctx) {
     return testo(await corpo(db, chi.persona || P, !!chi.persona, chi));
   }
   if (azione === "consiglio") return json(await consiglioOutfit(env, db, p, url));
+  if (azione === "scheda") return json(await schedaPubblica(db, p.get("id")));
+  if (azione === "profumi") return json(await profumiDiAccount(env, db, p, url));
   if (azione === "collega") return json(await collega(env, db, p));
   if (azione === "registrati") return json(await registrati(env, db, p));
-  if (["diario", "residuo", "possesso", "catalogo", "vetrine", "vetrina", "aggiungi"].includes(azione)) {
+  if (["diario", "residuo", "possesso", "catalogo", "vetrine", "vetrina", "aggiungi", "correggi"].includes(azione)) {
     // tutto di chi scrive (o guarda): l'accesso collegato o, fino alla tappa 5, la chiave
     const chi = await chiE(env, db, p);
     if (!chi.persona) return json(senzaPersona(chi));
@@ -963,12 +1078,22 @@ async function rispondi(request, env, ctx) {
     if (azione === "vetrine") return json(await vetrine(db));
     if (azione === "vetrina") return json(await vetrina(db, p.get("di")));
     if (azione === "aggiungi") {
-      const esito = await aggiungi(db, chi.persona, p);
+      /* Claude, con la chiave di servizio, può aggiungere un profumo nella vetrina di un'altra persona quando l'utente
+         lo chiede (per=<persona>): la scheda va nell'anagrafica comune come sempre, il possesso a quella persona.
+         Con l'accesso di un account `per` non conta: ognuno aggiunge solo a sé. */
+      let persona = chi.persona;
+      if (p.get("per") && chi.da === "chiave") {
+        const altra = await db.prepare("SELECT id FROM persone WHERE id = ?").bind(String(p.get("per"))).first();
+        if (!altra) return json({ errore: "persona sconosciuta: " + p.get("per") });
+        persona = altra.id;
+      }
+      const esito = await aggiungi(db, persona, p);
       if (esito.ok && !esito.gia) copiaDopo(env, ctx);
       return json(esito);
     }
     const esito = azione === "diario" ? await scriviDiario(db, chi.persona, p)
-      : azione === "residuo" ? await segnaResiduo(db, chi.persona, p) : await possesso(db, chi.persona, p);
+      : azione === "residuo" ? await segnaResiduo(db, chi.persona, p)
+      : azione === "correggi" ? await correggi(db, chi.persona, p) : await possesso(db, chi.persona, p);
     if (esito.ok && !esito.gia && !esito.assente) copiaDopo(env, ctx);
     // «Oggi ho messo» segnato nell'app di Sillage arriva anche nella Bacheca di CheMetto (quelle di CheMetto le copia CheMetto)
     if (azione === "diario" && esito.ok && !esito.gia && !esito.assente && ["metti", "togli"].includes(p.get("op"))

@@ -39,6 +39,8 @@ persona**. Per ora c'è una persona sola, `danilo`: la chiave, e chi legge senza
 | `schede` | un profumo per riga, uguale per tutti: le colonne di Profumi che descrivono il profumo, in `dati` (JSON) |
 | `possessi` | chi ha quale profumo: `tipo_possesso`, `formato_ml`, `num_flaconi`, `residuo_pct`, `note_personali`, `aggiunto`, `attivo`, `nuovo`, e `posto` (l'ordine delle righe nel catalogo) |
 | `foto` | le foto dei profumi aggiunti dall'app (una riga per scheda: tipo e immagine in base64), servite da `GET /api/foto/<id>` |
+| `ritocchi` | «Correggi»: le correzioni di una persona a una scheda (JSON colonna → valore, solo quelle diverse dall'anagrafica). Valgono solo nella sua vista |
+| `foto_persona` | «Correggi»: la foto propria di una persona per una scheda, servita da `GET /api/foto/<persona>/<id>` |
 | `voci` | il diario, con la colonna `persona` |
 | `tab_persona` | Layering, Consigli e ConsigliVoci di ciascuno (la tab Note resta comune, in `tabelle`) |
 | `stato` | `vista:<persona>` (il catalogo pronto per l'app), `ids:<persona>`, `colonne-profumi` (l'ordine delle colonne del foglio), la copia nel foglio |
@@ -103,12 +105,40 @@ Registrazione libera, come CheMetto (scelta dell'utente).
   Sillage fa lo stesso. La vista della persona si ricalcola subito.
 - **Le vetrine degli altri** (decisione dell'utente: agli altri si mostra solo la collezione):
   `azione=vetrine` (chi c'è e quanti profumi ha) e `azione=vetrina&di=<persona>` (i suoi profumi, **senza**
-  note personali e residuo; niente diario, layering né consigli). Le vede solo chi è entrato.
+  note personali e residuo; niente diario, layering né consigli; i dati comuni, mai i ritocchi di «Correggi»). Le
+  vede solo chi è entrato. Nell'app ogni riga apre la scheda pubblica del profumo.
 - Ognuno scrive solo sul suo: diario, residuo e possessi vanno sempre alla persona riconosciuta, mai a
   un'altra. Il foglio Google, `data/*.json` e `data/diario.enc` restano solo di Danilo; `GET /api` (senza
   account) resta la vetrina di Danilo, come prima, ma l'app non lo chiama più: chi non è entrato vede solo
   l'ingresso (`app/LEGGIMI.md`, «L'ingresso»). Lo usano gli strumenti di verifica (`--ponte`).
-- Prova di isolamento obbligatoria a ogni cambio: `app/strumenti/prova-persone.mjs` (70 controlli).
+- Prova di isolamento obbligatoria a ogni cambio: `app/strumenti/prova-persone.mjs` (oltre 100 controlli).
+
+### Correggi (ognuno per sé)
+
+Scelta dell'utente (24/11): chiunque può correggere un profumo **della sua vetrina**, e la correzione vale **solo per lui**.
+**`azione=correggi&id=…`** con l'accesso (o la chiave, per Danilo), `dati` = JSON:
+`{ scheda: {colonna: valore}, possesso: {tipo, ml, note}, foto: {tipo, dati}, originale: true }`, tutto facoltativo.
+- Le colonne della scheda (quelle di «Aggiungi profumo»; mai `id`, `img` o quelle del possesso) vanno in `ritocchi`,
+  **solo se diverse** dall'anagrafica comune: `schede` non cambia mai. La foto va in `foto_persona` e il ritocco
+  `img` punta lì. Boccetta o campione, ml e note personali vanno nel suo `possessi` (solo i campi mandati).
+- `originale: true` («Torna ai dati originali») toglie prima ritocchi e foto; boccetta, ml e note restano.
+  Rimandarla uguale dà lo stesso risultato: la coda dell'app la può reinviare.
+- Dove valgono: nella **vista** della persona (`vista()` mette i ritocchi sopra le sue righe e dice all'app `corretto`:
+  le colonne cambiate), quindi nell'app, in Consigliami, Numeri e nei suoi consigli in CheMetto. **Non** valgono nella
+  scheda pubblica, nelle vetrine viste dagli altri, in `azione=profumi`, nella copia nel foglio né in `azione=modifica`
+  (`leggiTabsPersona` tiene i ritocchi fuori dalle tab). `data/*.json` è la vista di Danilo (`GET /api`): ha i suoi ritocchi.
+- Rifiuta un profumo che non è nella propria vetrina. Prova: `app/strumenti/prova-persone.mjs`.
+
+### CheMetto: la vetrina di una persona
+
+Scelta dell'utente (24/11): in CheMetto, nel profilo di una persona, la sezione «Profumi», per il **partner e chi la
+segue**. **`azione=profumi&account=<uuid CheMetto>&accesso=<token di chi guarda>`**: se chi guarda non è la persona,
+il ponte chiede a CheMetto `puo_vedere_profumi(p_persona)` col token di chi guarda (migrazione di CheMetto).
+Risponde `{ok, nome, profumi: [{id, marca, nome, conc, campione, img}]}` con i dati comuni (mai note, residuo,
+ritocchi), oppure `{nessuno: true, motivo}`: `"non-permesso"`, `"non-in-sillage"`, o come per il consiglio
+`"senza-accesso"`, `"accesso-scaduto"` (CheMetto rinnova il token e riprova), `"accesso-non-valido"`; `{errore}` solo se
+CheMetto non risponde. Toccando un profumo CheMetto apre il suo foglio con `azione=scheda`. Prova:
+`app/strumenti/prova-persone.mjs` (il Supabase finto dice sì solo alle coppie segnate con `POST /prove/permetti`).
 
 ### Aggiungi profumo
 
@@ -127,6 +157,10 @@ comune** (senza approvazione); mai nella vetrina degli altri.
   - **se è nuova**: l'id lo dà il ponte (il più alto + 1, riprova se due aggiunte arrivano insieme); il possesso va
     in fondo alla vetrina di chi aggiunge con `aggiunto` = oggi e `nuovo` = si. Risponde `{ok, id, nuovo: true}`.
   - `possesso`: `{tipo: "full"|"campione", ml, note}`.
+  - **Per un'altra persona** (`per=<persona>`, solo con la chiave di servizio): Claude aggiunge il profumo nella vetrina
+    di quella persona quando l'utente lo chiede (per esempio dalle cartoline salvate per lei). La scheda va nell'anagrafica
+    comune come sempre; il possesso a quella persona, mai a Danilo. Con l'accesso di un account `per` non conta: ognuno
+    aggiunge solo a sé. Prova: `app/strumenti/prova-persone.mjs`.
   - `foto` (facoltativa): `{tipo: "image/webp"|"image/png"|"image/jpeg", dati: base64}`, al più ~1 MB; va nella
     tabella **`foto`** (una riga per scheda, base64) e la colonna `img` diventa `api/foto/<id>.<ext>?v=<ora>`.
     Le 41 foto di prima restano in `app/public/img/`.
@@ -138,6 +172,15 @@ comune** (senza approvazione); mai nella vetrina degli altri.
   (`app/src/cartolina/lettore.ts`, `app/LEGGIMI.md`). Il 2026-11-17 è stata tolta `azione=leggi-cartolina` (che le
   mandava a Claude Haiku): niente AI a pagamento e niente segreto `ANTHROPIC_API_KEY`.
 - Prova: `app/strumenti/prova-aggiungi.mjs` sul ponte locale (sotto, «Provarlo in locale»).
+
+### La scheda pubblica (il link da CheMetto)
+
+Scelta dell'utente (17/11): chi vede in CheMetto il profumo di qualcuno (Bacheca, Oggi, i consigli) può aprirlo in Sillage,
+anche senza account. **`azione=scheda&id=…`**, senza credenziali: la scheda di quel profumo dall'anagrafica comune
+(`schede`), nella stessa forma dei profumi di `leggi`, **senza** le colonne del possesso (tipo, formato, flaconi, residuo,
+note personali, aggiunto, attivo, nuovo): non dice chi lo ha. Un numero che non c'è: `{errore: "profumo sconosciuto: …"}`;
+uno non valido: `{errore: "richiesta non valida"}`. La usa la pagina `#/p/<id>` dell'app (`app/LEGGIMI.md`). Prova:
+`app/strumenti/prova-persone.mjs`.
 
 ### CheMetto: il profumo per l'outfit
 
@@ -153,13 +196,17 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
   (token buono, account solo di CheMetto: l'unico da ricordare per il giorno), `senza-accesso`, `accesso-scaduto`
   (da rinnovare e riprovare), `accesso-non-valido`, `accesso-non-verificabile` (chiavi di Supabase irraggiungibili un
   istante): questi ultimi sono di passaggio. Chi non ha profumi riceve `consigli: []`.
-- Risponde `{ok, occasione, momento, data, meteo, consigli, vetrina, oggiHoMesso}`: i primi tre consigli (id, marca,
-  nome, foto con l'indirizzo intero, `pro`, `contro`, `abbinamento` = la frase sull'outfit o null, `punteggio`), tutta la
+- Risponde `{ok, occasione, momento, data, meteo, consigli, vetrina, oggiHoMesso}`: **da uno a cinque consigli**
+  (segnalazione #24 di CheMetto, 21/11; prima erano sempre i primi tre): il primo di Sillage sempre, gli altri solo se
+  **validi** (`Candidato.valido` di `app/src/consiglio.ts`: punteggio sopra zero, non fuori stagione, in ufficio non da
+  «1 spray sotto i vestiti», non un denso col caldo umido; il punteggio non cambia). Nelle occasioni comuni sono cinque,
+  in palestra, d'autunno, anche uno solo. Per ognuno id, marca,
+  nome, foto con l'indirizzo intero, `pro`, `contro`, `abbinamento` = la frase sull'outfit o null, `punteggio`; tutta la
   vetrina della persona (per «Un altro») e l'ultima voce di oggi del suo diario. Solo i dati di chi chiede.
 - **Il profumo di ogni proposta** (richiesta dell'utente: il profumo come accessorio di ogni proposta di Oggi, prima di
   scegliere l'outfit): per ogni campo `outfit`, `perOutfit` = `[{id, abbinamento}]` nello stesso ordine. L'`id` è sempre
-  uno dei 3 `consigli`: «le prime 3 alternative valide per giornata/occasione e poi proprio come ultima cosa, outfit».
-  Il primo di Sillage cede il posto solo a uno dei tre che si abbina chiaramente meglio ai colori della proposta;
+  uno dei `consigli` mandati: «le prime alternative valide per giornata/occasione e poi proprio come ultima cosa, outfit».
+  Il primo di Sillage cede il posto solo a uno degli altri che si abbina chiaramente meglio ai colori della proposta;
   una proposta neutra (grigi, nessun colore) ha sempre il primo. Senza campi `outfit`, `perOutfit: []`.
 - **Il punteggio** è `candidati` di `app/src/consiglio.ts`, lo stesso di Consigliami (`ponte/outfit.ts`, impacchettato da
   Cloudflare). Le situazioni di CheMetto diventano occasioni di Sillage (`DA_CHEMETTO`: lavoro → ufficio, elegante →
@@ -169,14 +216,16 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
 - **L'abbinamento**: i colori dei capi diventano toni (scuri e caldi, scuri, chiari e caldi, pastello, chiari,
   verdi, blu, caldi; i grigi di mezzo non contano) e i toni gli accordi che vanno d'accordo (`AFFINI`). Dentro un
   gruppo di profumi a meno di 0,25 punti dal primo del gruppo passa avanti chi si abbina chiaramente meglio; oltre,
-  mai. Senza colori la classifica è quella di Consigliami: lo controlla `app/strumenti/prova-outfit.mjs`.
+  mai. Senza colori la classifica è quella di Consigliami: lo controlla `app/strumenti/prova-outfit.mjs`, con quanti
+  consigli partono (il primo, poi solo i validi, al più cinque) e la palestra d'autunno con un solo valido.
 - **«Oggi ho messo»**: CheMetto lo scrive con `azione=diario&op=metti` (accesso, `data` di oggi, `t`, `occasione` e
   `momento` della risposta) e `da=chemetto`; cambiare idea = `op=togli` di quella voce e una nuova. Il resto del
   diario resta privato.
 - **«Oggi ho messo» dall'app di Sillage** (richiesta dell'utente: deve arrivare nella Bacheca di CheMetto senza
   riaprire CheMetto): dopo ogni `azione=diario` `op=metti|togli` fatta **con l'account** e **senza** `da=chemetto`, il
   ponte prende l'ultima voce di quel giorno e chiama in CheMetto `rpc/segna_profumo` (`p_giorno`, `p_marca`, `p_nome`,
-  `p_img` solo se `https://`) oppure `rpc/togli_profumo` (`p_giorno`) se non ne resta nessuna. Col token della persona e
+  `p_img` solo se `https://`, e `p_id`, il numero in Sillage: dalla migrazione 070 di CheMetto la riga del profumo nella
+  Bacheca porta alla scheda pubblica `#/p/<id>`; la 070 va pubblicata **prima** di questo ponte) oppure `rpc/togli_profumo` (`p_giorno`) se non ne resta nessuna. Col token della persona e
   la chiave pubblica di CheMetto (`CHEMETTO_CHIAVE_PUBBLICA` in `wrangler.jsonc`, la stessa di `app/src/accesso.ts`);
   solo per ieri, oggi e domani (UTC); dopo aver risposto (`waitUntil`), e un errore finisce solo nel registro del
   Worker: CheMetto non è mai un requisito di Sillage. Le funzioni stanno nella migrazione 066 di CheMetto: finché
@@ -197,9 +246,12 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
 | `POST /api?azione=registrati&nome=…` | un account nuovo diventa una persona con la vetrina vuota, con l'accesso |
 | `POST /api?azione=catalogo` | tutte le schede (per «Aggiungi profumo»), con l'accesso o la chiave |
 | `POST /api?azione=possesso&op=aggiungi\|togli&id=…` (`tipo`, `ml`) | aggiunge una scheda già in Sillage o la toglie («Togli dalla vetrina») dalla propria vetrina |
-| `POST /api?azione=aggiungi` (`dati` = JSON) | un profumo: scheda comune (nuova o già in Sillage) + nella propria vetrina |
-| `GET /api/foto/<id>.<ext>` | la foto di un profumo aggiunto dall'app |
+| `POST /api?azione=aggiungi` (`dati` = JSON) | un profumo: scheda comune (nuova o già in Sillage) + nella propria vetrina; con la chiave e `per=<persona>`, nella vetrina di quella persona |
+| `GET /api/foto/<id>.<ext>` | la foto di un profumo aggiunto dall'app (`/api/foto/<persona>/<id>.<ext>`: la foto di «Correggi») |
+| `POST /api?azione=correggi&id=…` (`dati` = JSON) | «Correggi»: le correzioni di un proprio profumo, solo per sé |
+| `POST /api?azione=profumi&account=…` | per CheMetto: la vetrina di un account, a sé, al partner e a chi lo segue (con l'accesso di chi guarda) |
 | `POST /api?azione=consiglio` (`situazione`, `quando`, `fuso`, `lat`, `lon`, `colori`) | il profumo per l'outfit di CheMetto e «Oggi ho messo», con l'accesso; `nessuno` per chi non è in Sillage |
+| `POST /api?azione=scheda&id=…` | la scheda pubblica di un profumo, **senza account** (il link da CheMetto): solo i dati comuni |
 | `POST /api?azione=vetrine` · `azione=vetrina&di=…` | chi c'è in Sillage · la sua collezione senza dati privati, per chi è entrato |
 | `POST /api?azione=modifica` (`dati` = `{aggiunte, correzioni}`, `prova=1` per provare) | il catalogo, con la chiave |
 | `POST /api?azione=sincronizza` | riscrive subito la copia nel foglio, con la chiave |

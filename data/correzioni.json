@@ -110,5 +110,19 @@
   "da": "",
   "a": "2026-11-05",
   "perche": "data di ingresso in Sillage, dalla cronologia del repo"
+ },
+ {
+  "id": 30,
+  "colonna": "aggiunto",
+  "da": "2026-08-14",
+  "a": "2026-09-05",
+  "perche": "Lattafa Asad è entrato in Sillage il 5 settembre (prima era solo un'idea d'acquisto): la data di agosto era di ANGELSEAR, che allora aveva il numero 30"
+ },
+ {
+  "id": 31,
+  "colonna": "aggiunto",
+  "da": "2026-09-05",
+  "a": "2026-08-14",
+  "perche": "ANGELSEAR (DoDo's) è entrato il 14 agosto, con il numero 30 di allora"
  }
 ]
