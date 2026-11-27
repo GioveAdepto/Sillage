@@ -525,3 +525,109 @@ body {
   transform: rotate(45deg);
   background: var(--metallo);
 }
+
+/* ——— note, accordi e luce del profumo (scelta dell'utente del 2026-11-27; famiglie in note.ts) ——— */
+
+/* la piramide: ogni nota col medaglione d'avorio della sua famiglia */
+.piramide .gettoni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 1px 0;
+}
+.gettone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: italic 400 18px/1.15 var(--f-maison);
+  color: var(--inchiostro);
+}
+.med {
+  --c: var(--ottone);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--c);
+  border-radius: 50%;
+  color: var(--c);
+  background: radial-gradient(circle at 50% 30%, var(--avorio-alto), var(--avorio));
+  box-shadow:
+    inset 0 1px 0 var(--luce-bordo),
+    0 1px 2px var(--ombra-morbida);
+  box-shadow:
+    inset 0 1px 0 var(--luce-bordo),
+    0 1px 2px var(--ombra-morbida),
+    0 0 0 3px color-mix(in srgb, var(--c) 12%, transparent);
+}
+.med svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.med.senza i {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--metallo);
+}
+
+/* gli accordi: la striscia dei colori, la losanga e l'asta del colore dell'accordo */
+.striscia-accordi {
+  display: flex;
+  height: 8px;
+  margin: 2px 0 12px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 2px var(--ombra-morbida),
+    0 1px 0 var(--luce-bordo);
+}
+.striscia-accordi span {
+  background:
+    linear-gradient(180deg, var(--lucido), transparent 60%),
+    var(--c, var(--ottone));
+}
+.striscia-accordi span + span {
+  border-left: 1px solid var(--parete);
+}
+.righe.accordi .n {
+  align-items: center;
+  gap: 8px;
+}
+.gemma-acc {
+  flex: none;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--c, var(--ottone));
+}
+.righe.accordi li[style] .traccia i {
+  background:
+    linear-gradient(180deg, var(--lucido), transparent 60%),
+    var(--c);
+}
+.accordi-semplici .gemma-acc {
+  margin: 0 7px 2px 0;
+  vertical-align: middle;
+}
+
+/* la luce del profumo: il faretto prende il tono della sua famiglia */
+.verde .scena {
+  --fascio: var(--luce-verde);
+  --alone: var(--alone-verde);
+}
+.blu .scena {
+  --fascio: var(--luce-blu);
+  --alone: var(--alone-blu);
+}
+.rosso .scena {
+  --fascio: var(--luce-rosso);
+  --alone: var(--alone-rosso);
+}

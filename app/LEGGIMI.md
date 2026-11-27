@@ -88,6 +88,7 @@ src/cartolina/           misura.ts (le barre della cartolina), boccetta.ts (il r
                          «Correggi» moduloDa, colonneCambiate e i riquadri corretti),
                          scritte.ts (le zone da leggere e come capire il testo letto), lettore.ts (Tesseract,
                          scaricato al primo uso; finto con VITE_LETTORE=finto)
+src/note.ts              le dodici famiglie delle note e i colori degli accordi (icone in componenti/Famiglie.tsx)
 src/meteo-contesto.tsx   il meteo per tutta l'app (useMeteo): Consigliami e il filtro «Adesso»
 src/viste/calcoli.ts     i calcoli di Numeri, mappa olfattiva, Guida, Layering, Acquisti, Confronto (da js/viste.js)
 src/viste/condividi.ts   l'immagine della scheda da condividere (1080×1350)

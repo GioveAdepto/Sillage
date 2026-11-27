@@ -44,8 +44,12 @@ Ultimo aggiornamento: 27 novembre 2026.
 - **Grafica meno piatta** (branch `grafica-meno-piatta`, chiesto il 20/11): scelta la direzione B «Pietra e ottone»
   fra tre anteprime. Mensole e piedistallo di travertino con la grana, ottone lucido, cartellini e carte con la
   cornice e l'ombra, pillola scelta d'ottone, bottoni in rilievo, barre scavate, lastre incise per i numeri.
-  Tutto in `app/src/stile/materiali.css` e nei token nuovi (`DESIGN.md`, «Materiali»). Da guardare dall'iPhone,
-  in chiaro e in scuro, prima di unirlo; poi vedere se la grana pesa sullo scorrimento delle mensole.
+  Tutto in `app/src/stile/materiali.css` e nei token nuovi (`DESIGN.md`, «Materiali»).
+  Il 27/11, sullo stesso branch (scelte dall'utente fra tre idee in anteprima): nella piramide ogni nota ha il
+  medaglione con l'icona e il colore della sua famiglia (dodici famiglie, `app/src/note.ts`), gli accordi hanno la
+  barra del loro colore e una striscia dei colori in cima, il faretto prende il tono del profumo (verde, blu, rosso)
+  nella scheda e in Consigliami. Da guardare dall'iPhone, in chiaro e in scuro, prima di unirlo; poi vedere se la
+  grana pesa sullo scorrimento delle mensole.
 
 ## Da fare (chiesti dall'utente il 17/11)
 
@@ -53,11 +57,6 @@ Ultimo aggiornamento: 27 novembre 2026.
   schermate dell'utente** (scheda nell'app Fragrantica, dopo Condividi, foglio con «Salva immagine», la piramide), in
   `C:\Projects\Sillage\SchedeProfumiFragrantica\guida`: poi vanno rimpicciolite in `app/public/img/guida/` e messe nei
   passi (`img` in `PASSI_CARTOLINA` / `PASSI_PIRAMIDE` di `Aggiungi.tsx`).
-
-## In corso in altre sessioni
-
-- **Grafica meno piatta** (richiesta dell'utente del 20/11): sessione a parte, branch `grafica-meno-piatta`; prima
-  chiede all'utente che esperienza vuole.
 
 ## Da decidere
 

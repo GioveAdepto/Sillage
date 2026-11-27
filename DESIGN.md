@@ -28,6 +28,8 @@ segue l'iPhone, nessun interruttore). Nessun componente diverso tra i temi. `the
 | Incavo | `--incavo`, `--incavo-ombra` | pietra più scura della parete | scanalature delle barre, lastre incise delle misure |
 | Piastra | `--piastra`, `--su-piastra`, `--piastra-filo`, `--piastra-incisione` | **d'ottone** col testo inciso (di giorno d'inchiostro col testo d'ottone) | bottoni pieni, «Lo metto oggi», avviso |
 | Grana | `--grana` (travertino), `--grana-parete` (più tenue), `--grana-carta` | pori scuri, striature chiare | texture SVG generate (nessun file), riquadri che si ripetono |
+| Famiglie | `--fam-agrumi` … `--fam-minerali` (dodici), più `--fam-lavanda` e `--fam-terroso` | più chiari, stessi toni | icona e filo del medaglione delle note, losanga e asta degli accordi |
+| Luce del profumo | `--luce-verde/-blu/-rosso`, `--alone-verde/-blu/-rosso` | bassi e caldi | il fascio e l'alone del piedistallo, secondo il colore del profumo |
 
 Contrasti verificati ≥ 5:1 sui fondi; il testo inciso sulla lastra d'ottone (`--su-ottone`) resta sopra 4,5:1
 anche nel punto più scuro di `--metallo`. Nessun colore scritto a mano nei componenti: si usa un token.
@@ -59,6 +61,7 @@ anche nel punto più scuro di `--metallo`. Nessun colore scritto a mano nei comp
 | `.avviso`, `.aggiornamento` | diario, rifiniture.css | avvisi brevi, «versione nuova» |
 | `.ingresso`, `.ingresso-carta`, `.ingresso-cambio` | rifiniture.css | l'ingresso di chi non è entrato: le ante chiuse e un cartoncino d'avorio con doppio filo d'ottone; il bottone spento resta a filo |
 | `.aggiungi`, `.ag-*` | aggiungi.css | Aggiungi profumo: `.ag-passi` (cinque passi, filo d'ottone su quelli fatti, d'inchiostro su quello di ora), `.ag-rullino` (riquadro tratteggiato d'ottone per scegliere un'immagine), `.ag-campo` (etichetta incisa e riga sotto; `.dubbio` = riga **ambra** + `.ag-perche`), `.ag-righe` (le righe misurate con il valore modificabile), `.ag-scena` (piedistallo semplice), `.ag-opzione` (due scelte affiancate), `.ag-nota` (pillola da togliere), `.ag-avviso`, `.ag-in-attesa` (puntino d'ottone che pulsa: aspetta la rete) |
+| `.gettone`, `.med`, `.striscia-accordi`, `.gemma-acc` | materiali.css | note col medaglione della famiglia, colori degli accordi (vedi «Note, accordi e luce») |
 | (i materiali) | materiali.css | si carica per ultimo e dà spessore ai pezzi qui sopra: vedi «Materiali» |
 | `.senza-foto` | aggiungi.css | un profumo senza foto: la sagoma di una boccetta di pietra |
 
@@ -84,6 +87,21 @@ la grafica piatta di prima.
 - **Fili**: 2px di `--metallo-filo`; i titoli di sezione finiscono con una losanga d'ottone.
 - **Barra in basso**: binario d'ottone sopra, ombra sulla pagina, losanga e bagliore sulla voce attiva.
 - **Altro**: ogni voce è una lastra d'avorio, la freccia in un tondo d'ottone.
+
+## Note, accordi e luce del profumo
+
+Scelti dall'utente il 27/11/2026, fra tre idee in anteprima.
+
+- **Famiglie** (`app/src/note.ts`): agrumi, fiori, legni, spezie, erbe e foglie, mare e ozono, frutti, ambra e
+  resine, golosi e liquori, muschi, tabacco cuoio e incenso, minerali. Le 145 note della collezione sono assegnate
+  a mano; una nota nuova si riconosce da una parola («legno di…», «muschio…»), altrimenti resta senza famiglia
+  (losanga d'ottone). Gli accordi hanno lo stesso colore della loro famiglia (più lavanda/iris/violetta e terroso).
+- **Piramide**: ogni nota è un `.gettone` con il `.med` (medaglione d'avorio, filo e icona del colore della famiglia,
+  `componenti/Famiglie.tsx`). Le icone sono a filo come quelle della barra in basso, 24×24, tratto 1,35.
+- **Accordi**: `.striscia-accordi` (i colori in proporzione alla forza), poi le righe `.righe.accordi` con la
+  `.gemma-acc` e l'asta del colore dell'accordo (velo `--lucido` sopra). Stagioni e il resto restano d'inchiostro.
+- **Luce**: `.verde/.blu/.rosso .scena` cambiano `--fascio` e `--alone` (la classe del colore sta su `.scheda` e su
+  `.scelta` di Consigliami).
 
 ## Movimento
 

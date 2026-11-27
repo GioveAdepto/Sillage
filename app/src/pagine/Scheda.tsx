@@ -27,6 +27,8 @@ import {
 } from "../profumo";
 import { Boccetta, useMenoMovimento, useTitolo } from "../componenti/comuni";
 import Piedistallo from "../componenti/Piedistallo";
+import { NoteConFamiglia, coloreFam } from "../componenti/Famiglie";
+import { coloreAccordo } from "../note";
 import { LoMetto, SuDiTe } from "../diario/pezzi";
 import { useDiario } from "../diario/uso";
 import { useAvviso } from "../componenti/Avvisi";
@@ -451,11 +453,15 @@ export function DatiComuni({ p }: { p: Profumo }) {
             r.livello ? (
               <div key={i} className="piano">
                 <dt>{r.livello}</dt>
-                <dd>{r.note}</dd>
+                <dd>
+                  <NoteConFamiglia note={r.note} />
+                </dd>
               </div>
             ) : (
               <div key={i} className="piano senza-livello">
-                <dd>{r.note}</dd>
+                <dd>
+                  <NoteConFamiglia note={r.note} />
+                </dd>
               </div>
             )
           )}
@@ -467,6 +473,11 @@ export function DatiComuni({ p }: { p: Profumo }) {
       <Sezione titolo="Accordi" scala={conForza ? "forza su 100" : undefined}>
         {conForza ? (
           <>
+            <div className="striscia-accordi" aria-hidden="true">
+              {acc.map((a) => (
+                <span key={a.nome} style={{ ...coloreFam(coloreAccordo(a.nome)), flexGrow: a.forza || 1 }} />
+              ))}
+            </div>
             <div className="scala-num" aria-hidden="true">
               <i />
               <span>
@@ -478,10 +489,13 @@ export function DatiComuni({ p }: { p: Profumo }) {
               </span>
               <i />
             </div>
-            <ul className="righe">
+            <ul className="righe accordi">
               {acc.map((a) => (
-                <li key={a.nome}>
-                  <span className="n">{a.nome}</span>
+                <li key={a.nome} style={coloreFam(coloreAccordo(a.nome))}>
+                  <span className="n">
+                    <i className="gemma-acc" aria-hidden="true" />
+                    {a.nome}
+                  </span>
                   <span className="traccia" role="img" aria-label={`${a.nome} ${a.forza}`}>
                     <i style={larghezza(a.forza)} />
                   </span>
@@ -491,7 +505,15 @@ export function DatiComuni({ p }: { p: Profumo }) {
             </ul>
           </>
         ) : (
-          <p className="semplice">{acc.map((a) => a.nome).join(" · ")}</p>
+          <p className="semplice accordi-semplici">
+            {acc.map((a, i) => (
+              <span key={a.nome} style={coloreFam(coloreAccordo(a.nome))}>
+                <i className="gemma-acc" aria-hidden="true" />
+                {a.nome}
+                {i < acc.length - 1 ? " · " : ""}
+              </span>
+            ))}
+          </p>
         )}
       </Sezione>
     ) : null}
