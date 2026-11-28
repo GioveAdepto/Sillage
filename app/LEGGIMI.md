@@ -88,6 +88,7 @@ src/cartolina/           misura.ts (le barre della cartolina), boccetta.ts (il r
                          «Correggi» moduloDa, colonneCambiate e i riquadri corretti),
                          scritte.ts (le zone da leggere e come capire il testo letto), lettore.ts (Tesseract,
                          scaricato al primo uso; finto con VITE_LETTORE=finto)
+src/note.ts              le dodici famiglie delle note e i colori degli accordi (icone in componenti/Famiglie.tsx)
 src/meteo-contesto.tsx   il meteo per tutta l'app (useMeteo): Consigliami e il filtro «Adesso»
 src/viste/calcoli.ts     i calcoli di Numeri, mappa olfattiva, Guida, Layering, Acquisti, Confronto (da js/viste.js)
 src/viste/condividi.ts   l'immagine della scheda da condividere (1080×1350)
@@ -101,7 +102,8 @@ src/componenti/          Guscio, Icone, Piedistallo (con la boccetta presa in ma
 src/pagine/              Collezione, Scheda (con Testata e DatiComuni, usati anche dalla scheda pubblica), SchedaPubblica, Correggi (usa i pezzi di Aggiungi), Consigliami, Diario, Numeri, Layering, Guida, Acquisti, Confronta,
                          Vetrine (e la vetrina di un altro), Impostazioni, Altro, Segnaposto (pagina non trovata)
 src/stile/               token.css (tutti i colori, chiaro e scuro), base, collezione, scheda, consigliami, diario,
-                         viste, rifiniture (vetrina, luce sul vetro, esame, avviso, cassetto), pagine
+                         viste, rifiniture (vetrina, luce sul vetro, esame, avviso, cassetto), pagine, aggiungi,
+                         materiali (pietra e ottone: grana, rilievi, ottone lucido; si carica per ultimo)
 ```
 
 - **Caratteri**: Cormorant Garamond e Jost sono dentro l'app (pacchetti `@fontsource`, solo l'alfabeto

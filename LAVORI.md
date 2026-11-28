@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 26 novembre 2026.
+Ultimo aggiornamento: 28 novembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -18,10 +18,15 @@ Ultimo aggiornamento: 26 novembre 2026.
 | 21/11 | CheMetto (#24): fino a cinque profumi consigliati invece di tre, solo quelli validi (mai fuori stagione); il primo sempre (provato dall'iPhone il 24/11) | `fcfbab7` |
 | 24/11 | «Correggi» un profumo dalla scheda, solo per sé (con foto, piramide, boccetta/campione, ml, note; «Torna ai dati originali»; in coda senza rete); le righe delle vetrine degli altri aprono la scheda pubblica; il ponte dà a CheMetto la vetrina di una persona (`azione=profumi`, per partner e follower; migrazione 078 di CheMetto) | branch `correggi-e-vetrine` |
 | 26/11 | CheMetto: toccando un profumo, ovunque, si apre un foglio dentro CheMetto (voto, durata, scia, accordi, stagioni, giorno/sera, piramide, «Apri in Sillage»); nel profilo di una persona la sezione «Profumi» per il partner e chi la segue | CheMetto `d9a2183` (migrazione 078), `c1718d5` |
+| 28/11 | Grafica meno piatta, «pietra e ottone»: travertino con la grana, ottone lucido, cartellini e carte con cornice e ombra, pillole e bottoni in rilievo, barre scavate, lastre incise; nella scheda le note col medaglione della loro famiglia (icona e colore), accordi colorati, il faretto del colore del profumo | branch `grafica-meno-piatta` |
 | 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Grafica meno piatta** (28/11): Collezione, Scheda, Consigliami, Numeri, Diario e Altro, in chiaro e in scuro
+  (iPhone in modalità scura). Le mensole devono scorrere fluide anche con la grana della pietra; nella scheda le note
+  con le icone, gli accordi colorati, il faretto azzurro, verde o caldo secondo il profumo. Dopo «Aggiorna» (versione
+  nuova).
 - **Correggi** (24/11): da una scheda ▸ «Correggi», cambia per esempio le stagioni ▸ «Salva le correzioni»: la scheda
   mostra «Corretto da te» e Consigliami usa i dati nuovi; in Altro ▸ Le vetrine, dall'account di un'altra persona, lo
   stesso profumo resta con i dati originali. Poi «Torna ai dati originali». Anche senza rete (parte al ritorno).
@@ -45,11 +50,6 @@ Ultimo aggiornamento: 26 novembre 2026.
   schermate dell'utente** (scheda nell'app Fragrantica, dopo Condividi, foglio con «Salva immagine», la piramide), in
   `C:\Projects\Sillage\SchedeProfumiFragrantica\guida`: poi vanno rimpicciolite in `app/public/img/guida/` e messe nei
   passi (`img` in `PASSI_CARTOLINA` / `PASSI_PIRAMIDE` di `Aggiungi.tsx`).
-
-## In corso in altre sessioni
-
-- **Grafica meno piatta** (richiesta dell'utente del 20/11): sessione a parte, branch `grafica-meno-piatta`; prima
-  chiede all'utente che esperienza vuole.
 
 ## Da decidere
 

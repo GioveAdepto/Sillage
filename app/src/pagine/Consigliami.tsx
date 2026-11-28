@@ -222,7 +222,7 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
   const osare = dati ? ricettaPer(p, occ, quando, dati.layering, perId, meteo) : null;
   const quale = quando === "domani" ? "di domani" : quando === "stasera" ? "di stasera" : "di oggi";
   return (
-    <article className="scelta" aria-labelledby="t-scelta">
+    <article className={"scelta " + p.colore} aria-labelledby="t-scelta">
       <div className="scelta-testa">
         <p className="incisa">La scelta {quale}</p>
         <span className="nr-grande">{(eCampione(p) ? "Campione " : "") + nr(n)}</span>
