@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 27 novembre 2026.
+Ultimo aggiornamento: 28 novembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -18,10 +18,15 @@ Ultimo aggiornamento: 27 novembre 2026.
 | 21/11 | CheMetto (#24): fino a cinque profumi consigliati invece di tre, solo quelli validi (mai fuori stagione); il primo sempre (provato dall'iPhone il 24/11) | `fcfbab7` |
 | 24/11 | «Correggi» un profumo dalla scheda, solo per sé (con foto, piramide, boccetta/campione, ml, note; «Torna ai dati originali»; in coda senza rete); le righe delle vetrine degli altri aprono la scheda pubblica; il ponte dà a CheMetto la vetrina di una persona (`azione=profumi`, per partner e follower; migrazione 078 di CheMetto) | branch `correggi-e-vetrine` |
 | 26/11 | CheMetto: toccando un profumo, ovunque, si apre un foglio dentro CheMetto (voto, durata, scia, accordi, stagioni, giorno/sera, piramide, «Apri in Sillage»); nel profilo di una persona la sezione «Profumi» per il partner e chi la segue | CheMetto `d9a2183` (migrazione 078), `c1718d5` |
+| 28/11 | Grafica meno piatta, «pietra e ottone»: travertino con la grana, ottone lucido, cartellini e carte con cornice e ombra, pillole e bottoni in rilievo, barre scavate, lastre incise; nella scheda le note col medaglione della loro famiglia (icona e colore), accordi colorati, il faretto del colore del profumo | branch `grafica-meno-piatta` |
 | 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Grafica meno piatta** (28/11): Collezione, Scheda, Consigliami, Numeri, Diario e Altro, in chiaro e in scuro
+  (iPhone in modalità scura). Le mensole devono scorrere fluide anche con la grana della pietra; nella scheda le note
+  con le icone, gli accordi colorati, il faretto azzurro, verde o caldo secondo il profumo. Dopo «Aggiorna» (versione
+  nuova).
 - **Correggi** (24/11): da una scheda ▸ «Correggi», cambia per esempio le stagioni ▸ «Salva le correzioni»: la scheda
   mostra «Corretto da te» e Consigliami usa i dati nuovi; in Altro ▸ Le vetrine, dall'account di un'altra persona, lo
   stesso profumo resta con i dati originali. Poi «Torna ai dati originali». Anche senza rete (parte al ritorno).
@@ -38,18 +43,6 @@ Ultimo aggiornamento: 27 novembre 2026.
 - **Da CheMetto a Sillage** (20/11): nella Bacheca, sotto un outfit condiviso da oggi in poi, «Sillage ›» apre la
   scheda del profumo in Safari; senza accesso a Sillage in Safari si vede la scheda pubblica con «Entra», con l'accesso
   la propria scheda. Anche la «i» nel foglio dei profumi di Oggi. I profumi già in Bacheca prima restano senza link.
-
-## Pronto sul branch, da unire (con il via libera dell'utente)
-
-- **Grafica meno piatta** (branch `grafica-meno-piatta`, chiesto il 20/11): scelta la direzione B «Pietra e ottone»
-  fra tre anteprime. Mensole e piedistallo di travertino con la grana, ottone lucido, cartellini e carte con la
-  cornice e l'ombra, pillola scelta d'ottone, bottoni in rilievo, barre scavate, lastre incise per i numeri.
-  Tutto in `app/src/stile/materiali.css` e nei token nuovi (`DESIGN.md`, «Materiali»).
-  Il 27/11, sullo stesso branch (scelte dall'utente fra tre idee in anteprima): nella piramide ogni nota ha il
-  medaglione con l'icona e il colore della sua famiglia (dodici famiglie, `app/src/note.ts`), gli accordi hanno la
-  barra del loro colore e una striscia dei colori in cima, il faretto prende il tono del profumo (verde, blu, rosso)
-  nella scheda e in Consigliami. Da guardare dall'iPhone, in chiaro e in scuro, prima di unirlo; poi vedere se la
-  grana pesa sullo scorrimento delle mensole.
 
 ## Da fare (chiesti dall'utente il 17/11)
 
