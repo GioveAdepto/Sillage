@@ -2434,5 +2434,65 @@
    "estate": 10,
    "autunno": 38
   }
+ },
+ {
+  "id": 48,
+  "brand": "Maison Asrar",
+  "name": "Leo",
+  "conc": "EDP",
+  "genere": "unisex",
+  "famiglia": "Cuoiato ambrato",
+  "accordi": [
+   "Cuoiato",
+   "Ambra",
+   "Animalico",
+   "Vanigliato",
+   "Muschiato"
+  ],
+  "noteElenco": [
+   "Cuoio",
+   "Pelle Scamosciata",
+   "Vaniglia",
+   "Ambra Grigia",
+   "Mughetto",
+   "Pepe"
+  ],
+  "longevita": 7,
+  "sillage": "Forte",
+  "giornoPct": 28,
+  "rating": 3.8,
+  "voti": 33,
+  "ufficio": "no",
+  "serata": "si",
+  "palestra": "no",
+  "formatoMl": 100,
+  "tipoPossesso": "full",
+  "numFlaconi": 1,
+  "residuoPct": null,
+  "cloneStato": "",
+  "img": "api/foto/48.webp?v=1796027601983",
+  "attivo": "si",
+  "notePersonali": "",
+  "note": "Testa: cuoio, mughetto, pepe nero · Cuore: pelle scamosciata, patchouli, storace · Fondo: vaniglia, ambra grigia, muschio",
+  "stagione": "ai",
+  "momento": "sera",
+  "colore": "rosso",
+  "quotidiano": "no",
+  "formale": "si",
+  "informale": "si",
+  "appuntamento": "si",
+  "casa": "no",
+  "festivita": "si",
+  "nuovo": true,
+  "desc": "",
+  "accordi_forza": "100|74|71|70|70",
+  "fragrantica": "https://www.fragrantica.it/perfume/MAISON-ASRAR/Leo-97914.html",
+  "aggiunto": "2026-11-30",
+  "stagioni": {
+   "inverno": 39,
+   "primavera": 11,
+   "estate": 12,
+   "autunno": 38
+  }
  }
 ]
