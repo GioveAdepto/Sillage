@@ -18,7 +18,7 @@ Ultimo aggiornamento: 28 novembre 2026.
 | 21/11 | CheMetto (#24): fino a cinque profumi consigliati invece di tre, solo quelli validi (mai fuori stagione); il primo sempre (provato dall'iPhone il 24/11) | `fcfbab7` |
 | 24/11 | «Correggi» un profumo dalla scheda, solo per sé (con foto, piramide, boccetta/campione, ml, note; «Torna ai dati originali»; in coda senza rete); le righe delle vetrine degli altri aprono la scheda pubblica; il ponte dà a CheMetto la vetrina di una persona (`azione=profumi`, per partner e follower; migrazione 078 di CheMetto) | branch `correggi-e-vetrine` |
 | 26/11 | CheMetto: toccando un profumo, ovunque, si apre un foglio dentro CheMetto (voto, durata, scia, accordi, stagioni, giorno/sera, piramide, «Apri in Sillage»); nel profilo di una persona la sezione «Profumi» per il partner e chi la segue | CheMetto `d9a2183` (migrazione 078), `c1718d5` |
-| 28/11 | Grafica meno piatta, «pietra e ottone»: travertino con la grana, ottone lucido, cartellini e carte con cornice e ombra, pillole e bottoni in rilievo, barre scavate, lastre incise; nella scheda le note col medaglione della loro famiglia (icona e colore), accordi colorati, il faretto del colore del profumo | branch `grafica-meno-piatta` |
+| 28/11 | Grafica meno piatta, «pietra e ottone»: travertino con la grana, ottone lucido, cartellini e carte con cornice e ombra, pillole e bottoni in rilievo, barre scavate, lastre incise; nella scheda le note col medaglione della loro famiglia (icona e colore), accordi colorati, il faretto del colore del profumo | `c690c70`, pubblicata a mano dal PC (vedi «Bloccato») |
 | 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 
 ## Da provare dall'iPhone (l'utente)
@@ -43,6 +43,18 @@ Ultimo aggiornamento: 28 novembre 2026.
 - **Da CheMetto a Sillage** (20/11): nella Bacheca, sotto un outfit condiviso da oggi in poi, «Sillage ›» apre la
   scheda del profumo in Safari; senza accesso a Sillage in Safari si vede la scheda pubblica con «Entra», con l'accesso
   la propria scheda. Anche la «i» nel foglio dei profumi di Oggi. I profumi già in Bacheca prima restano senza link.
+
+## Bloccato
+
+- **Account GitHub segnalato** (28/11): GitHub mostra «This account is flagged». Da fuori profilo, repo e GitHub Pages
+  (`gioveadepto.github.io/Sillage`) rispondono 404; le app esterne non si autorizzano (`gh` sul PC, Workers Builds di
+  Cloudflare), quindi i push su `main` **non si pubblicano più da soli**. Ticket aperto dall'utente il 28/11 (GitHub
+  ha chiesto username, luogo di creazione ed email). Intanto si pubblica dal PC: `npx.cmd wrangler@4 login` (l'utente)
+  e `wrangler deploy` con una copia temporanea di `wrangler.jsonc` che aggiunge
+  `"database_id": "71348993-17ef-46a4-b0a7-d93fbfac7fef"` (senza, Cloudflare creerebbe un database nuovo e vuoto),
+  poi `sincronizza` deve rispondere `ok`. Così è uscita la grafica meno piatta (versione `58a88705`): per un minuto
+  dopo la pubblicazione i file nuovi possono dare 404, poi si assestano. Quando GitHub toglie la segnalazione:
+  controllare che Workers Builds e GitHub Pages ripartano.
 
 ## Da fare (chiesti dall'utente il 17/11)
 
