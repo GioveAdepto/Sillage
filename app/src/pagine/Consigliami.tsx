@@ -5,7 +5,7 @@ import { useDati } from "../dati";
 import { useMeteo } from "../meteo-contesto";
 import { adesso, concPerEsteso, eCampione, nr } from "../profumo";
 import { CIELI, finestraMeteo, piovosa, type Finestra, type OraMeteo } from "../meteo";
-import { OCCASIONI, ORA_PER_OCCASIONE, candidati, eOccasione, inizioPer, maiuscola, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
+import { OCCASIONI, ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, inizioPer, maiuscola, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
 import Piedistallo from "../componenti/Piedistallo";
 import { LoMetto } from "../diario/pezzi";
 import { ricettaPer } from "../viste/osare";
@@ -48,11 +48,14 @@ export default function Consigliami() {
   };
 
   // «ora» cambia ogni cinque minuti e quando arriva il meteo: la classifica si ricalcola
-  const { lista, da, a } = useMemo(() => {
+  const { lista, libero, da, a } = useMemo(() => {
     const da = inizioPer(quando, occ);
     // il diario aggiunge solo una frase ai campioni mai indossati: il punteggio non cambia
     const maiIndossato = (id: number) => diario.giorniDa(id) === null;
-    return { lista: dati ? candidati(dati.profumi, occ, quando, { meteo, maiIndossato }) : [], da, a: adesso(da, meteo) };
+    const lista = dati ? candidati(dati.profumi, occ, quando, { meteo, maiIndossato }) : [];
+    // «Senza filtri»: il migliore di stagione che non guarda occasione e giorno/sera, fuori dai cinque già mostrati
+    const libero = dati && lista.length ? senzaFiltri(dati.profumi, occ, quando, { meteo }, lista.slice(0, 5).map((c) => c.p.id))[0] ?? null : null;
+    return { lista, libero, da, a: adesso(da, meteo) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, occ, quando, meteo, ora, versione]);
 
@@ -181,6 +184,7 @@ export default function Consigliami() {
               </ol>
             </section>
           ) : null}
+          {libero ? <SenzaFiltri c={libero} occ={occ} da={da} puoMettere={quando !== "domani"} /> : null}
           <Giornata f={primo.f} />
           <MaiIndossati lista={lista} />
         </>
@@ -264,6 +268,42 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
         </Link>
       </div>
     </article>
+  );
+}
+
+/* «Senza filtri» (scelta dell'utente del 30/11): il profumo più di stagione adesso, senza guardare occasione,
+   ufficio e giorno/sera; i «ma» dicono che cosa non torna con l'occasione scelta. */
+function SenzaFiltri({ c, occ, da, puoMettere }: { c: Candidato; occ: Occasione; da: Date; puoMettere: boolean }) {
+  const { p } = c;
+  return (
+    <section className="sez senza-filtri" aria-labelledby="t-libero">
+      <div className="sez-testa">
+        <h3 id="t-libero">Senza filtri</h3>
+        <i className="linea" />
+      </div>
+      <p className="senza-filtri-nota">Il più di stagione adesso, senza guardare occasione e giorno o sera.</p>
+      <ol className="alt alt-cons">
+        <li>
+          <Link className="alt-riga" to={vediIn(p)}>
+            <span className="mini">
+              <Boccetta p={p} className="" />
+            </span>
+            <span className="alt-testo">
+              <span className="marca">
+                {p.brand} · {p.conc}
+                {eCampione(p) ? " · campione" : ""}
+              </span>
+              <span className="n">{p.name}</span>
+              <span className="perche">
+                {c.pro.slice(0, 2).map(maiuscola).join(" · ")}
+                {c.contro.length ? <em> · ma {c.contro.join(", ")}</em> : null}
+              </span>
+            </span>
+          </Link>
+          {puoMettere ? <LoMetto p={p} uso={{ occasione: occ, momento: momentoPer(occ, da) }} compatto /> : null}
+        </li>
+      </ol>
+    </section>
   );
 }
 

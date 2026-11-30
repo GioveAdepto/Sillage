@@ -27,7 +27,7 @@ const profumi = JSON.parse(readFileSync(join(REPO, "data", "profumi.json"), "utf
   .map((p) => ({ ...p, accordi: Array.isArray(p.accordi) ? p.accordi : [], note: p.note ?? "" }));
 
 const uscita = await build({
-  stdin: { contents: `export * from "../ponte/outfit"; export { candidati, OCCASIONI } from "./src/consiglio";`, resolveDir: APP, loader: "ts" },
+  stdin: { contents: `export * from "../ponte/outfit"; export { candidati, senzaFiltri, OCCASIONI } from "./src/consiglio";`, resolveDir: APP, loader: "ts" },
   bundle: true, format: "esm", platform: "node", write: false,
   define: { "import.meta.env.BASE_URL": '"./"' }
 });
@@ -159,7 +159,7 @@ const vuoto = M.consiglioPerOutfit([], { situazione: "lavoro", fuso: 60 }, null,
 ok("nessun profumo: nessun consiglio, nessun errore", vuoto.consigli.length === 0 && vuoto.classifica.length === 0);
 
 // ── 4. i consigli mandati e il profumo di ogni proposta: sempre uno dei consigli, i colori scelgono per ultimi ──
-let proposte = 0, diversi = 0;
+let proposte = 0, diversi = 0, conAlternativa = 0;
 const quanti = {};
 for (const data of DATE) for (const ora of ORE) {
   ORA = new VeraData(`${data}T${pad(ora)}:00:00Z`).getTime();
@@ -188,16 +188,37 @@ for (const data of DATE) for (const ora of ORE) {
     if (senza.perOutfit.length !== 0) no(`${data} ${occ}: perOutfit senza proposte`);
     if (con.consigli.map((c) => c.id).join() !== tre.join()) no(`${data} ${occ}: le proposte cambiano i consigli`);
     if (con.perOutfit.length !== outfit.length) no(`${data} ${occ}: perOutfit non ha una voce per proposta`);
+    // le alternative «senza filtri»: valide, di stagione, mai il primo consiglio
+    const liberi = con.senzaFiltri.map((c) => c.id);
+    const attesiLiberi = M.senzaFiltri(profumi, occ, M.contesto(r, ORA).da, { meteo }, [tre[0]]).slice(0, M.QUANTI_SENZA_FILTRI).map((c) => c.p.id);
+    if (liberi.join() !== attesiLiberi.join()) no(`${data} ${occ}: senza filtri ${liberi} invece di ${attesiLiberi}`);
+    if (con.senzaFiltri.some((c) => c.contro.some((t) => t.includes("fuori stagione")))) no(`${data} ${occ}: senza filtri fuori stagione`);
+    const lista5 = M.candidati(profumi, occ, M.contesto(r, ORA).da, { meteo });
+    const punti = new Map(lista5.map((c) => [c.p.id, c]));
+    const visti = new Set();
     con.perOutfit.forEach((x, i) => {
       proposte++;
       if (!tre.includes(x.id)) no(`${data} ${occ}: proposta ${i} con un profumo fuori dai consigli`, String(x.id));
-      if (i < 2 && (x.id !== tre[0] || x.abbinamento)) no(`${data} ${occ}: proposta neutra ${i} senza il primo di Sillage`, JSON.stringify(x));
+      // le prime due sono neutre: la prima ha il primo di Sillage; la seconda, se c'è un valido quasi pari, un altro
+      if (i === 0 && (x.id !== tre[0] || x.abbinamento)) no(`${data} ${occ}: proposta neutra 0 senza il primo di Sillage`, JSON.stringify(x));
+      if (i === 1) {
+        const quasiPari = lista5.slice(1).find((c) => tre.includes(c.p.id) && c.valido && lista5[0].s - c.s < M.VARIA);
+        const atteso = quasiPari ? quasiPari.p.id : tre[0];
+        if (x.id !== atteso) no(`${data} ${occ}: proposta neutra 1 con ${x.id} invece di ${atteso}`, JSON.stringify(x));
+      }
+      // un profumo già dato si ripete solo se non c'è un valido quasi pari ancora libero
+      if (i > 0 && visti.has(x.id) && tre.some((id) => !visti.has(id) && punti.get(id)?.valido && lista5[0].s - punti.get(id).s < M.VARIA && id !== tre[0]))
+        no(`${data} ${occ}: proposta ${i} ripete ${x.id} con un quasi pari libero`);
+      visti.add(x.id);
+      if (x.alternativa !== (liberi.find((id) => id !== x.id) ?? null)) no(`${data} ${occ}: alternativa ${x.alternativa} della proposta ${i}`);
+      if (x.alternativa === x.id) no(`${data} ${occ}: alternativa uguale al profumo`);
       if (x.id !== tre[0]) diversi++;
+      if (x.alternativa !== null) conAlternativa++;
     });
   }
 }
 console.log(`4. consigli mandati per occasione (12 momenti): ${Object.entries(quanti).map(([o, l]) => `${o} ${Math.min(...l)}–${Math.max(...l)}`).join(", ")}`);
-console.log(`   ${proposte} proposte: profumo sempre tra i consigli mandati, diverso dal primo ${diversi} volte`);
+console.log(`   ${proposte} proposte: profumo sempre tra i consigli mandati, diverso dal primo ${diversi} volte, con l'alternativa «senza filtri» ${conAlternativa} volte`);
 {
   // meno di QUANTI validi: in palestra d'autunno (25 ottobre, ore 18, senza meteo) uno solo
   ORA = VeraData.parse("2026-10-25T08:00:00Z");
