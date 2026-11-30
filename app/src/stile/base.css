@@ -9,6 +9,33 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  /* Come un'app (scelta dell'utente del 30/11): niente zoom col doppio tocco (lo scroll resta), niente
+     «tira per ricaricare» né rimbalzo che trascina la pagina oltre i bordi; il pinch lo ferma src/comeApp.ts */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+/* niente testo da selezionare, niente menu del tocco lungo su link e immagini, niente immagini da trascinare:
+   restano selezionabili solo i campi dove si scrive */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+:where(input, textarea, [contenteditable]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+img,
+svg {
+  -webkit-user-drag: none;
+}
+/* iOS ingrandisce la pagina quando si tocca un campo con il testo sotto i 16px: sul telefono i campi vanno ad
+   almeno 16, chi è già più grande resta com'è */
+@media (pointer: coarse) {
+  :where(input, select, textarea) {
+    font-size: max(16px, 1em) !important;
+  }
 }
 body {
   margin: 0;

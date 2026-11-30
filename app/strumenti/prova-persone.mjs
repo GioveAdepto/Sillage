@@ -3,6 +3,9 @@
    vetrine degli altri senza i dati privati, «Correggi» solo per sé, la vetrina per CheMetto, e soprattutto che una persona non legga né scriva niente di un'altra.
    Mai contro il ponte pubblicato. Su un database locale nuovo (app/LEGGIMI.md, «Provare gli account»). */
 import { firma, accountDi } from "./supabase-finto.mjs";
+import { readFileSync as leggiFile } from "node:fs";
+// quanti profumi ha la copia notturna (data/profumi.json), da cui parte il ponte locale
+const TUTTI = JSON.parse(leggiFile(new URL("../../data/profumi.json", import.meta.url), "utf8")).length;
 const U = process.env.PONTE_LOCALE || "http://127.0.0.1:8787/api"; // su un'altra porta: PONTE_LOCALE=…
 const post = async (q, campi = {}) => (await fetch(U + "?" + q, { method: "POST", body: new URLSearchParams(campi) })).json();
 let errori = 0;
@@ -37,7 +40,7 @@ verifica("niente layering né consigli di Danilo", r.layering.length === 0 && r.
 verifica("le note olfattive sono comuni", r.note.length === danPrima.note.length);
 
 const cat = await post("azione=catalogo", L);
-verifica("catalogo comune: 41 schede", cat.profumi?.length === 41, J(cat).slice(0, 100));
+verifica(`catalogo comune: ${TUTTI} schede`, cat.profumi?.length === TUTTI, J(cat).slice(0, 100));
 verifica("il catalogo non ha dati personali", cat.profumi.every((x) => !("notePersonali" in x) && !("residuoPct" in x) && !("tipoPossesso" in x)));
 
 // possesso aggiungi: prendere una scheda già in Sillage (servirà ad «Aggiungi profumo»)
@@ -74,9 +77,9 @@ if (tDan) {
 
 // Vetrine
 r = await post("azione=vetrine", L);
-verifica("vetrine: Danilo e lei", r.persone?.some((x) => x.id === "danilo" && x.profumi === 41) && r.persone.some((x) => x.id === P && x.profumi === 2), J(r));
+verifica("vetrine: Danilo e lei", r.persone?.some((x) => x.id === "danilo" && x.profumi === TUTTI) && r.persone.some((x) => x.id === P && x.profumi === 2), J(r));
 r = await post("azione=vetrina&di=danilo", L);
-verifica("la vetrina di Danilo: 41 profumi", r.profumi?.length === 41 && r.nome === "Danilo", J(r).slice(0, 120));
+verifica(`la vetrina di Danilo: ${TUTTI} profumi`, r.profumi?.length === TUTTI && r.nome === "Danilo", J(r).slice(0, 120));
 verifica("senza note personali né residuo", r.profumi.every((x) => !("notePersonali" in x) && !("residuoPct" in x)));
 verifica("senza diario, layering e consigli", !("diario" in r) && r.layering.length === 0 && r.consigli.length === 0);
 r = await post("azione=vetrina&di=" + P, D);
@@ -142,7 +145,7 @@ verifica("consiglio a chi è in Sillage senza profumi: nessun consiglio, nessun 
   r.ok === true && r.consigli.length === 0 && r.vetrina.length === 0 && r.oggiHoMesso === null, J(r));
 r = await post("azione=consiglio", { ...C, ...D, colori: "#1c1c1c,#5e4232" });
 verifica("consiglio a Danilo: da uno a cinque profumi per l'ufficio, la sua vetrina, le foto con l'indirizzo intero",
-  r.ok === true && r.occasione === "ufficio" && r.consigli.length >= 1 && r.consigli.length <= 5 && r.vetrina.length === 41 &&
+  r.ok === true && r.occasione === "ufficio" && r.consigli.length >= 1 && r.consigli.length <= 5 && r.vetrina.length === TUTTI &&
   r.consigli.every((x) => /^https?:\/\//.test(x.img) && x.nome && Array.isArray(x.pro)), J(r));
 const senzaColori = await post("azione=consiglio", { ...C, ...D }), grigi = await post("azione=consiglio", { ...C, ...D, colori: "#8a8b8d" });
 verifica("con un outfit neutro il consiglio è lo stesso di senza outfit",

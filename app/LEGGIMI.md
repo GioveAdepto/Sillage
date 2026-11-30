@@ -88,6 +88,9 @@ src/cartolina/           misura.ts (le barre della cartolina), boccetta.ts (il r
                          «Correggi» moduloDa, colonneCambiate e i riquadri corretti),
                          scritte.ts (le zone da leggere e come capire il testo letto), lettore.ts (Tesseract,
                          scaricato al primo uso; finto con VITE_LETTORE=finto)
+src/comeApp.ts           come un'app e non una pagina (30/11): ferma il pinch (gesture* di iOS) e il menu del tocco lungo
+                         fuori dai campi; il resto in stile/base.css (niente zoom, niente selezione, niente rimbalzo;
+                         campi ad almeno 16px sul telefono) e nel viewport di index.html
 src/note.ts              le dodici famiglie delle note e i colori degli accordi (icone in componenti/Famiglie.tsx)
 src/meteo-contesto.tsx   il meteo per tutta l'app (useMeteo): Consigliami e il filtro «Adesso»
 src/viste/calcoli.ts     i calcoli di Numeri, mappa olfattiva, Guida, Layering, Acquisti, Confronto (da js/viste.js)

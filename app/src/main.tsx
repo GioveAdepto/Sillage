@@ -24,9 +24,11 @@ import { MeteoProvider } from "./meteo-contesto";
 import { AvvisiProvider } from "./componenti/Avvisi";
 import { router } from "./rotte";
 import { riprendiDallAppDiOggi } from "./migrazione";
+import { comeUnApp } from "./comeApp";
 
 // prima di leggere qualunque cosa: quello che l'app di oggi ha lasciato sul telefono
 riprendiDallAppDiOggi();
+comeUnApp();
 
 createRoot(document.getElementById("radice")!).render(
   <StrictMode>

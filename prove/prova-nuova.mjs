@@ -3,12 +3,18 @@
    Poi, dalla radice del repo: node prove/prova-nuova.mjs
    Prima l'ingresso: senza account si vede solo la pagina d'accesso (con CheMetto e «Registrati»), il ponte non
    viene chiamato e nessuna vetrina compare; con una chiave che il ponte non riconosce, di nuovo l'ingresso.
-   Poi, con la chiave di prova, percorre Collezione (41 profumi), Scheda, Consigliami, il Diario con una voce messa senza rete (resta in coda,
+   Poi, con la chiave di prova, percorre Collezione (tutti i profumi di data/*.json), Scheda, Consigliami, il Diario con una voce messa senza rete (resta in coda,
    parte una volta sola al ritorno), la riapertura senza rete e l'avvio a freddo col ponte giù (data/*.json). */
 import { chromium } from "playwright";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { avvia } from "./server-finto.mjs";
+import { readFileSync } from "node:fs";
+
+// quanti profumi e quante boccette ha la copia notturna (data/profumi.json): cambia quando se ne aggiunge uno
+const PROFUMI = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "profumi.json"), "utf8"));
+const TUTTI = PROFUMI.length,
+  BOCCETTE = PROFUMI.filter((p) => !p.tipoPossesso || p.tipoPossesso === "full").length;
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "app", "dist");
 const srv = await avvia({ porta: 8800, cartella: DIST });
@@ -77,8 +83,8 @@ try {
   await page.goto(srv.url);
   await page.reload();
   await page.waitForSelector(".scaffale .voce", { timeout: 30000 });
-  controlla((await page.textContent(".conta")).includes("41"), "la collezione con 41 profumi");
-  controlla((await page.$$(".scaffale .voce")).length === 34, "34 boccette sulle mensole");
+  controlla((await page.textContent(".conta")).includes(String(TUTTI)), `la collezione con ${TUTTI} profumi`);
+  controlla((await page.$$(".scaffale .voce")).length === BOCCETTE, `${BOCCETTE} boccette sulle mensole`);
   await page.evaluate(() => navigator.serviceWorker.ready);
 
   await page.click("#teca-24");
@@ -120,7 +126,7 @@ try {
   await page.goto(srv.url);
   await page.reload();
   await page.waitForSelector(".scaffale .voce", { timeout: 15000 });
-  controlla((await page.$$(".scaffale .voce")).length === 34, "riaperta senza rete, la collezione c'è");
+  controlla((await page.$$(".scaffale .voce")).length === BOCCETTE, "riaperta senza rete, la collezione c'è");
   await ctx.close();
 
   // avvio a freddo col ponte giù: niente copia sul telefono, ripiego su data/*.json (solo per Danilo: c'è la chiave)
@@ -131,7 +137,7 @@ try {
   await p2.route("**/api*", (r) => r.abort());
   await p2.goto(srv.url);
   await p2.waitForSelector(".scaffale .voce", { timeout: 20000 });
-  controlla((await p2.textContent(".conta")).includes("41"), "avvio a freddo col ponte giù: 41 profumi da data/*.json");
+  controlla((await p2.textContent(".conta")).includes(String(TUTTI)), `avvio a freddo col ponte giù: ${TUTTI} profumi da data/*.json`);
   await ctx2.close();
 } catch (e) {
   errori.push("interrotta: " + (e.stack || e.message));

@@ -4,6 +4,9 @@
    Mai contro il ponte pubblicato. Prima: node strumenti/supabase-finto.mjs e il ponte locale (app/LEGGIMI.md).
    Una volta sola su un database locale nuovo (alla fine ricollega l'account di prova a Danilo). */
 import { firma } from "./supabase-finto.mjs";
+import { readFileSync as leggiFile } from "node:fs";
+// quanti profumi ha la copia notturna (data/profumi.json), da cui parte il ponte locale
+const TUTTI = JSON.parse(leggiFile(new URL("../../data/profumi.json", import.meta.url), "utf8")).length;
 const U = process.env.PONTE_LOCALE || "http://127.0.0.1:8787/api"; // su un'altra porta: PONTE_LOCALE=…
 const post = async (q, campi = {}) => (await fetch(U + "?" + q, { method: "POST", body: new URLSearchParams(campi) })).json();
 let errori = 0;
@@ -55,7 +58,7 @@ verifica("modificare il catalogo con l'accesso: no, solo con la chiave", /^chiav
 r = await post("azione=sincronizza", { accesso: io });
 verifica("sincronizza con l'accesso: no", /^chiave/.test(r.errore || ""), J(r));
 const g = await (await fetch(U)).json();
-verifica("GET senza niente: vetrina di Danilo, senza diario e senza «chi»", g.diarioChiuso === true && !g.chi && g.profumi.length === 41);
+verifica("GET senza niente: vetrina di Danilo, senza diario e senza «chi»", g.diarioChiuso === true && !g.chi && g.profumi.length === TUTTI);
 r = await post("azione=collega", { chiave: "prova", scollega: "si" });
 verifica("scollegare con la chiave", r.scollegato === true, J(r));
 r = await post("azione=leggi", { accesso: io });
