@@ -156,7 +156,7 @@ Barra in basso con cinque voci: Collezione, Consigliami, Diario, Numeri, Altro.
 
 | indirizzo | pagina | stato |
 |---|---|---|
-| `#/` | **Collezione**: Boccette / Campioni, cerca, famiglie e scelte rapide (Adesso, Ufficio, Appuntamento, Sera, Cloni, Novità) con i contatori, i filtri attivi da togliere, il cassetto dei filtri (stagione, occasione, famiglia, momento, provenienza, note olfattive) e degli ordinamenti, «Anche tra i campioni», mensole con i cartellini; col mouse le nicchie si inclinano e un riflesso le segue, col dito un riflesso passa una volta | fatta |
+| `#/` | **Collezione**: Boccette / Campioni, cerca, famiglie e scelte rapide (Adesso, Ufficio, Appuntamento, Sera, Cloni, Novità) con i contatori, i filtri attivi da togliere, il cassetto dei filtri (stagione, occasione, famiglia, momento, provenienza, note olfattive) e degli ordinamenti (si apre con «Aggiunti di recente»: i più nuovi prima, a pari data il numero più alto; scelta dell'utente del 30/11), «Anche tra i campioni», mensole con i cartellini; col mouse le nicchie si inclinano e un riflesso le segue, col dito un riflesso passa una volta | fatta |
 | `#/?v=campioni&f=verde,ufficio&n=vetiver&o=rating&q=…` | filtri (`f`), note (`n`), ordine (`o`) e ricerca stanno nell'indirizzo: «indietro» li ritrova, una nuova apertura riparte pulita. Il cassetto (`cassetto=1`) si chiude anche con «indietro», senza perdere le scelte | fatta |
 | `#/?vedi=24` | arrivo da un'altra pagina: vetrina giusta, filtri tolti, si scorre alla teca (chiusa) e si illumina | fatta |
 | `#/profumo/24` | **Scheda**: piedistallo col faretto, voto/durata/sillage, «Lo metto oggi» (con occasione e momento, e il link all'appunto), piramide, accordi con la forza, stagioni (quella di ora in ottone), giorno e sera, uso, note personali, «Su di te» (dagli appunti), racconto, parentele (copia di…), somiglia a, layering, formato e residuo da toccare, link a Fragrantica, «Confronta con…», «Condividi la scheda». La boccetta vola dalla teca al piedistallo (View Transition), ci ondeggia come presa in mano e, toccata, si guarda da vicino | fatta |
@@ -375,6 +375,8 @@ node strumenti/verifica-filtri.mjs --ponte    # profumi letti adesso dal ponte (
 Per ogni combinazione (2 vetrine × 8 ordinamenti × 38 insiemi di filtri, note e ricerche, a mezzogiorno e la sera
 per «Adatti adesso») chiama `disegna()` dell'app di oggi e ne legge l'ordine delle teche, quante «Anche tra i
 campioni» e i contatori delle scelte rapide; poi chiede lo stesso alla nuova. 1600 controlli, nessuna differenza.
+Una differenza voluta: in «Aggiunti di recente» a pari data la nuova mette prima il numero più alto, quella di prima
+il più basso; il confronto rimette gli id letti nell'ordine nuovo (`riordina`) e controlla che siano gli stessi.
 
 **Verifica delle viste** (Numeri, Guida, Layering, Acquisti, Confronto, somiglianze):
 

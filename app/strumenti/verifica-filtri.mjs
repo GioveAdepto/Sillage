@@ -78,7 +78,7 @@ const V = (codice) => vm.runInContext(codice, sandbox);
 
 // ── la nuova ──
 const uscita = await build({
-  stdin: { contents: `export * from "./src/viste/filtri"; export { adesso } from "./src/profumo";`, resolveDir: APP, loader: "ts" },
+  stdin: { contents: `export * from "./src/viste/filtri"; export { adesso, aggiuntoIl } from "./src/profumo";`, resolveDir: APP, loader: "ts" },
   bundle: true, format: "esm", platform: "node", write: false, define: { "import.meta.env.BASE_URL": '"./"' }
 });
 const file = join(mkdtempSync(join(tmpdir(), "sillage-filtri-")), "filtri.mjs");
@@ -113,6 +113,14 @@ const uguale = (nome, a, b) => {
     if (differenze <= 15) console.log(`✗ ${nome}\n    prima: ${JSON.stringify(a).slice(0, 300)}\n    dopo:  ${JSON.stringify(b).slice(0, 300)}`);
   }
 };
+/** Gli id letti dall'app di prima, nell'ordine «recenti» dell'app nuova: data d'ingresso più recente, poi id più alto
+    (vetrina ed «Anche tra i campioni» ciascuno per sé). */
+function riordina(ids, nExtra) {
+  const quando = (id) => N.aggiuntoIl(profumi.find((p) => p.id === id))?.getTime() || 0;
+  const ord = (l) => [...l].sort((x, y) => quando(y) - quando(x) || y - x);
+  const k = ids.length - nExtra;
+  return [...ord(ids.slice(0, k)), ...ord(ids.slice(k))];
+}
 for (const ora of [12, 21]) {
   ORA = new VeraData(2026, 10, 13, ora, 0).getTime();
   for (const c of casi) {
@@ -126,7 +134,10 @@ for (const ora of [12, 21]) {
     const a = N.adesso(new DataFinta(), null);
     const r = N.selezione(profumi, c.v, s, c.o, a);
     const nome = `${c.v} · filtri ${c.f.join("+") || "—"} · note ${c.n.join("+") || "—"} · «${c.q}» · ${c.o} · ore ${ora}`;
-    uguale(nome, { ids, nExtra }, { ids: [...r.lista, ...r.extra].map((p) => p.id), nExtra: r.extra.length });
+    // «Aggiunti di recente» (dal 30/11 anche l'ordine di partenza): a pari data l'app nuova mette prima il numero
+    // più alto, quella di prima il più basso. Voluto: si confrontano gli stessi profumi, messi in quell'ordine.
+    const prima = c.o === "recenti" ? riordina(ids, nExtra) : ids;
+    uguale(nome, { ids: prima, nExtra }, { ids: [...r.lista, ...r.extra].map((p) => p.id), nExtra: r.extra.length });
     const rapidi = ["adesso", "ufficio", "appuntamento", "sera", "dupe", "recenti"];
     if (!("ufficio" in rap)) uguale(nome + " · contatori letti", "letti", "mancanti"); // le scelte rapide devono esserci sempre
     uguale(nome + " · contatori", Object.fromEntries(rapidi.filter((k) => k in rap).map((k) => [k, rap[k]])), Object.fromEntries(rapidi.filter((k) => k in rap).map((k) => [k, N.quantiCon(profumi, c.v, s, a, k)])));

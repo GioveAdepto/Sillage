@@ -32,10 +32,11 @@ export const ORDINAMENTI: { k: string; lbl: string; fn: (p: Profumo) => string |
   { k: "stagione", lbl: "Stagione", fn: (p) => ({ pe: 0, tutto: 1, ai: 2 } as Record<string, number>)[p.stagione] ?? 3 },
   { k: "longevita", lbl: "Longevità più lunga", fn: (p) => -(p.longevita || 0) },
   { k: "id", lbl: "Numero di catalogo", fn: (p) => p.id },
-  { k: "recenti", lbl: "Aggiunti di recente", fn: (p) => -(aggiuntoIl(p)?.getTime() || 0) }
+  // a pari data (o senza data, la collezione di partenza) il numero più alto, cioè l'ultimo arrivato, prima
+  { k: "recenti", lbl: "Aggiunti di recente", fn: (p) => -((aggiuntoIl(p)?.getTime() || 0) * 1000 + p.id) }
 ];
-/** L'ordine con cui si apre la vetrina: per numero di catalogo, come nella tavola dell'anteprima scelta. */
-export const ORDINE_DI_PARTENZA = "id";
+/** L'ordine con cui si apre la vetrina: i più nuovi prima (scelta dell'utente del 30/11). */
+export const ORDINE_DI_PARTENZA = "recenti";
 
 export interface Scelte {
   filtri: Set<string>;

@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 28 novembre 2026.
+Ultimo aggiornamento: 30 novembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -20,8 +20,12 @@ Ultimo aggiornamento: 28 novembre 2026.
 | 26/11 | CheMetto: toccando un profumo, ovunque, si apre un foglio dentro CheMetto (voto, durata, scia, accordi, stagioni, giorno/sera, piramide, «Apri in Sillage»); nel profilo di una persona la sezione «Profumi» per il partner e chi la segue | CheMetto `d9a2183` (migrazione 078), `c1718d5` |
 | 28/11 | Grafica meno piatta, «pietra e ottone»: travertino con la grana, ottone lucido, cartellini e carte con cornice e ombra, pillole e bottoni in rilievo, barre scavate, lastre incise; nella scheda le note col medaglione della loro famiglia (icona e colore), accordi colorati, il faretto del colore del profumo | `c690c70`, pubblicata a mano dal PC (vedi «Bloccato») |
 | 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
+| 30/11 | Leo di Maison Asrar (n. 48) nella vetrina di Danilo: dati dalla cartolina col lettore dell'app, foto ritagliata dalla cartolina, piramide da una schermata, flacone da 100 ml | database (`azione=aggiungi` e `applica.mjs`) |
+| 30/11 | La Collezione si apre con i più nuovi prima («Aggiunti di recente»; a pari data il numero più alto) | branch `ordine-novita` |
 
 ## Da provare dall'iPhone (l'utente)
+
+- **La Collezione si apre con i più nuovi prima** (30/11): in cima Leo, poi gli ultimi arrivati; gli altri ordini restano nel cassetto dei filtri.
 
 - **Grafica meno piatta** (28/11): Collezione, Scheda, Consigliami, Numeri, Diario e Altro, in chiaro e in scuro
   (iPhone in modalità scura). Le mensole devono scorrere fluide anche con la grana della pietra; nella scheda le note
