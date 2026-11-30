@@ -5,7 +5,7 @@ import { useDati } from "../dati";
 import { useMeteo } from "../meteo-contesto";
 import { adesso, concPerEsteso, eCampione, nr } from "../profumo";
 import { CIELI, finestraMeteo, piovosa, type Finestra, type OraMeteo } from "../meteo";
-import { OCCASIONI, ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, inizioPer, maiuscola, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
+import { OCCASIONI, ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
 import Piedistallo from "../componenti/Piedistallo";
 import { LoMetto } from "../diario/pezzi";
 import { ricettaPer } from "../viste/osare";
@@ -16,9 +16,9 @@ import { Mini } from "../componenti/comuni";
 import { useDiario } from "../diario/uso";
 import { Boccetta, useTitolo } from "../componenti/comuni";
 
-/* Consigliami: oggi, stasera o domani, e l'occasione. La prima scelta sul piedistallo con i suoi motivi,
+/* Consigliami: oggi, stasera, domani o uno dei giorni dopo (fin dove arriva il meteo), e l'occasione. La prima scelta sul piedistallo con i suoi motivi,
    quattro alternative, e le ore che il profumo passerà sulla pelle. Il punteggio è in consiglio.ts.
-   Le scelte stanno nell'indirizzo (#/consigliami?quando=domani&occ=ufficio): nessuna memoria tra
+   Le scelte stanno nell'indirizzo (#/consigliami?quando=domani&occ=ufficio, o quando=2026-12-03): nessuna memoria tra
    un'apertura e l'altra. «Lo metto oggi» arriva col Diario (tappa 3). */
 
 const QUANDO: [Quando, string][] = [
@@ -26,6 +26,17 @@ const QUANDO: [Quando, string][] = [
   ["stasera", "Stasera"],
   ["domani", "Domani"]
 ];
+/* I giorni dopo domani (richiesta dell'utente del 30/11, come «Per quando» in CheMetto): da dopodomani fino a
+   GIORNI_AVANTI, cioè dentro le previsioni di Open-Meteo (8 giorni, meteo.ts). Dal quarto giorno la previsione è
+   incerta e conta meno (consiglio.ts, `incerto`); più in là non si offre: il meteo non sarebbe attendibile. */
+const GIORNI_AVANTI = 6;
+const GIORNI_BREVI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+function giorniDopo(oggi = new Date()) {
+  return Array.from({ length: GIORNI_AVANTI - 1 }, (_, i) => {
+    const d = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + i + 2);
+    return { iso: oggiISO(d), lbl: maiuscola(GIORNI_BREVI[d.getDay()]) + " " + d.getDate(), incerto: i + 2 >= 4 };
+  });
+}
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
 const ROMANI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
@@ -36,8 +47,17 @@ export default function Consigliami() {
   const [par, setPar] = useSearchParams();
   useTitolo("Consigliami · Sillage");
 
-  const quando: Quando = par.get("quando") === "domani" ? "domani" : par.get("quando") === "stasera" ? "stasera" : "oggi";
-  const occ: Occasione = eOccasione(par.get("occ")) ? (par.get("occ") as Occasione) : occasioneProbabile(quando, meteo);
+  const dopo = giorniDopo();
+  const q = par.get("quando");
+  // un giorno più in là, solo fra quelli offerti (un link vecchio torna a oggi)
+  const giorno = dopo.find((g) => g.iso === q) ?? null;
+  const occ: Occasione = eOccasione(par.get("occ"))
+    ? (par.get("occ") as Occasione)
+    : giorno
+      ? occasioneDelGiorno(giorno.iso)
+      : occasioneProbabile(q === "domani" ? "domani" : q === "stasera" ? "stasera" : "oggi", meteo);
+  const quando: Quando | Date = giorno ? giornoPer(giorno.iso, occ) : q === "domani" ? "domani" : q === "stasera" ? "stasera" : "oggi";
+  const puoMettere = quando === "oggi" || quando === "stasera";
   const imposta = (cambi: Record<string, string | null>) => {
     const n = new URLSearchParams(par);
     for (const [k, v] of Object.entries(cambi)) {
@@ -57,7 +77,7 @@ export default function Consigliami() {
     const libero = dati && lista.length ? senzaFiltri(dati.profumi, occ, quando, { meteo }, lista.slice(0, 5).map((c) => c.p.id))[0] ?? null : null;
     return { lista, libero, da, a: adesso(da, meteo) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dati, occ, quando, meteo, ora, versione]);
+  }, [dati, occ, q, giorno?.iso, meteo, ora, versione]);
 
   if (!dati)
     return (
@@ -69,8 +89,8 @@ export default function Consigliami() {
       </section>
     );
 
-  // la giornata intera, per la riga sotto il titolo: il resto di oggi fino a mezzanotte, o domani dalle 7 alle 23
-  const domani = quando === "domani";
+  // la giornata intera, per la riga sotto il titolo: il resto di oggi fino a mezzanotte, o un giorno dopo dalle 7 alle 23
+  const domani = !puoMettere;
   const mezzanotte = new Date(da).setHours(24, 0, 0, 0);
   const giornata = finestraMeteo(
     meteo,
@@ -85,13 +105,15 @@ export default function Consigliami() {
     <section className="consigliami">
       <div className="cons-sinistra">
       <header className="cons-testa">
-        <p className="incisa">Consigliami{domani ? " per domani" : quando === "stasera" ? " per stasera" : ""}</p>
+        <p className="incisa">Consigliami{giorno ? " per " + GIORNI[da.getDay()] : quando === "domani" ? " per domani" : quando === "stasera" ? " per stasera" : ""}</p>
         <h1>
           {maiuscola(GIORNI[da.getDay()])} {da.getDate()} {da.toLocaleDateString("it-IT", { month: "long" })}
         </h1>
         <p className="cons-sotto">
           {domani
-            ? `${a.nome}` + (giornata ? ` · ${giornata.min}–${giornata.max}° percepiti${giornata.pioggia !== null ? `, pioggia dalle ${giornata.pioggia}` : ""}` : "")
+            ? `${a.nome}` +
+              (giornata ? ` · ${giornata.min}–${giornata.max}° percepiti${giornata.pioggia !== null ? `, pioggia dalle ${giornata.pioggia}` : ""}` : "") +
+              (giorno && giornata && giorno.incerto ? " · previsione incerta" : giorno && !giornata ? " · senza meteo, conta il calendario" : "")
             : `${a.momento === "giorno" ? "Di giorno" : "Sera"} · ${a.nome}` +
               (!domani && quando === "oggi" && fresco
                 ? ` · ${fresco.temperatura}° ${CIELI[fresco.codice] || ""}`.trimEnd() +
@@ -105,8 +127,13 @@ export default function Consigliami() {
         <p className="incisa">Quando</p>
         <div className="chips">
           {QUANDO.map(([k, l]) => (
-            <button key={k} type="button" className="chip" aria-pressed={quando === k} onClick={() => imposta({ quando: k === "oggi" ? null : k, occ: null })}>
+            <button key={k} type="button" className="chip" aria-pressed={!giorno && quando === k} onClick={() => imposta({ quando: k === "oggi" ? null : k, occ: null })}>
               {l}
+            </button>
+          ))}
+          {dopo.map((g) => (
+            <button key={g.iso} type="button" className="chip" aria-pressed={giorno?.iso === g.iso} onClick={() => imposta({ quando: g.iso, occ: null })}>
+              {g.lbl}
             </button>
           ))}
         </div>
@@ -178,13 +205,13 @@ export default function Consigliami() {
                       </span>
                       <span className="nr">{ROMANI[i + 1]}.</span>
                     </Link>
-                    {quando !== "domani" ? <LoMetto p={x.p} uso={{ occasione: occ, momento: momentoPer(occ, da) }} compatto /> : null}
+                    {puoMettere ? <LoMetto p={x.p} uso={{ occasione: occ, momento: momentoPer(occ, da) }} compatto /> : null}
                   </li>
                 ))}
               </ol>
             </section>
           ) : null}
-          {libero ? <SenzaFiltri c={libero} occ={occ} da={da} puoMettere={quando !== "domani"} /> : null}
+          {libero ? <SenzaFiltri c={libero} occ={occ} da={da} puoMettere={puoMettere} /> : null}
           <Giornata f={primo.f} />
           <MaiIndossati lista={lista} />
         </>
@@ -217,14 +244,14 @@ export default function Consigliami() {
 /** Da Consigliami il profumo si segna con l'occasione scelta e il momento in cui lo porterai (come l'app di oggi). */
 const momentoPer = (occ: Occasione, da: Date): "giorno" | "sera" => ((ORA_PER_OCCASIONE[occ] || 9) >= 17 ? "sera" : adesso(da).momento);
 
-function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; totale: number; occ: Occasione; quando: Quando; da: Date }) {
+function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; totale: number; occ: Occasione; quando: Quando | Date; da: Date }) {
   const { p } = c;
-  const puoMettere = quando !== "domani";
+  const puoMettere = quando === "oggi" || quando === "stasera";
   const momentoUso = momentoPer(occ, da);
   const { dati, perId } = useDati();
   const { meteo } = useMeteo();
   const osare = dati ? ricettaPer(p, occ, quando, dati.layering, perId, meteo) : null;
-  const quale = quando === "domani" ? "di domani" : quando === "stasera" ? "di stasera" : "di oggi";
+  const quale = quando instanceof Date ? "di " + GIORNI[da.getDay()] : quando === "domani" ? "di domani" : quando === "stasera" ? "di stasera" : "di oggi";
   return (
     <article className={"scelta " + p.colore} aria-labelledby="t-scelta">
       <div className="scelta-testa">
@@ -239,7 +266,7 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
         </h2>
         <p className="sotto">
           {concPerEsteso(p.conc)} · {p.famiglia}
-          {quando === "domani" ? ` · domani dalle ${da.getHours()}` : ""}
+          {quando === "domani" ? ` · domani dalle ${da.getHours()}` : quando instanceof Date ? ` · ${GIORNI[da.getDay()]} dalle ${da.getHours()}` : ""}
         </p>
         <p className="cons-conto">
           Il primo consiglio su {totale} {occ === "ufficio" ? "valutati" : "adatti"}

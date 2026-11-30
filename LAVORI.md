@@ -23,6 +23,7 @@ Ultimo aggiornamento: 30 novembre 2026.
 | 30/11 | Leo di Maison Asrar (n. 48) nella vetrina di Danilo: dati dalla cartolina col lettore dell'app, foto ritagliata dalla cartolina, piramide da una schermata, flacone da 100 ml | database (`azione=aggiungi` e `applica.mjs`) |
 | 30/11 | La Collezione si apre con i più nuovi prima («Aggiunti di recente»; a pari data il numero più alto) | branch `ordine-novita` |
 | 30/11 | «Senza filtri» in Consigliami (il più di stagione senza occasione né giorno/sera) e nel ponte per CheMetto (`alternativa` per ogni proposta, `senzaFiltri`); proposte di Oggi meno ripetitive (`VARIA`); nella scheda «Quando te lo consiglierei» | branch `alternativa-senza-filtri` |
+| 30/11 | Consigliami per i giorni dopo domani (fino a 6 giorni, dentro le previsioni del meteo; dal quarto «previsione incerta») | branch `consigli-giorni-futuri` |
 
 ## Da provare dall'iPhone (l'utente)
 

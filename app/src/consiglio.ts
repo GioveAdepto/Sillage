@@ -43,6 +43,18 @@ export function inizioPer(quando: Quando | Date, occ: Occasione): Date {
   return d;
 }
 
+/** Un giorno più in là di domani (AAAA-MM-GG, scelto in Consigliami): all'ora dell'occasione, come «Domani». */
+export function giornoPer(iso: string, occ: Occasione): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d, ORA_PER_OCCASIONE[occ] ?? 9, 0, 0, 0);
+}
+/** L'occasione più probabile di un giorno più in là: feriale ufficio, altrimenti quotidiano (come «Domani»). */
+export function occasioneDelGiorno(iso: string): Occasione {
+  const [y, m, d] = iso.split("-").map(Number);
+  const g = new Date(y, m - 1, d).getDay();
+  return g >= 1 && g <= 5 ? "ufficio" : "quotidiano";
+}
+
 /** L'occasione più probabile: domani feriale ufficio, altrimenti quotidiano; la sera del venerdì e del
     sabato un appuntamento, le altre sere in casa; di giorno ufficio nei feriali. */
 export function occasioneProbabile(quando: Quando, meteo: Meteo | null = null): Occasione {
