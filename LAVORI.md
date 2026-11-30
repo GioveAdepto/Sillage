@@ -21,7 +21,8 @@ Ultimo aggiornamento: 30 novembre 2026.
 | 28/11 | Grafica meno piatta, «pietra e ottone»: travertino con la grana, ottone lucido, cartellini e carte con cornice e ombra, pillole e bottoni in rilievo, barre scavate, lastre incise; nella scheda le note col medaglione della loro famiglia (icona e colore), accordi colorati, il faretto del colore del profumo | `c690c70`, pubblicata a mano dal PC (vedi «Bloccato») |
 | 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 | 30/11 | Leo di Maison Asrar (n. 48) nella vetrina di Danilo: dati dalla cartolina col lettore dell'app, foto ritagliata dalla cartolina, piramide da una schermata, flacone da 100 ml | database (`azione=aggiungi` e `applica.mjs`) |
-| 30/11 | La Collezione si apre con i più nuovi prima («Aggiunti di recente»; a pari data il numero più alto) | branch `ordine-novita` |
+| 30/11 | La Collezione si apre con i più nuovi prima («Aggiunti di recente»; a pari data il numero più alto) | `9ecd128` |
+| 30/11 | GitHub ha tolto la segnalazione dell'account (bloccato dal 28/11): repo e Pages rispondono, e con l'unione `9ecd128` Workers Builds, GitHub Pages e le prove sono ripartiti da soli. Se succedesse di nuovo: pubblicare dal PC con `wrangler deploy` e il `database_id` del database D1 (vedi la storia di questo file, commit `b3d085e`) | — |
 
 ## Da provare dall'iPhone (l'utente)
 
@@ -47,18 +48,6 @@ Ultimo aggiornamento: 30 novembre 2026.
 - **Da CheMetto a Sillage** (20/11): nella Bacheca, sotto un outfit condiviso da oggi in poi, «Sillage ›» apre la
   scheda del profumo in Safari; senza accesso a Sillage in Safari si vede la scheda pubblica con «Entra», con l'accesso
   la propria scheda. Anche la «i» nel foglio dei profumi di Oggi. I profumi già in Bacheca prima restano senza link.
-
-## Bloccato
-
-- **Account GitHub segnalato** (28/11): GitHub mostra «This account is flagged». Da fuori profilo, repo e GitHub Pages
-  (`gioveadepto.github.io/Sillage`) rispondono 404; le app esterne non si autorizzano (`gh` sul PC, Workers Builds di
-  Cloudflare), quindi i push su `main` **non si pubblicano più da soli**. Ticket aperto dall'utente il 28/11 (GitHub
-  ha chiesto username, luogo di creazione ed email). Intanto si pubblica dal PC: `npx.cmd wrangler@4 login` (l'utente)
-  e `wrangler deploy` con una copia temporanea di `wrangler.jsonc` che aggiunge
-  `"database_id": "71348993-17ef-46a4-b0a7-d93fbfac7fef"` (senza, Cloudflare creerebbe un database nuovo e vuoto),
-  poi `sincronizza` deve rispondere `ok`. Così è uscita la grafica meno piatta (versione `58a88705`): per un minuto
-  dopo la pubblicazione i file nuovi possono dare 404, poi si assestano. Quando GitHub toglie la segnalazione:
-  controllare che Workers Builds e GitHub Pages ripartano.
 
 ## Da fare (chiesti dall'utente il 17/11)
 
