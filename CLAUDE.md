@@ -61,6 +61,8 @@ Voci in `data/aggiunte.json` e `data/correzioni.json` (nomi di colonna del fogli
 I dati vengono dalle schede Fragrantica e devono essere precisissimi: l'utente salva le schermate in
 `C:\Projects\Sillage\SchedeProfumiFragrantica` (fuori da git) e le barre si misurano al pixel.
 Diario e residuo li scrive solo l'app. Il codice Apps Script lo aggiorna solo l'utente a mano: evitalo.
+**Ogni profumo aggiunto o corretto**: segui la skill `profumo-nuovo` (`.claude/skills/`), che dice anche cosa
+sistemare dopo (consigli d'acquisto, layering, testi, prove).
 
 ## Regole dell'app (scelte dell'utente)
 
