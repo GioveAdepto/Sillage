@@ -22,10 +22,13 @@ Ultimo aggiornamento: 30 novembre 2026.
 | 24/11 | Vetrina di Andreea: 6 profumi aggiunti da Claude (Light Blue, Irresistible, Intense Cafe, Million Gold For Her, Mon Paris dalle cartoline «_Andreea»; Fatenah dalle schermate di Fragrantica e da Parfumo, stagioni stimate), come boccette senza ml; il ponte accetta `per=<persona>` solo con la chiave | `650bca4` |
 | 30/11 | Leo di Maison Asrar (n. 48) nella vetrina di Danilo: dati dalla cartolina col lettore dell'app, foto ritagliata dalla cartolina, piramide da una schermata, flacone da 100 ml | database (`azione=aggiungi` e `applica.mjs`) |
 | 30/11 | La Collezione si apre con i più nuovi prima («Aggiunti di recente»; a pari data il numero più alto) | branch `ordine-novita` |
-| 30/11 | «Senza filtri» in Consigliami (il più di stagione senza occasione né giorno/sera) e nel ponte per CheMetto (`alternativa` per ogni proposta, `senzaFiltri`); proposte di Oggi meno ripetitive (`VARIA`); nella scheda «Quando te lo consiglierei» | branch `alternativa-senza-filtri` |
-| 30/11 | Consigliami per i giorni dopo domani (fino a 6 giorni, dentro le previsioni del meteo; dal quarto «previsione incerta») | branch `consigli-giorni-futuri` |
+| 30/11 | «Senza filtri» in Consigliami (il più di stagione senza occasione né giorno/sera) e nel ponte per CheMetto (`alternativa` per ogni proposta, `senzaFiltri`); proposte di Oggi meno ripetitive (`VARIA`); nella scheda «Quando te lo consiglierei» | unione di `consigli-giorni-futuri` |
+| 30/11 | Consigliami per i giorni dopo domani (fino a 6 giorni, dentro le previsioni del meteo; dal quarto «previsione incerta») | unione di `consigli-giorni-futuri` |
+| 30/11 | Come un'app vera: niente zoom (pinch e doppio tocco), niente testo selezionabile fuori dai campi, niente menu del tocco lungo su immagini e link, niente rimbalzo della pagina; i campi sul telefono ad almeno 16px. Le prove contano i profumi da `data/profumi.json` invece di 41 fissi | unione di `come-un-app` |
 
 ## Da provare dall'iPhone (l'utente)
+
+- **Come un'app** (30/11): due dita o doppio tocco non ingrandiscono; il tocco lungo su una boccetta non apre menu; nei campi di ricerca copia e incolla funzionano ancora.
 
 - **La Collezione si apre con i più nuovi prima** (30/11): in cima Leo, poi gli ultimi arrivati; gli altri ordini restano nel cassetto dei filtri.
 
@@ -74,8 +77,7 @@ Ultimo aggiornamento: 30 novembre 2026.
 - Sul branch `riscrittura-react` c'è un commit mai unito (`efa3472`): toglie il service worker rimasto
   all'indirizzo di prova `/nuova/`. Serve solo se un telefono ha aperto quell'indirizzo.
 - Branch vecchi del 5/11 mai uniti, con un commit ciascuno:
-  - `no-zoom`: niente zoom nell'app installata, ma tocca solo l'app di prima. L'app nuova oggi si può
-    ingrandire (`app/index.html`, viewport): chiedere all'utente se vuole lo stesso anche lì.
+  - `no-zoom`: superato dal 30/11 (l'app nuova non si ingrandisce più, branch `come-un-app`); si può cancellare a mano.
   - `date-asad-angelsear`: **corrette nel database il 21/11** (Asad 5 settembre, ANGELSEAR 14 agosto, verificate nella
     storia del repo; `data/correzioni.json`). Il branch si può cancellare: va fatto a mano, il sistema blocca la
     cancellazione di un branch non unito.

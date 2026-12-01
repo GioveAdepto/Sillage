@@ -11,6 +11,9 @@ import { chromium } from "playwright";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { avvia } from "./server-finto.mjs";
+import { readFileSync as leggiFile } from "node:fs";
+// quante boccette ha la copia notturna (data/profumi.json): cambia quando se ne aggiunge una
+const BOCCETTE = JSON.parse(leggiFile(new URL("../data/profumi.json", import.meta.url), "utf8")).filter((p) => !p.tipoPossesso || p.tipoPossesso === "full").length;
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(REPO, "app", "dist");
@@ -87,7 +90,7 @@ for (const prefisso of ["/", "/Sillage/"]) {
     await ctx.setOffline(true);
     await page.reload();
     await page.waitForSelector(".scaffale .voce", { timeout: 20000 });
-    controlla((await page.$$(".scaffale .voce")).length === 34, "riaperta senza rete, la collezione c'è");
+    controlla((await page.$$(".scaffale .voce")).length === BOCCETTE, "riaperta senza rete, la collezione c'è");
   } catch (e) {
     errori.push(`interrotta (${dove}): ${e.stack || e.message}`);
   } finally {
