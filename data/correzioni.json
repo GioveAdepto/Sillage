@@ -124,5 +124,145 @@
   "da": "2026-09-05",
   "a": "2026-08-14",
   "perche": "ANGELSEAR (DoDo's) è entrato il 14 agosto, con il numero 30 di allora"
+ },
+ {
+  "id": 41,
+  "colonna": "profumo",
+  "da": "Valentino Uomo",
+  "a": "Valentino Uomo 2021",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "famiglia",
+  "da": "Legnoso gourmand",
+  "a": "Iris aromatico",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "accordi",
+  "da": "Legnoso|Frutta Secca|Speziato Caldo|Cioccolato|Cuoiato",
+  "a": "Iris|Aromatico|Agrumato|Speziato Caldo|Speziato Fresco",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "accordi_forza",
+  "da": "100|86|77|73|72",
+  "a": "100|98|96|93|84",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "note",
+  "da": "Nocciola|Cioccolato Fondente|Cuoio|Caffè|Legno di Cedro|Bergamotto",
+  "a": "Iris|Cardamomo|Bergamotto|Pepe|Vetiver|Limone",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "piramide",
+  "da": "Testa: mirto, bergamotto · Cuore: crema gianduia, caffè tostato · Fondo: cuoio bianco, legno di cedro",
+  "a": "",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "descrizione",
+  "da": "Nocciola, cioccolato fondente e caffè tostato su cuoio morbido e cedro, aperti dal bergamotto: un gourmand legnoso composto ed elegante, firmato Olivier Polge.",
+  "a": "Iris e cardamomo su bergamotto e limone, con pepe e un fondo di vetiver: aromatico e speziato, luminoso, da portare di giorno come di sera.",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "longevita_h",
+  "da": "7",
+  "a": "6",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "giorno_pct",
+  "da": "43",
+  "a": "52",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "rating",
+  "da": "4.3",
+  "a": "4.4",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "voti",
+  "da": "5921",
+  "a": "824",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "inverno",
+  "da": "36",
+  "a": "30",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "primavera",
+  "da": "16",
+  "a": "27",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "estate",
+  "da": "10",
+  "a": "11",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "autunno",
+  "da": "38",
+  "a": "32",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "colore",
+  "da": "rosso",
+  "a": "verde",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "fragrantica",
+  "da": "https://www.fragrantica.it/perfume/Valentino/Valentino-Uomo-19558.html",
+  "a": "https://www.fragrantica.it/perfume/Valentino/Valentino-Uomo-2021-84716.html",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "img",
+  "da": "img/valentino-uomo-edt.webp",
+  "a": "img/valentino-uomo-2021.webp",
+  "perche": "è il Valentino Uomo 2021 EDT (Fragrantica 84716), non quello del 2014: dati dalla cartolina giusta"
+ },
+ {
+  "id": 41,
+  "colonna": "piramide",
+  "da": "",
+  "a": "Testa: bergamotto, limone · Cuore: iris, vetiver · Fondo: cardamomo, pepe nero",
+  "perche": "piramide del Valentino Uomo 2021 dalla schermata di Fragrantica"
  }
 ]
