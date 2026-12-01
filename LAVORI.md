@@ -27,6 +27,7 @@ Ultimo aggiornamento: 30 novembre 2026.
 | 30/11 | Consigliami per i giorni dopo domani (fino a 6 giorni, dentro le previsioni del meteo; dal quarto «previsione incerta») | unione di `consigli-giorni-futuri` |
 | 30/11 | Come un'app vera: niente zoom (pinch e doppio tocco), niente testo selezionabile fuori dai campi, niente menu del tocco lungo su immagini e link, niente rimbalzo della pagina; i campi sul telefono ad almeno 16px. Le prove contano i profumi da `data/profumi.json` invece di 41 fissi | unione di `come-un-app` |
 | 01/12 | Valentino Uomo (n. 41) è il 2021 EDT: dati, piramide e foto della versione giusta; in Acquisti la lacuna «iris da ufficio» passa tra i gap chiusi (Valentino Uomo 2021 e Muse), Herod corretto sul tabacco; skill `profumo-nuovo` per i prossimi profumi | `8cde815`, database, branch `skill-profumo-nuovo` |
+| 01/12 | Layering: 7 ricette nuove (Encre Noire → Valentino Uomo 2021, Leo → ANGELSEAR, Muse → Ginepro Nero, Uomo Signature → Valentino Uomo 2021, Leo → The One, Luna Rossa Ocean LP → Eau Givrée, Leo → Amber Oud Gold); in Acquisti Ombre Noire non è più l'unico con incenso | database, branch `ricette-nuove` |
 
 ## Da provare dall'iPhone (l'utente)
 
