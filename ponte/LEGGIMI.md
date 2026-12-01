@@ -196,7 +196,7 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
   (token buono, account solo di CheMetto: l'unico da ricordare per il giorno), `senza-accesso`, `accesso-scaduto`
   (da rinnovare e riprovare), `accesso-non-valido`, `accesso-non-verificabile` (chiavi di Supabase irraggiungibili un
   istante): questi ultimi sono di passaggio. Chi non ha profumi riceve `consigli: []`.
-- Risponde `{ok, occasione, momento, data, meteo, consigli, vetrina, oggiHoMesso}`: **da uno a cinque consigli**
+- Risponde `{ok, occasione, momento, data, meteo, consigli, perOutfit, senzaFiltri, vetrina, oggiHoMesso}`: **da uno a cinque consigli**
   (segnalazione #24 di CheMetto, 21/11; prima erano sempre i primi tre): il primo di Sillage sempre, gli altri solo se
   **validi** (`Candidato.valido` di `app/src/consiglio.ts`: punteggio sopra zero, non fuori stagione, in ufficio non da
   «1 spray sotto i vestiti», non un denso col caldo umido; il punteggio non cambia). Nelle occasioni comuni sono cinque,
@@ -207,7 +207,16 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
   scegliere l'outfit): per ogni campo `outfit`, `perOutfit` = `[{id, abbinamento}]` nello stesso ordine. L'`id` è sempre
   uno dei `consigli` mandati: «le prime alternative valide per giornata/occasione e poi proprio come ultima cosa, outfit».
   Il primo di Sillage cede il posto solo a uno degli altri che si abbina chiaramente meglio ai colori della proposta;
-  una proposta neutra (grigi, nessun colore) ha sempre il primo. Senza campi `outfit`, `perOutfit: []`.
+  la prima proposta neutra (grigi, nessun colore) ha sempre il primo. Senza campi `outfit`, `perOutfit: []`.
+- **Meno ripetitive** (richiesta dell'utente del 30/11): se una proposta prenderebbe un profumo già dato a una proposta
+  prima, prende il primo consiglio valido non ancora dato con un punteggio a meno di `VARIA` (0,5) dal migliore; se non
+  c'è, si ripete. La prima proposta ha sempre il suo.
+- **L'alternativa «Senza filtri»** (scelta dell'utente del 30/11): ogni voce di `perOutfit` ha anche `alternativa`, l'id
+  del migliore di stagione che **non guarda occasione, ufficio e giorno/sera** (ma resta di stagione e col meteo:
+  `senzaFiltri` di `app/src/consiglio.ts`), diverso dal profumo di quella proposta; `null` se non ce n'è. I dati per
+  mostrarla stanno in **`senzaFiltri`**: al più tre (`QUANTI_SENZA_FILTRI`), mai il primo consiglio, nella forma dei
+  `consigli` (id, marca, nome, foto, `pro`, `contro` che dicono che cosa non torna con l'occasione, `punteggio`).
+  Sceglierla in CheMetto scrive «Oggi ho messo» come per il profumo principale.
 - **Il punteggio** è `candidati` di `app/src/consiglio.ts`, lo stesso di Consigliami (`ponte/outfit.ts`, impacchettato da
   Cloudflare). Le situazioni di CheMetto diventano occasioni di Sillage (`DA_CHEMETTO`: lavoro → ufficio, elegante →
   formale, ristorante e appuntamento → appuntamento, sport e trekking → palestra, il resto → quotidiano); di sera

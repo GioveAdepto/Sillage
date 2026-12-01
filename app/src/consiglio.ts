@@ -43,6 +43,18 @@ export function inizioPer(quando: Quando | Date, occ: Occasione): Date {
   return d;
 }
 
+/** Un giorno più in là di domani (AAAA-MM-GG, scelto in Consigliami): all'ora dell'occasione, come «Domani». */
+export function giornoPer(iso: string, occ: Occasione): Date {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d, ORA_PER_OCCASIONE[occ] ?? 9, 0, 0, 0);
+}
+/** L'occasione più probabile di un giorno più in là: feriale ufficio, altrimenti quotidiano (come «Domani»). */
+export function occasioneDelGiorno(iso: string): Occasione {
+  const [y, m, d] = iso.split("-").map(Number);
+  const g = new Date(y, m - 1, d).getDay();
+  return g >= 1 && g <= 5 ? "ufficio" : "quotidiano";
+}
+
 /** L'occasione più probabile: domani feriale ufficio, altrimenti quotidiano; la sera del venerdì e del
     sabato un appuntamento, le altre sere in casa; di giorno ufficio nei feriali. */
 export function occasioneProbabile(quando: Quando, meteo: Meteo | null = null): Occasione {
@@ -175,6 +187,10 @@ export const FRASE_OCCASIONE: Record<Occasione, string> = {
   formale: "regge un'occasione formale", casa: "è piacevole da tenere in casa", festivita: "ha il tono giusto per una festa",
   palestra: "è abbastanza leggero per la palestra"
 };
+const DA_OCCASIONE: Record<Occasione, string> = {
+  ufficio: "da ufficio", quotidiano: "da tutti i giorni", appuntamento: "da appuntamento", formale: "da occasione formale",
+  casa: "da casa", festivita: "da festa", palestra: "da palestra"
+};
 const DOSATO_PER: Record<Occasione, string> = {
   ufficio: "in ufficio", quotidiano: "di giorno", appuntamento: "a un appuntamento", formale: "in un'occasione formale",
   casa: "in casa", festivita: "a una festa", palestra: "in palestra"
@@ -198,6 +214,8 @@ export interface Opzioni {
   /** vero se il profumo non è mai stato indossato: arriva col Diario (tappa 3). Senza, la frase sul campione da
       provare non compare. Non cambia mai il punteggio. */
   maiIndossato?: (id: number) => boolean;
+  /** «Senza filtri» (vedi senzaFiltri): occasione e giorno/sera non contano e non escludono, ma lo si dice nei contro. */
+  senzaFiltri?: boolean;
 }
 
 /** Ha i voti di stagione di Fragrantica? (Un profumo appena aggiunto a mano può non averli.) */
@@ -212,7 +230,7 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
   return profumi
     // un profumo aggiunto senza i voti di stagione (cartolina non letta) aspetta: senza, il punteggio non ha senso
     .filter(haStagioni)
-    .filter((p) => occ === "ufficio" || p[occ] === "si" || p[occ] === "si-mod")
+    .filter((p) => opz.senzaFiltri || occ === "ufficio" || p[occ] === "si" || p[occ] === "si-mod")
     .map((p) => {
       const f = finestraPer(p, da, quando, meteo),
         mt = effettoMeteo(p, f);
@@ -221,7 +239,14 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
         contro: string[] = [];
       let s = mt.s,
         valido = !mt.pesa;
-      if (occ === "ufficio") {
+      if (opz.senzaFiltri) {
+        // niente punti per l'occasione: si dice solo che cosa non torna
+        if (occ === "ufficio") {
+          if (p.ufficio === "si-mod") contro.push("in ufficio va dosato: 2 spray sul petto");
+          else if (p.ufficio !== "si") contro.push("in ufficio solo 1 spray, sotto i vestiti");
+        } else if (p[occ] === "si-mod") contro.push(`${DOSATO_PER[occ]} va dosato: uno spray`);
+        else if (p[occ] !== "si") contro.push(`non è tra i tuoi profumi ${DA_OCCASIONE[occ]}`);
+      } else if (occ === "ufficio") {
         if (p.ufficio === "si") {
           s += 2;
           pro.push("va bene in ufficio: 2–3 spray");
@@ -259,7 +284,7 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
       // giorno o sera: conta, ma meno (da -1,5 a +1,5)
       const gp = (p.giornoPct ?? 50) / 100,
         dn = mo === "giorno" ? gp - 0.5 : 0.5 - gp;
-      s += 3 * dn;
+      if (!opz.senzaFiltri) s += 3 * dn;
       if (dn >= 0.15) pro.push(mo === "giorno" ? `è da giorno (${Math.round(gp * 100)}% dei voti)` : `è da sera (${Math.round((1 - gp) * 100)}% dei voti)`);
       else if (dn <= -0.15)
         contro.push(mo === "giorno" ? `è più da sera (${Math.round((1 - gp) * 100)}% dei voti)` : `è più da giorno (${Math.round(gp * 100)}% dei voti)`);
@@ -277,3 +302,11 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
 }
 
 export const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** «Senza filtri» (scelta dell'utente del 30/11): l'alternativa al primo consiglio che non guarda l'occasione, l'ufficio
+    e il giorno/sera, ma resta di stagione (la stagione è il criterio principale) e col meteo. Stesso punteggio di
+    Consigliami senza le voci dell'occasione e del momento; i contro dicono che cosa non torna. Solo i validi (non
+    fuori stagione, non un denso col caldo umido), mai quelli in `escludi` (il primo consiglio). */
+export function senzaFiltri(profumi: Profumo[], occ: Occasione, quando: Quando | Date, opz: Opzioni = {}, escludi: number[] = []) {
+  return candidati(profumi, occ, quando, { ...opz, senzaFiltri: true }).filter((c) => c.valido && !escludi.includes(c.p.id));
+}

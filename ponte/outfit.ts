@@ -15,11 +15,18 @@
    per ogni proposta si sceglie tra i consigli mandati quello che si abbina meglio ai suoi colori, ma il primo
    cede il posto solo a chi si abbina chiaramente meglio (almeno SCARTO in più). Proposta neutra = il primo.
 
+   MENO RIPETITIVE (richiesta dell'utente del 30/11): se una proposta prenderebbe un profumo già dato a una proposta
+   prima, prende il primo consiglio valido non ancora dato con un punteggio a meno di VARIA dal migliore; se non c'è,
+   si ripete. La prima proposta ha sempre il suo.
+
+   L'ALTERNATIVA «SENZA FILTRI» (scelta dell'utente del 30/11): per ogni proposta, accanto al suo profumo, il migliore
+   di stagione che non guarda occasione, ufficio e giorno/sera (senzaFiltri di consiglio.ts), diverso dal suo.
+
    L'ORA. Il Worker di Cloudflare vive in UTC, Consigliami legge l'ora con getHours(). Il ponte quindi
    «sposta» l'orologio: un istante la cui ora UTC è l'ora del telefono (fuso in minuti, mandato da CheMetto).
    Il meteo di Open-Meteo arriva già nell'ora del posto («2026-11-17T08:00»), che il Worker legge come UTC:
    tutto torna. Chi lo prova in Node deve girare con TZ=UTC (la prova lo fa da sola). */
-import { candidati, maiuscola, profiloAccordi, ORA_PER_OCCASIONE, eOccasione, type Candidato, type Occasione } from "../app/src/consiglio";
+import { candidati, senzaFiltri, maiuscola, profiloAccordi, ORA_PER_OCCASIONE, eOccasione, type Candidato, type Occasione } from "../app/src/consiglio";
 import { eCampione } from "../app/src/profumo";
 import { scaricaMeteo, type Meteo } from "../app/src/meteo";
 import type { Profumo } from "../app/src/tipi";
@@ -27,6 +34,8 @@ import type { Profumo } from "../app/src/tipi";
 export const SOGLIA = 0.25; // pari merito: meno di un quarto di punto (circa 0,17 di voto su Fragrantica)
 export const SCARTO = 0.1; // quanto meglio deve abbinarsi per passare avanti
 export const QUANTI = 5; // al più: solo i validi, il primo sempre
+export const VARIA = 0.5; // proposte diverse solo fra profumi quasi pari (mezzo punto: circa un terzo di voto)
+export const QUANTI_SENZA_FILTRI = 3; // le alternative mandate: abbastanza per darne una diversa a ogni proposta
 
 type Momento = "giorno" | "sera";
 
@@ -196,11 +205,38 @@ export function consiglioPerOutfit(profumi: Profumo[], r: Richiesta, meteo: Mete
     punteggio: Math.round(c.s * 100) / 100
   }));
   const scelti = mandati.map((x) => x.c.p);
+  // le alternative «senza filtri»: le migliori di stagione, mai il primo consiglio
+  const liberi = scelti.length ? senzaFiltri(profumi, cx.occ, cx.da, { meteo }, [scelti[0].id]).slice(0, QUANTI_SENZA_FILTRI) : [];
+  const senza = liberi.map((c) => ({
+    id: c.p.id, pro: c.pro.map(maiuscola), contro: c.contro.map(maiuscola), punteggio: Math.round(c.s * 100) / 100
+  }));
   return {
-    occasione: cx.occ, momento: cx.mo, oggi: cx.oggi, consigli, classifica: ordinata.map((x) => x.c.p.id),
-    perOutfit: scelti.length ? (r.outfit || []).map((colori) => profumoPerProposta(scelti, colori)) : []
+    occasione: cx.occ, momento: cx.mo, oggi: cx.oggi, consigli, senzaFiltri: senza, classifica: ordinata.map((x) => x.c.p.id),
+    perOutfit: scelti.length ? profumiPerProposte(mandati.map((x) => x.c), r.outfit || [], liberi.map((c) => c.p.id)) : []
   };
 }
+
+/** Il profumo di ogni proposta, meno ripetitivo (MENO RIPETITIVE, sopra), con la sua alternativa «senza filtri». */
+export function profumiPerProposte(mandati: Candidato[], outfit: string[][], liberi: number[]) {
+  const scelti = mandati.map((c) => c.p),
+    migliore = mandati[0].s,
+    dati = new Set<number>();
+  return outfit.map((colori, i) => {
+    let x: { id: number; abbinamento: string | null } = profumoPerProposta(scelti, colori);
+    if (i > 0 && dati.has(x.id)) {
+      const altro = mandati.find((c, k) => k > 0 && c.valido && !dati.has(c.p.id) && migliore - c.s < VARIA);
+      if (altro) x = { id: altro.p.id, abbinamento: fraseAbbinamento(altro.p, colori) };
+    }
+    dati.add(x.id);
+    const alternativa = liberi.find((id) => id !== x.id) ?? null;
+    return { ...x, alternativa };
+  });
+}
+
+const fraseAbbinamento = (p: Profumo, colori: string[] | null | undefined) => {
+  const ri = richiestaOutfit(colori);
+  return ri && abbinamento(p, ri.o) >= 0.7 ? `Si sposa con ${FRASE_TONO[ri.tono]} dell'outfit` : null;
+};
 
 /** Il profumo di una proposta: uno dei consigli mandati (in ordine di Sillage), scelto per ultimo dai suoi colori. */
 export function profumoPerProposta(scelti: Profumo[], colori: string[] | null | undefined) {

@@ -27,6 +27,7 @@ import {
 } from "../profumo";
 import { Boccetta, useMenoMovimento, useTitolo } from "../componenti/comuni";
 import Piedistallo from "../componenti/Piedistallo";
+import QuandoConsigliato from "../componenti/QuandoConsigliato";
 import { NoteConFamiglia, coloreFam } from "../componenti/Famiglie";
 import { coloreAccordo } from "../note";
 import { LoMetto, SuDiTe } from "../diario/pezzi";
@@ -137,6 +138,8 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
             <p className="citazione">«{p.notePersonali}»</p>
           </Sezione>
         ) : null}
+
+        <QuandoConsigliato p={p} tutti={tutti} />
 
         <SuDiTeSezione p={p} />
 

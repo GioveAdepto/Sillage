@@ -146,6 +146,14 @@
   color: var(--cenere);
 }
 
+/* «Senza filtri»: il più di stagione, senza occasione né giorno/sera */
+.senza-filtri-nota {
+  margin: -4px 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cenere);
+}
+
 /* le ore sulla pelle */
 .meteo svg.curva {
   display: block;

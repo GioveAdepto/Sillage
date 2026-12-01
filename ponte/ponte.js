@@ -999,6 +999,7 @@ async function consiglioOutfit(env, db, p, url) {
     ok: true, occasione: esito.occasione, momento: esito.momento, data: esito.oggi, meteo: !!meteo,
     consigli: esito.consigli.map(c => ({ ...vocePerCheMetto(perId.get(c.id), base), ...c })),
     perOutfit: esito.perOutfit,
+    senzaFiltri: esito.senzaFiltri.map(c => ({ ...vocePerCheMetto(perId.get(c.id), base), ...c })),
     vetrina: profumi.map(x => vocePerCheMetto(x, base)),
     oggiHoMesso: voce && perId.has(voce.id) ? { ...vocePerCheMetto(perId.get(voce.id), base), t: voce.t } : null
   };
