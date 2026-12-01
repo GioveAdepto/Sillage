@@ -7,13 +7,16 @@
    - un profumo già in Sillage: la ricerca lo trova e dice «Già nella tua vetrina»;
    - un profumo nuovo dalla cartolina sintetica (prove/cartoline): barre misurate nel telefono, scritte dal lettore
      finto, concentrazione in ambra finché non la si sceglie, foto ritagliata, piramide da una schermata, Salva;
-   - il profumo entra nella collezione (42), la sua scheda, Numeri e Consigliami si aprono senza errori;
+   - il profumo entra nella collezione (una in più di data/profumi.json), la sua scheda, Numeri e Consigliami si aprono senza errori;
    - se il lettore non riesce (per esempio senza rete al primo uso): la pagina lo dice e lascia scrivere;
    - senza rete: l'aggiunta va in coda, si vede in Collezione, parte una volta sola al ritorno della rete. */
 import { chromium } from "playwright";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { avvia } from "./server-finto.mjs";
+import { readFileSync as leggiFile } from "node:fs";
+// quanti profumi ha la copia notturna (data/profumi.json), da cui parte il ponte finto
+const TUTTI = JSON.parse(leggiFile(new URL("../data/profumi.json", import.meta.url), "utf8")).length;
 
 const QUI = dirname(fileURLToPath(import.meta.url));
 const DIST = join(QUI, "..", "app", "dist");
@@ -109,8 +112,8 @@ try {
   await page.waitForSelector(".nome-grande", { timeout: 10000 });
   controlla((await page.textContent(".nome-grande")) === "Profumo di Prova", "la scheda del profumo nuovo (id " + id + ")");
   await page.goto(srv.url);
-  await page.waitForFunction(() => document.querySelector(".conta")?.textContent.includes("42"), null, { timeout: 10000 });
-  controlla(true, "la collezione ha 42 profumi");
+  await page.waitForFunction((n) => document.querySelector(".conta")?.textContent.includes(n), String(TUTTI + 1), { timeout: 10000 });
+  controlla(true, `la collezione ha ${TUTTI + 1} profumi`);
   for (const pagina of ["numeri", "consigliami", "guida", "acquisti"]) {
     await page.goto(srv.url + "#/" + pagina);
     await aspetta(800);
@@ -155,8 +158,8 @@ try {
   const inviate = srv.stato.aggiunte.slice(prima).filter((x) => x.scheda.profumo === "Profumo in coda");
   controlla(inviate.length === 1, `tornata la rete parte una volta sola (${inviate.length})`);
   controlla((await page.evaluate(() => JSON.parse(localStorage.getItem("sillage-app:aggiunte-coda") || "[]"))).length === 0, "la coda si svuota");
-  await page.waitForFunction(() => document.querySelector(".conta")?.textContent.includes("43"), null, { timeout: 10000 });
-  controlla(!(await page.$(".ag-in-attesa")), "e l'avviso se ne va: 43 profumi");
+  await page.waitForFunction((n) => document.querySelector(".conta")?.textContent.includes(n), String(TUTTI + 2), { timeout: 10000 });
+  controlla(!(await page.$(".ag-in-attesa")), `e l'avviso se ne va: ${TUTTI + 2} profumi`);
   await ctx.close();
 } catch (e) {
   errori.push("interrotta: " + (e.stack || e.message));
