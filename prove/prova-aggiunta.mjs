@@ -58,6 +58,7 @@ try {
   await page.goto(srv.url);
   // si entra (chi non è entrato vede solo l'ingresso): la chiave di prova, poi si riapre
   await page.evaluate(() => localStorage.setItem("sillage-app:chiave", "prova"));
+  await page.goto(srv.url + "#/collezione");
   await page.reload();
   await page.waitForSelector(".scaffale .voce", { timeout: 30000 });
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -113,7 +114,7 @@ try {
   await page.click("text=Vai alla scheda");
   await page.waitForSelector(".nome-grande", { timeout: 10000 });
   controlla((await page.textContent(".nome-grande")) === "Profumo di Prova", "la scheda del profumo nuovo (id " + id + ")");
-  await page.goto(srv.url);
+  await page.goto(srv.url + "#/collezione");
   await page.waitForFunction((n) => document.querySelector(".conta")?.textContent.includes(n), String(TUTTI + 1), { timeout: 10000 });
   controlla(true, `la collezione ha ${TUTTI + 1} profumi`);
   for (const pagina of ["numeri", "consigliami", "guida", "acquisti"]) {

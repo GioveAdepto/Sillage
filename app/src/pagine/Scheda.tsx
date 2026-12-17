@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useParams } from "react-router";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Profumo } from "../tipi";
 import { useDati } from "../dati";
 import {
@@ -27,6 +27,9 @@ import {
 } from "../profumo";
 import { Boccetta, useMenoMovimento, useTitolo } from "../componenti/comuni";
 import Piedistallo from "../componenti/Piedistallo";
+import { entraDaLato, useGesti } from "../componenti/Gesti";
+import { ORDINE_DI_PARTENZA, ordina } from "../viste/filtri";
+import { useAura } from "../componenti/Aura";
 import QuandoConsigliato from "../componenti/QuandoConsigliato";
 import { NoteConFamiglia, coloreFam } from "../componenti/Famiglie";
 import { coloreAccordo } from "../note";
@@ -50,6 +53,7 @@ export default function Scheda() {
   const { id } = useParams();
   const { dati, perId, numeri, carica } = useDati();
   const p = perId.get(Number(id));
+  useAura(p);
   const n = p ? (numeri.get(p.id) ?? p.id) : 0;
   useTitolo(p ? `${p.name} · Sillage` : "Sillage");
 
@@ -67,23 +71,26 @@ export default function Scheda() {
 }
 
 /** Da dove si è arrivati, scritto nello stato della navigazione dai link dell'app. */
-type Provenienza = { volo?: boolean; da?: "collezione" | "scheda" | "consigliami" } | null;
+type Provenienza = { volo?: boolean; da?: "collezione" | "scheda" | "consigliami"; entra?: "destra" | "sinistra" } | null;
+
+/** Chiudere la scheda: dalla vetrina si torna indietro, da un link si va alla vetrina sulla teca. */
+function useChiudi(id: number | null) {
+  const navigate = useNavigate();
+  const da = (useLocation().state as Provenienza)?.da;
+  const riduci = useMenoMovimento();
+  return () => {
+    if (da) navigate(-1);
+    else navigate(id ? `/collezione?vedi=${id}` : "/collezione", { viewTransition: !riduci });
+  };
+}
 
 /** In alto a sinistra. Dalla vetrina si torna indietro (filtri e scorrimento ritrovati);
     da un'altra scheda si torna a quella; da un link esterno si va alla vetrina, sulla teca di questo profumo. */
 function Torna({ id }: { id: number | null }) {
-  const navigate = useNavigate();
   const da = (useLocation().state as Provenienza)?.da;
-  const riduci = useMenoMovimento();
+  const chiudi = useChiudi(id);
   return (
-    <button
-      type="button"
-      className="torna"
-      onClick={() => {
-        if (da) navigate(-1);
-        else navigate(id ? `/?vedi=${id}` : "/", { viewTransition: !riduci });
-      }}
-    >
+    <button type="button" className="torna" onClick={chiudi}>
       <IconaIndietro />
       {da === "scheda" ? "Indietro" : da === "consigliami" ? "Consigliami" : "Collezione"}
     </button>
@@ -108,7 +115,23 @@ const larghezza = (v: number) => ({ "--w": Math.max(0, Math.min(100, v)) + "%" }
 
 function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: Profumo[]; numeri: Map<number, number> }) {
   const loc = useLocation();
-  const volo = !!(loc.state as Provenienza)?.volo;
+  const stato = loc.state as Provenienza;
+  const volo = !!stato?.volo;
+  const navigate = useNavigate();
+  const riduci = useMenoMovimento();
+  const chiudi = useChiudi(p.id);
+  const zona = useRef<HTMLDivElement>(null);
+  const mobile = useRef<HTMLElement>(null);
+  // i vicini nell'ordine della Collezione (la stessa vetrina, i più nuovi prima)
+  const vicini = useMemo(() => {
+    const lista = ordina(tutti.filter((q) => eCampione(q) === eCampione(p)), ORDINE_DI_PARTENZA);
+    const i = lista.findIndex((q) => q.id === p.id);
+    return { prima: i > 0 ? lista[i - 1] : null, dopo: i >= 0 && i < lista.length - 1 ? lista[i + 1] : null };
+  }, [tutti, p]);
+  const vai = (q: Profumo | null, entra: "destra" | "sinistra") =>
+    q ? () => navigate("/profumo/" + q.id, { replace: true, state: { da: stato?.da, entra } }) : undefined;
+  useGesti(zona, mobile, { prima: vai(vicini.prima, "sinistra"), dopo: vai(vicini.dopo, "destra"), chiudi }, riduci);
+  useLayoutEffect(() => entraDaLato(mobile.current, stato?.entra, riduci), [p.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const orig = originaleDi(p, tutti);
   const copie = copieDi(p, tutti);
   const simili = similiA(p, tutti);
@@ -116,17 +139,15 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
   const campione = eCampione(p);
 
   return (
-    <article className={"scheda " + p.colore}>
-      <div className="scheda-vetrina">
+    <article className={"scheda " + p.colore} ref={mobile}>
+      <div className="scheda-vetrina" ref={zona}>
         <div className="barra">
           <Torna id={p.id} />
-          <span className="nr-grande">
-            {campione ? "Campione " : ""}
-            {nr(n)}
-          </span>
+          {/* il numero è inciso sul piedistallo; qui resta un filo che dice che la scheda si tira giù */}
+          <i className="maniglia" aria-hidden="true" />
         </div>
 
-        <Testata p={p} volo={volo} privato />
+        <Testata p={p} volo={volo} privato numero={(campione ? "Campione " : "") + nr(n)} />
         <LoMetto p={p} />
       </div>
 
@@ -258,7 +279,7 @@ function TogliDallaVetrina({ p }: { p: Profumo }) {
       if (!corpo || !corpo.ok) throw new Error(String(corpo?.errore || "rifiutato"));
       avvisa(`${p.name} non è più nella tua vetrina`);
       riprova();
-      navigate("/", { replace: true });
+      navigate("/collezione", { replace: true });
     } catch (e) {
       const m = String((e as Error).message);
       avvisa(/fetch|network|load failed/i.test(m) ? "Non tolto: riprova con la rete" : "Non tolto: " + m);
@@ -388,13 +409,13 @@ function RicetteDi({ p }: { p: Profumo }) {
 
 /** In cima alla scheda: la boccetta sul piedistallo, marca, nome e le tre misure. `privato`: anche le targhe di chi
     ha il profumo (nuovo, campione); la scheda pubblica (#/p/…) non le mostra. */
-export function Testata({ p, volo = false, privato = false }: { p: Profumo; volo?: boolean; privato?: boolean }) {
+export function Testata({ p, volo = false, privato = false, numero }: { p: Profumo; volo?: boolean; privato?: boolean; numero?: string }) {
   const campione = privato && eCampione(p);
   const nuovo = privato && eNovita(p);
   const corretto = privato && !!p.corretto?.length;
   return (
     <>
-    <Piedistallo p={p} inVolo={volo} nomeVolo={"boccetta-" + p.id} inMano />
+    <Piedistallo p={p} inVolo={volo} nomeVolo={"boccetta-" + p.id} inMano numero={numero} />
 
     <div className="titolo">
       <p className="marca">{p.brand}</p>
@@ -476,11 +497,7 @@ export function DatiComuni({ p }: { p: Profumo }) {
       <Sezione titolo="Accordi" scala={conForza ? "forza su 100" : undefined}>
         {conForza ? (
           <>
-            <div className="striscia-accordi" aria-hidden="true">
-              {acc.map((a) => (
-                <span key={a.nome} style={{ ...coloreFam(coloreAccordo(a.nome)), flexGrow: a.forza || 1 }} />
-              ))}
-            </div>
+            <Ghiera acc={acc} />
             <div className="scala-num" aria-hidden="true">
               <i />
               <span>
@@ -523,28 +540,7 @@ export function DatiComuni({ p }: { p: Profumo }) {
 
     <Sezione titolo="Stagioni" scala={p.stagioni ? "% dei voti" : undefined}>
       {p.stagioni ? (
-        <ul className="righe">
-          {STAGIONI.map((s) => {
-            const v = Math.round(Number(p.stagioni![s]) || 0);
-            const attuale = s === ora.nome;
-            return (
-              <li key={s} className={attuale ? "attuale" : undefined}>
-                <span className="n">
-                  {NOMI_STAGIONE[s]}
-                  {attuale ? <em>ora</em> : null}
-                </span>
-                <span
-                  className="traccia"
-                  role="img"
-                  aria-label={`${NOMI_STAGIONE[s]} ${v} per cento${attuale ? ", stagione attuale" : ""}`}
-                >
-                  <i style={larghezza(v)} />
-                </span>
-                <span className="v">{v}%</span>
-              </li>
-            );
-          })}
-        </ul>
+        <Fiale stagioni={p.stagioni} attuale={ora.nome} />
       ) : (
         <p className="semplice">{stagLbl(p.stagione)}</p>
       )}
@@ -583,5 +579,54 @@ export function DatiComuni({ p }: { p: Profumo }) {
       </ul>
     </Sezione>
     </>
+  );
+}
+
+/** Gli accordi a ghiera: un anello diviso per forza, coi colori delle famiglie (Boutique di vetro, tappa 4). */
+function Ghiera({ acc }: { acc: { nome: string; forza: number }[] }) {
+  const tot = acc.reduce((t, a) => t + (a.forza || 1), 0);
+  const C = 2 * Math.PI * 46;
+  let fatto = 0;
+  return (
+    <svg className="ghiera" viewBox="0 0 118 118" aria-hidden="true">
+      <circle className="ghiera-fondo" cx="59" cy="59" r="46" />
+      {acc.map((a) => {
+        const l = ((a.forza || 1) / tot) * C;
+        const el = (
+          <circle
+            key={a.nome}
+            cx="59"
+            cy="59"
+            r="46"
+            style={{ ...coloreFam(coloreAccordo(a.nome)), strokeDasharray: `${Math.max(0, l - 2)} ${C}`, strokeDashoffset: -fatto }}
+          />
+        );
+        fatto += l;
+        return el;
+      })}
+    </svg>
+  );
+}
+
+/** Le stagioni come fiale: il liquido sale con la percentuale dei voti (la più votata quasi piena); la stagione di ora
+    in ottone. */
+function Fiale({ stagioni, attuale }: { stagioni: NonNullable<Profumo["stagioni"]>; attuale: string }) {
+  const v = STAGIONI.map((s) => Math.round(Number(stagioni[s]) || 0));
+  const max = Math.max(1, ...v);
+  return (
+    <ul className="fiale">
+      {STAGIONI.map((s, i) => (
+        <li key={s} className={s === attuale ? "attuale" : undefined}>
+          <span className="fiala" role="img" aria-label={`${NOMI_STAGIONE[s]} ${v[i]} per cento${s === attuale ? ", stagione attuale" : ""}`}>
+            <i style={{ height: 10 + (v[i] / max) * 74 + "%" }} />
+          </span>
+          <span className="v">{v[i]}%</span>
+          <span className="n">
+            {NOMI_STAGIONE[s]}
+            {s === attuale ? <em>ora</em> : null}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

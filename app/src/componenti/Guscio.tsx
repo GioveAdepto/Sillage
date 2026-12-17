@@ -9,12 +9,14 @@ import Ingresso from "./Ingresso";
 import { useDati } from "../dati";
 import AggiunteVive from "./AggiunteVive";
 import SchedaPubblica from "../pagine/SchedaPubblica";
+import Aura from "./Aura";
+import { useLuce } from "./Luce";
 
 /* Il guscio: la pagina scelta e, in basso, la barra con le cinque voci (il «timone»). Chi non è entrato (o chi il
    ponte non riconosce) vede solo l'ingresso, e niente dietro; entrando, l'ingresso apre le ante sulla vetrina. */
 const VOCI: { a: string; nome: string; Icona: ComponentType<{ className?: string }>; anche: (p: string) => boolean }[] = [
-  { a: "/", nome: "Collezione", Icona: IconaCollezione, anche: (p) => p === "/" || p.startsWith("/profumo/") || p.startsWith("/p/") },
   { a: "/consigliami", nome: "Consigliami", Icona: IconaGoccia, anche: (p) => p === "/consigliami" },
+  { a: "/collezione", nome: "Collezione", Icona: IconaCollezione, anche: (p) => p === "/collezione" || p.startsWith("/profumo/") || p.startsWith("/p/") },
   { a: "/diario", nome: "Diario", Icona: IconaDiario, anche: (p) => p === "/diario" },
   { a: "/numeri", nome: "Numeri", Icona: IconaNumeri, anche: (p) => p === "/numeri" },
   { a: "/altro", nome: "Altro", Icona: IconaAltro, anche: (p) => p === "/altro" || SOTTO_ALTRO.some((s) => p === "/" + s || p.startsWith("/" + s + "/")) }
@@ -23,6 +25,7 @@ const VOCI: { a: string; nome: string; Icona: ComponentType<{ className?: string
 export default function Guscio() {
   const { pathname } = useLocation();
   const { entrato, chi } = useDati();
+  useLuce();
   const serve = !entrato || (!!chi && !chi.persona);
   const [ingresso, setIngresso] = useState(serve);
   useEffect(() => {
@@ -47,6 +50,7 @@ export default function Guscio() {
     );
   return (
     <>
+      <Aura />
       {serve ? null : (
         <>
           <a className="salta" href="#contenuto" onClick={(e) => { e.preventDefault(); document.getElementById("contenuto")?.focus(); }}>

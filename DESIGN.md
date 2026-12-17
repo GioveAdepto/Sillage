@@ -117,10 +117,56 @@ Scelti dall'utente il 27/11/2026, fra tre idee in anteprima.
 - La luce che passa sulla pillola appena scelta (`lucida`, 900ms) e il bottone che scende di 1px quando si preme.
 - **`prefers-reduced-motion`** spegne tutto: animazioni, voli, inclinazioni, riflessi, vetrina.
 
+## Boutique di vetro (in preparazione, scelta il 17/12/2026)
+
+Il passo dopo «pietra e ottone»: piano a tappe in `LAVORI.md`, modello nell'anteprima approvata. Finché non è
+pubblicata, quello che segue è il progetto, non lo stato dell'app.
+
+- **Fatto (tappa 1, `stile/vetro.css`, ultimo import di `main.tsx`; toglierlo riporta «pietra e ottone»)**: la parete
+  passa da `body` a `html`; **lastre di vetro** `--vetro`/`--vetro-alto` con `--vetro-sfoca` (blur 20px, saturazione
+  1,5), bordo `--vetro-bordo`, `--vetro-ombra`, cornice d'ottone interna `--vetro-cornice`, angoli 22px, su `.scelta`,
+  `.carta-avorio`, `.indice-voce`, `.cf-testa`, `.sett-proposta`, `.cassetto`, `.avviso`; con «riduci trasparenza» di
+  iOS tornano piene. **Aura** (`componenti/Aura.tsx`, nel `Guscio`): tre macchie sfocate fisse dietro tutto, colori
+  `--aura-1/2/3` (d'ottone di base; `useAura(p)` mette quelli delle famiglie dei primi accordi del profumo, ripiego
+  sul `colore`), forza `--aura-forza`. La usano Scheda e Consigliami (il primo consiglio).
+- **Fatto (tappa 2)**: la **barra in basso** (`.timone` in `vetro.css`) è una capsula di vetro sospesa a 12px dal fondo
+  (14px ai lati, larga al massimo 560px, angoli tondi, `--vetro-alto` con `--vetro-sfoca`), il filo d'ottone ridotto a un
+  tratto di luce sul bordo alto, la losanga d'ottone che brilla sopra l'icona attiva; `--altezza-timone` passa a 74px
+  così le cose appoggiate alla barra salgono. Ordine: Consigliami, Collezione, Diario, Numeri, Altro.
+- **Fatto (tappe 3–9)**, tutto in `vetro.css` più i componenti:
+  - **Luce** (`componenti/Luce.tsx`, `useLuce` nel Guscio): mattina 5–11 fredda, pomeriggio neutra, sera 17–22 calda,
+    notte fioca; con la pioggia (meteo di meno di tre ore) grigia. Mette su `<html>` `--luce-rgb`, `--luce-forza`,
+    `--aura-sat`, `--aura-buio`, `data-luce`, `data-vapore`; il tema scuro abbassa con `--luce-k` (0,5).
+  - **Piedistallo** (`Piedistallo.tsx`): lastra di vetro, filo d'ottone, `numero` inciso (`.inciso`); la boccetta non
+    ondeggia più (né da vicino). **Riflesso** (`Riflesso.ts`): `.riflesso.vivo` e `.riflesso.orlo` mascherati sulla sagoma,
+    guidati da `--gx/--gy/--rl/--rr/--sx`. **Vapore** (`Vapore.tsx`, `canvas.vapore`): fluido WebGL2, ripiego WebGL1.
+  - **Consigliami**: il consiglio subito sotto la data, testata «Il consiglio di oggi pomeriggio · sereno», titoletto
+    «Perché proprio lui» sopra i motivi.
+  - **Scheda**: `Gesti.ts` (di lato: profumo prima/dopo nell'ordine «recenti» della stessa vetrina, con molla; in giù dalla
+    cima: chiude), `.maniglia` in alto, `.ghiera` (accordi), `.fiale` (stagioni, la attuale d'ottone), `.piramide` in lastra.
+  - **Collezione**: `.piu-ottone` in testata, nicchie con un velo di vetro, cartellini di vetro.
+  - **Altre pagine**: lastre su diario-chiave, appunto, stato della chiave, cartolina e attesa di Aggiungi, ingresso,
+    invito della scheda pubblica, avviso di aggiornamento.
+- Da fare: fogli dal basso in vetro; «Lo metto oggi» accende l'aura un attimo.
+- **Luce**: `--luce-rgb` (r,g,b) e `--luce-forza` (già in `vetro.css`, fissi) secondo ora e meteo; la usano fascio, alone del piedistallo, bordo
+  luminoso della boccetta e vapore. Notte: velo scuro sull'aura; pioggia: aura poco satura, luce grigia.
+- **Piedistallo di vetro**: lastra smerigliata col filo d'ottone sopra e il **numero di catalogo inciso** sul fronte
+  (Cormorant corsivo 21px, `--ottone-testo`). Niente numero grande dietro la boccetta.
+- **Boccetta**: ferma. Si muovono solo un riflesso (fascia di luce mascherata sulla sagoma) e il bordo verso il faretto,
+  col giroscopio o col mouse; a riposo tornano al centro. Mai ruotare o piegare la foto.
+- **Vapore**: dietro la boccetta, ai lati, lento; colore = colore del profumo mescolato alla luce. Interattivo col dito.
+- **Barra in basso**: capsula di vetro sospesa a 14px dal fondo, losanga d'ottone sopra la voce attiva; Consigliami
+  per prima.
+- **Accordi a ghiera** (anello SVG a spicchi coi colori di famiglia) e **stagioni come fiale** che si riempiono (con
+  l'onda); il resto delle misure resta a righe incise.
+- **Movimento in più**: scorrere tra profumi con le boccette che arrivano con un filo di ritardo; scheda che si chiude
+  trascinandola giù (molla se non arriva alla soglia); la boccetta vola dalla nicchia alla scheda (View Transition,
+  già oggi). Tutto spento con «meno movimento».
+
 ## Misure, punti di rottura, iPhone
 
 - Quello che non torna (da controllare) è **ambra** (`--ambra`), quello che va bene **bosco** (`--bosco`).
-- Margini 20px (`--margine`); barra in basso 64px + area sicura.
+- Margini 20px (`--margine`); barra in basso: capsula di 62px sospesa a 12px (`--altezza-timone` 74px) + area sicura.
 - 600px: le mensole passano da 2 colonne a quante ne stanno (min 184px). 960px: Scheda, Consigliami, Diario e
   Numeri su due colonne.
 - Prove a 390px (iPhone) e 1440px, in chiaro e in scuro: nessuno scorrimento orizzontale.

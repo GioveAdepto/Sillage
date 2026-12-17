@@ -29,7 +29,46 @@ Ultimo aggiornamento: 17 dicembre 2026.
 | 01/12 | Valentino Uomo (n. 41) è il 2021 EDT: dati, piramide e foto della versione giusta; in Acquisti la lacuna «iris da ufficio» passa tra i gap chiusi (Valentino Uomo 2021 e Muse), Herod corretto sul tabacco; skill `profumo-nuovo` per i prossimi profumi | `8cde815`, database, branch `skill-profumo-nuovo` |
 | 01/12 | Layering: 7 ricette nuove (Encre Noire → Valentino Uomo 2021, Leo → ANGELSEAR, Muse → Ginepro Nero, Uomo Signature → Valentino Uomo 2021, Leo → The One, Luna Rossa Ocean LP → Eau Givrée, Leo → Amber Oud Gold); in Acquisti Ombre Noire non è più l'unico con incenso | database, branch `ricette-nuove` |
 
+## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
+
+L'utente ha scelto e approvato un'anteprima (`/mnt/project-files/grafica/anteprima-boutique-di-vetro.html` nei file
+del progetto, e l'artifact «Sillage, tre strade per la grafica»): la Boutique resta (travertino, ottone, faretto,
+Cormorant e Jost) e i pezzi diventano lastre di vetro smerigliato sopra la luce del profumo. Stile in `DESIGN.md`,
+«Boutique di vetro». Si fa su `grafica-boutique-di-vetro`, a tappe; ogni tappa si unisce a `main` solo col via libera.
+
+**Cosa ha detto di no** (da non rifare): fumo che esce dal tappo o a nuvolette; numero grande dietro la boccetta (va
+inciso sul piedistallo); sfondo o piedistallo che si muovono col dito; boccetta che oscilla da sola; foto della boccetta
+ruotata o piegata in 3D (con una foto sola sembra sempre finta: la boccetta resta ferma, si muove solo la luce).
+
+| tappa | cosa | file | prove |
+|---|---|---|---|
+| 1. Fondamenta ✓ (sul branch) | `stile/vetro.css` caricato dopo `materiali.css` (toglierlo riporta la grafica di oggi); token del vetro e dell'aura; colori dell'aura per profumo, ricavati da `colore` e dagli accordi (`note.ts`) | `token.css`, `vetro.css`, `main.tsx` | 390 e 1440px, chiaro e scuro |
+| 2. Barra e apertura ✓ (sul branch) | barra in basso a capsula di vetro che galleggia, **Consigliami per primo**; l'app si apre su Consigliami. Collezione passa a `#/collezione`; `#/?vedi=ID` (link vecchi e CheMetto) rimanda a `#/collezione?vedi=ID`; `#/profumo/ID` e `#/p/ID` restano | `Guscio.tsx`, `rotte.tsx`, `Collezione.tsx` | `prove/prova-nuova.mjs` (percorsi nuovi), CheMetto apre ancora la scheda |
+| 3. Consigliami vetrina ✓ (sul branch) | in cima il consiglio sul piedistallo di vetro col numero inciso, «Il consiglio di stasera · sereno», «Perché proprio lui» (dai motivi che il punteggio già calcola), «Lo metto oggi», poi le alternative. **Il punteggio non cambia** | `Consigliami.tsx`, `Piedistallo.tsx`, `consigliami.css` | prima/dopo identico |
+| 4. Scheda ✓ (sul branch) | aura del profumo; scorrere col dito al profumo prima e dopo (ordine della Collezione); trascina giù per chiudere; accordi a ghiera; stagioni come fiale; piramide in lastra. Restano View Transition della boccetta, «si guarda da vicino», Correggi, «Quando te lo consiglierei» | `Scheda.tsx`, `scheda.css` | percorso nel browser, View Transition |
+| 5. Collezione ✓ (sul branch) | nicchie di vetro con faretto e mensola; **«+» d'ottone** in testata che apre Aggiungi profumo; resta l'ancoraggio illuminato quando si salta a un profumo | `Collezione.tsx`, `collezione.css` | `verifica-filtri.mjs` |
+| 6. Luce di ora e meteo ✓ (sul branch) | mattina fredda e chiara, pomeriggio neutra, sera calda, notte fioca, pioggia grigia: variabili CSS dalla `meteo-contesto` già usata da Consigliami | `meteo-contesto.tsx`, `vetro.css` | le cinque luci a mano |
+| 7. Vapore ✓ (sul branch) | componente `Vapore.tsx`: simulazione di fluido WebGL2 (ripiego WebGL1 a rumore, niente con «meno movimento»), lento, sale ai lati dietro la boccetta, colore del profumo per la luce; il dito lo smuove. Solo nel piedistallo grande (Consigliami, Scheda); fermo fuori schermo e con l'app in background | `componenti/Vapore.tsx` | iPhone dell'utente: fluidità e batteria |
+| 8. Riflesso ✓ (sul branch) | boccetta ferma; un riflesso scorre sul vetro e il bordo verso il faretto si accende, col giroscopio (permesso di iOS) e col mouse | `Piedistallo.tsx` | iPhone dell'utente |
+| 9. Le altre pagine ✓ (sul branch) | Diario, Numeri, Altro, Aggiungi, Correggi, Vetrine, ingresso: stesse lastre di vetro, nessuna funzione cambiata. Vetrina d'apertura (ante) com'è | i `.css` delle pagine | prove complete, 390/1440, «meno movimento» |
+
+**Scelte fatte strada facendo (17/12, «vai come un treno»):** «Aggiungi profumo» si apre dal «+» della Collezione e
+resta anche in Altro; il permesso del giroscopio su iOS si chiede al primo tocco sulla scena della boccetta, una volta
+per apertura dell'app. Tutte le tappe sono sul branch, **non ancora unite a `main`**.
+
 ## Da provare dall'iPhone (l'utente)
+
+- **Boutique di vetro, tappa 1** (dopo l'unione): Scheda e Consigliami hanno dietro la luce colorata del profumo; carte,
+  lastre di Altro, cassetto dei filtri e avvisi sono di vetro smerigliato. In chiaro e in scuro, e fluide nello scorrere.
+- **Boutique di vetro, tappe 3–9** (dopo l'unione): Consigliami apre col consiglio sul piedistallo di vetro (numero
+  inciso) e «Perché proprio lui»; il vapore sale lento ai lati della boccetta e il dito lo smuove (fluido e batteria);
+  toccando la scena iOS chiede il giroscopio, poi inclinando il telefono il riflesso scorre sul vetro (la boccetta resta
+  ferma); nella scheda il dito di lato porta al profumo prima o dopo, tirata giù la scheda si chiude; accordi a ghiera,
+  stagioni a fiale; il «+» d'ottone in Collezione apre Aggiungi profumo; la luce cambia tra mattina, pomeriggio, sera,
+  notte e con la pioggia.
+- **Boutique di vetro, tappa 2** (dopo l'unione): l'app si apre su Consigliami; la barra è una capsula di vetro sospesa
+  con Consigliami per primo, e non copre niente in fondo alle pagine; la Collezione si ritrova dalla barra; i link di
+  CheMetto aprono ancora la scheda; un profumo toccato in Diario o Numeri porta ancora alla sua teca illuminata.
 
 - **Come un'app** (30/11): due dita o doppio tocco non ingrandiscono; il tocco lungo su una boccetta non apre menu; nei campi di ricerca copia e incolla funzionano ancora.
 

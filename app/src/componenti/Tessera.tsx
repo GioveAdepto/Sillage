@@ -5,7 +5,7 @@ import { Mini } from "./comuni";
 
 /* Un profumo nominato da un'altra pagina (Numeri, Guida, Layering, Acquisti): la boccetta piccola e il nome.
    Il tocco porta alla Collezione, sulla sua teca chiusa, che si illumina (#/?vedi=ID, regola dell'utente). */
-export const vediIn = (p: Profumo) => `/?vedi=${p.id}`;
+export const vediIn = (p: Profumo) => `/collezione?vedi=${p.id}`;
 
 export function Tessera({ p, nota, classe = "" }: { p: Profumo; nota?: ReactNode; classe?: string }) {
   return (

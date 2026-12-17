@@ -261,7 +261,7 @@ function Storico({ n }: { n: DatiNumeri }) {
       titolo="Storico aggiunte"
       scala={
         n.novita ? (
-          <Link className="collegamento" to="/?f=recenti">
+          <Link className="collegamento" to="/collezione?f=recenti">
             Le {n.novita} novità →
           </Link>
         ) : undefined

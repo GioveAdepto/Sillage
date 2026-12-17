@@ -82,6 +82,17 @@ try {
   await page.evaluate(() => localStorage.setItem("sillage-app:chiave", "prova"));
   await page.goto(srv.url);
   await page.reload();
+  // si apre su Consigliami (la vetrina d'apertura), prima voce della barra; la Collezione sta a #/collezione
+  await page.waitForSelector(".scelta .nome-grande", { timeout: 30000 });
+  controlla(
+    (await page.evaluate(() => location.hash)) === "#/consigliami" &&
+      (await page.textContent(".timone li:first-child .remo[aria-current=page]"))?.includes("Consigliami"),
+    "l'app si apre su Consigliami, prima voce della barra"
+  );
+  await page.goto(srv.url + "#/?f=recenti");
+  await page.waitForFunction(() => location.hash === "#/collezione?f=recenti", null, { timeout: 5000 });
+  controlla(true, "un vecchio link alla collezione (#/?f=recenti) porta a #/collezione con gli stessi filtri");
+  await page.goto(srv.url + "#/collezione");
   await page.waitForSelector(".scaffale .voce", { timeout: 30000 });
   controlla((await page.textContent(".conta")).includes(String(TUTTI)), `la collezione con ${TUTTI} profumi`);
   controlla((await page.$$(".scaffale .voce")).length === BOCCETTE, `${BOCCETTE} boccette sulle mensole`);
@@ -123,7 +134,7 @@ try {
 
   // riapertura senza rete: tutto dalla cache del service worker e dalla copia sul telefono
   await ctx.setOffline(true);
-  await page.goto(srv.url);
+  await page.goto(srv.url + "#/collezione");
   await page.reload();
   await page.waitForSelector(".scaffale .voce", { timeout: 15000 });
   controlla((await page.$$(".scaffale .voce")).length === BOCCETTE, "riaperta senza rete, la collezione c'è");
@@ -135,7 +146,7 @@ try {
   const p2 = await ctx2.newPage();
   seguiErrori(p2);
   await p2.route("**/api*", (r) => r.abort());
-  await p2.goto(srv.url);
+  await p2.goto(srv.url + "#/collezione");
   await p2.waitForSelector(".scaffale .voce", { timeout: 20000 });
   controlla((await p2.textContent(".conta")).includes(String(TUTTI)), `avvio a freddo col ponte giù: ${TUTTI} profumi da data/*.json`);
   await ctx2.close();

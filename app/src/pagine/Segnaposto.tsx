@@ -117,7 +117,7 @@ export default function Segnaposto({ pagina }: { pagina?: PaginaInArrivo }) {
         <h1 className="titolo-pagina">Pagina non trovata</h1>
         <div className="filo-ottone" />
         <p className="testo">Questo indirizzo non porta a nessuna pagina.</p>
-        <Link className="btn-filo" to="/">
+        <Link className="btn-filo" to="/collezione">
           Torna alla collezione
         </Link>
       </section>
@@ -136,7 +136,7 @@ export default function Segnaposto({ pagina }: { pagina?: PaginaInArrivo }) {
           <li key={c}>{c}</li>
         ))}
       </ul>
-      <Link className="btn-filo" to="/">
+      <Link className="btn-filo" to="/collezione">
         Torna alla collezione
       </Link>
     </section>

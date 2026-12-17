@@ -208,8 +208,8 @@ export default function Collezione() {
     );
   }
 
-  // chi è appena entrato in Sillage: la vetrina vuota. I profumi si aggiungono da Altro ▸ Aggiungi profumo
-  // (decisione dell'utente: un solo modo per aggiungere).
+  // chi è appena entrato in Sillage: la vetrina vuota. I profumi si aggiungono da Aggiungi profumo, che si apre dal
+  // «+» d'ottone qui in testata o da Altro (17/12/2026, Boutique di vetro).
   if (!dati.profumi.length) {
     return (
       <section className="attesa vetrina-vuota">
@@ -218,7 +218,7 @@ export default function Collezione() {
         <div className="filo-ottone" />
         <p className="testo">La tua vetrina è vuota.</p>
         <InAttesa />
-        <p className="testo-piccolo">I tuoi profumi, boccette e campioni, si aggiungono da Altro ▸ Aggiungi profumo.</p>
+        <p className="testo-piccolo">I tuoi profumi, boccette e campioni, si aggiungono da Aggiungi profumo (anche da Altro).</p>
         <Link className="collegamento" to="/aggiungi">
           Aggiungi il primo profumo
         </Link>
@@ -254,6 +254,11 @@ export default function Collezione() {
           <p className="conta">
             <b>{profumi.length}</b>fragranze
           </p>
+          <Link className="piu-ottone" to="/aggiungi" aria-label="Aggiungi un profumo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </Link>
         </div>
         <div className="filo-ottone" />
         <InAttesa />

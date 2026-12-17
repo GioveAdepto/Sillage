@@ -517,7 +517,7 @@ export default function Aggiungi() {
           <p className="testo">
             <b>{esito.nome}</b> è salvato su questo telefono: entra nella tua vetrina appena torna la rete, da solo.
           </p>
-          <Link className="btn-filo largo" to="/">
+          <Link className="btn-filo largo" to="/collezione">
             Alla collezione
           </Link>
         </>
