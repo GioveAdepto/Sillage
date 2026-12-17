@@ -133,6 +133,20 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
   (14px ai lati, larga al massimo 560px, angoli tondi, `--vetro-alto` con `--vetro-sfoca`), il filo d'ottone ridotto a un
   tratto di luce sul bordo alto, la losanga d'ottone che brilla sopra l'icona attiva; `--altezza-timone` passa a 74px
   così le cose appoggiate alla barra salgono. Ordine: Consigliami, Collezione, Diario, Numeri, Altro.
+- **Fatto (tappe 3–9)**, tutto in `vetro.css` più i componenti:
+  - **Luce** (`componenti/Luce.tsx`, `useLuce` nel Guscio): mattina 5–11 fredda, pomeriggio neutra, sera 17–22 calda,
+    notte fioca; con la pioggia (meteo di meno di tre ore) grigia. Mette su `<html>` `--luce-rgb`, `--luce-forza`,
+    `--aura-sat`, `--aura-buio`, `data-luce`, `data-vapore`; il tema scuro abbassa con `--luce-k` (0,5).
+  - **Piedistallo** (`Piedistallo.tsx`): lastra di vetro, filo d'ottone, `numero` inciso (`.inciso`); la boccetta non
+    ondeggia più (né da vicino). **Riflesso** (`Riflesso.ts`): `.riflesso.vivo` e `.riflesso.orlo` mascherati sulla sagoma,
+    guidati da `--gx/--gy/--rl/--rr/--sx`. **Vapore** (`Vapore.tsx`, `canvas.vapore`): fluido WebGL2, ripiego WebGL1.
+  - **Consigliami**: il consiglio subito sotto la data, testata «Il consiglio di oggi pomeriggio · sereno», titoletto
+    «Perché proprio lui» sopra i motivi.
+  - **Scheda**: `Gesti.ts` (di lato: profumo prima/dopo nell'ordine «recenti» della stessa vetrina, con molla; in giù dalla
+    cima: chiude), `.maniglia` in alto, `.ghiera` (accordi), `.fiale` (stagioni, la attuale d'ottone), `.piramide` in lastra.
+  - **Collezione**: `.piu-ottone` in testata, nicchie con un velo di vetro, cartellini di vetro.
+  - **Altre pagine**: lastre su diario-chiave, appunto, stato della chiave, cartolina e attesa di Aggiungi, ingresso,
+    invito della scheda pubblica, avviso di aggiornamento.
 - Da fare: fogli dal basso in vetro; «Lo metto oggi» accende l'aura un attimo.
 - **Luce**: `--luce-rgb` (r,g,b) e `--luce-forza` (già in `vetro.css`, fissi) secondo ora e meteo; la usano fascio, alone del piedistallo, bordo
   luminoso della boccetta e vapore. Notte: velo scuro sull'aura; pioggia: aura poco satura, luce grigia.
@@ -152,7 +166,7 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
 ## Misure, punti di rottura, iPhone
 
 - Quello che non torna (da controllare) è **ambra** (`--ambra`), quello che va bene **bosco** (`--bosco`).
-- Margini 20px (`--margine`); barra in basso 64px + area sicura.
+- Margini 20px (`--margine`); barra in basso: capsula di 62px sospesa a 12px (`--altezza-timone` 74px) + area sicura.
 - 600px: le mensole passano da 2 colonne a quante ne stanno (min 184px). 960px: Scheda, Consigliami, Diario e
   Numeri su due colonne.
 - Prove a 390px (iPhone) e 1440px, in chiaro e in scuro: nessuno scorrimento orizzontale.

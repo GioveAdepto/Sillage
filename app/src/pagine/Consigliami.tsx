@@ -7,6 +7,7 @@ import { adesso, concPerEsteso, eCampione, nr } from "../profumo";
 import { CIELI, finestraMeteo, piovosa, type Finestra, type OraMeteo } from "../meteo";
 import { OCCASIONI, ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
 import Piedistallo from "../componenti/Piedistallo";
+import { fasciaDi } from "../componenti/Luce";
 import { useAura } from "../componenti/Aura";
 import { LoMetto } from "../diario/pezzi";
 import { ricettaPer } from "../viste/osare";
@@ -125,6 +126,12 @@ export default function Consigliami() {
         </p>
       </header>
 
+      {primo ? (
+        <Scelta c={primo} n={numeri.get(primo.p.id) ?? primo.p.id} totale={lista.length} occ={occ} quando={quando} da={da} />
+      ) : (
+        <p className="testo">Nessun profumo adatto a questa occasione.</p>
+      )}
+
       <div className="gruppo">
         <p className="incisa">Quando</p>
         <div className="chips">
@@ -171,11 +178,6 @@ export default function Consigliami() {
         </div>
       </div>
 
-      {primo ? (
-        <Scelta c={primo} n={numeri.get(primo.p.id) ?? primo.p.id} totale={lista.length} occ={occ} quando={quando} da={da} />
-      ) : (
-        <p className="testo">Nessun profumo adatto a questa occasione.</p>
-      )}
       </div>
 
       <div className="cons-destra">
@@ -253,14 +255,26 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
   const { dati, perId } = useDati();
   const { meteo } = useMeteo();
   const osare = dati ? ricettaPer(p, occ, quando, dati.layering, perId, meteo) : null;
-  const quale = quando instanceof Date ? "di " + GIORNI[da.getDay()] : quando === "domani" ? "di domani" : quando === "stasera" ? "di stasera" : "di oggi";
+  const quale =
+    quando instanceof Date
+      ? "di " + GIORNI[da.getDay()]
+      : quando === "domani"
+        ? "di domani"
+        : quando === "stasera"
+          ? "di stasera"
+          : { mattina: "di stamattina", pomeriggio: "di oggi pomeriggio", sera: "di stasera", notte: "di stanotte" }[fasciaDi(da.getHours())];
+  // il cielo solo per adesso, e solo se il meteo è fresco (meno di tre ore, come il resto di Consigliami)
+  const cielo = quando === "oggi" && meteo && Date.now() - meteo.quando < 3 * 3600e3 ? (CIELI[meteo.codice] ?? "") : "";
   return (
     <article className={"scelta " + p.colore} aria-labelledby="t-scelta">
       <div className="scelta-testa">
-        <p className="incisa">La scelta {quale}</p>
-        <span className="nr-grande">{(eCampione(p) ? "Campione " : "") + nr(n)}</span>
+        <p className="incisa">
+          Il consiglio {quale}
+          {cielo ? ` · ${cielo}` : ""}
+        </p>
+        {eCampione(p) ? <span className="targa">Campione</span> : null}
       </div>
-      <Piedistallo key={p.id} p={p} />
+      <Piedistallo key={p.id} p={p} numero={nr(n)} />
       <div className="titolo">
         <p className="marca">{p.brand}</p>
         <h2 className="nome-grande" id="t-scelta">
@@ -274,6 +288,7 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
           Il primo consiglio su {totale} {occ === "ufficio" ? "valutati" : "adatti"}
         </p>
       </div>
+      <h3 className="perche-titolo">Perché proprio lui</h3>
       <ol className="motivi">
         {c.pro.map((m, i) => (
           <li key={"p" + i}>

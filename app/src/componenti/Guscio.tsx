@@ -10,6 +10,7 @@ import { useDati } from "../dati";
 import AggiunteVive from "./AggiunteVive";
 import SchedaPubblica from "../pagine/SchedaPubblica";
 import Aura from "./Aura";
+import { useLuce } from "./Luce";
 
 /* Il guscio: la pagina scelta e, in basso, la barra con le cinque voci (il «timone»). Chi non è entrato (o chi il
    ponte non riconosce) vede solo l'ingresso, e niente dietro; entrando, l'ingresso apre le ante sulla vetrina. */
@@ -24,6 +25,7 @@ const VOCI: { a: string; nome: string; Icona: ComponentType<{ className?: string
 export default function Guscio() {
   const { pathname } = useLocation();
   const { entrato, chi } = useDati();
+  useLuce();
   const serve = !entrato || (!!chi && !chi.persona);
   const [ingresso, setIngresso] = useState(serve);
   useEffect(() => {

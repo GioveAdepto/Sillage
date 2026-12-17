@@ -45,7 +45,7 @@ più vera, correggila subito.
   non ha profumi non vede niente. Dettagli in `ponte/LEGGIMI.md`.
 - **Correggi** (dalla scheda): ognuno corregge i propri profumi **solo per sé** (ritocchi accanto al possesso, mai
   nell'anagrafica comune, nel foglio o nelle vetrine viste dagli altri). Dettagli in `ponte/LEGGIMI.md`.
-- **Aggiungi profumo** (Altro): si aggiunge solo da lì. Scheda nell'anagrafica comune + profumo nella vetrina di chi
+- **Aggiungi profumo** (dal «+» d'ottone della Collezione o da Altro): si aggiunge solo da lì. Scheda nell'anagrafica comune + profumo nella vetrina di chi
   aggiunge; prima si cerca su Fragella (ponte, segreto `FRAGELLA_CHIAVE`: nome, marchio, piramide, foto; il resto stime),
   poi i numeri dalla cartolina di Fragrantica, di cui il telefono misura le barre e legge le scritte (Tesseract, gratis,
   scaricato al primo uso; niente AI a pagamento: scelta dell'utente). Dettagli in `app/LEGGIMI.md` e `ponte/LEGGIMI.md`.

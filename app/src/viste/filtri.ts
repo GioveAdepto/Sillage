@@ -80,7 +80,7 @@ export function passa(p: Profumo, s: Scelte, a: Pick<Adesso, "stagione" | "momen
   return true;
 }
 
-function ordina(lista: Profumo[], ordine: string) {
+export function ordina(lista: Profumo[], ordine: string) {
   const fn = (ORDINAMENTI.find((o) => o.k === ordine) ?? ORDINAMENTI.find((o) => o.k === ORDINE_DI_PARTENZA)!).fn;
   return lista.sort((x, y) => {
     const va = fn(x),

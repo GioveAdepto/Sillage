@@ -12,9 +12,13 @@
   --aura-2: #8a6a31;
   --aura-3: #e3cf9f;
   --aura-forza: 0.4;
-  /* la luce del faretto (r, g, b) e quanto è forte: la tappa 6 la farà seguire ora e meteo */
+  /* la luce del faretto (r, g, b) e quanto è forte: Luce.tsx la fa seguire ora e meteo; --luce-k la abbassa di sera
+     (tema scuro), --aura-sat e --aura-buio tolgono colore all'aura con la pioggia e la velano di notte */
   --luce-rgb: 255, 236, 200;
   --luce-forza: 0.8;
+  --luce-k: 1;
+  --aura-sat: 1;
+  --aura-buio: 0;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -24,7 +28,7 @@
     --vetro-cornice: rgba(201, 168, 102, 0.26);
     --vetro-ombra: inset 0 1px 0 rgba(255, 242, 220, 0.14), 0 14px 32px -16px rgba(0, 0, 0, 0.8);
     --aura-forza: 0.34;
-    --luce-forza: 0.45;
+    --luce-k: 0.5;
   }
 }
 
@@ -53,6 +57,19 @@ body {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+}
+.aura {
+  filter: saturate(var(--aura-sat));
+  transition: filter 1.2s var(--curva);
+}
+/* di notte un velo scuro abbassa l'aura (non la parete) */
+.aura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0b0906;
+  opacity: var(--aura-buio);
+  transition: opacity 1.2s var(--curva);
 }
 .aura span {
   position: absolute;
@@ -159,6 +176,323 @@ body {
   box-shadow: 0 0 8px var(--bagliore);
 }
 
+/* ——— la scena del profumo (tappe 3, 6, 7, 8) ——— */
+/* il fascio e l'alone prendono la luce dell'ora sopra la tinta del profumo */
+.scena .fascio {
+  background:
+    linear-gradient(180deg, rgba(var(--luce-rgb), calc(var(--luce-forza) * var(--luce-k) * 0.7)), transparent 92%),
+    linear-gradient(180deg, var(--fascio), transparent 92%);
+}
+.scena .alone {
+  background:
+    radial-gradient(40% 62% at 50% 62%, rgba(var(--luce-rgb), calc(var(--luce-forza) * var(--luce-k) * 0.35)), transparent 100%),
+    radial-gradient(40% 62% at 50% 62%, var(--alone), transparent 100%);
+}
+/* il vapore: dietro la boccetta, sopra la luce */
+.scena .vapore {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* il piedistallo: una lastra di vetro smerigliato, filo d'ottone sopra, il numero inciso sul fronte */
+.piedistallo {
+  border-radius: 12px 12px 4px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.18) 40%, rgba(255, 255, 255, 0.3)),
+    var(--vetro);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border: 1px solid var(--vetro-bordo);
+  box-shadow:
+    inset 0 2px 0 var(--ottone),
+    inset 0 -12px 22px rgba(255, 255, 255, 0.4),
+    0 22px 26px -14px var(--ombra-lunga);
+}
+.piedistallo::before {
+  /* la luce del faretto che cade sul piano */
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: -10px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(rgba(var(--luce-rgb), calc(0.95 * var(--luce-k) + 0.05)), transparent 70%);
+  pointer-events: none;
+}
+.piedistallo .inciso {
+  position: absolute;
+  inset: 14px 0 0;
+  display: grid;
+  place-items: center;
+  font: italic 500 21px/1 var(--f-maison);
+  letter-spacing: 0.08em;
+  color: var(--ottone-testo);
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  .piedistallo {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 40%, rgba(255, 255, 255, 0.06)),
+      var(--vetro);
+    box-shadow:
+      inset 0 2px 0 var(--ottone),
+      inset 0 -12px 22px rgba(0, 0, 0, 0.3),
+      0 22px 26px -14px rgba(0, 0, 0, 0.8);
+  }
+  .piedistallo .inciso {
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.5),
+      0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+}
+/* la boccetta è ferma: niente ondeggiare, né sul piedistallo né da vicino */
+.scena.in-mano .sopra .vetro,
+.esame-vetro {
+  animation: none;
+}
+/* l'ombra segue appena la luce */
+.posa .sopra .bottiglia {
+  filter: var(--bordo-luce) drop-shadow(0 2px 2px var(--ombra)) drop-shadow(calc(10px + var(--sx, 0px)) 5px 10px var(--ombra-lunga));
+}
+/* il riflesso: una fascia di luce che scorre sul vetro, e il bordo verso il faretto che si accende */
+.riflesso.vivo {
+  opacity: 1;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(30% 16% at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.4), transparent 70%),
+    linear-gradient(
+      100deg,
+      transparent calc(var(--gx, 50%) - 6%),
+      rgba(255, 255, 255, 0.42) var(--gx, 50%),
+      rgba(255, 255, 255, 0.08) calc(var(--gx, 50%) + 3%),
+      transparent calc(var(--gx, 50%) + 8%)
+    );
+}
+.riflesso.orlo {
+  opacity: 1;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--luce-rgb), var(--rl, 0.1)) 0,
+    transparent 7%,
+    transparent 93%,
+    rgba(var(--luce-rgb), var(--rr, 0.1)) 100%
+  );
+}
+
+/* ——— Consigliami come vetrina (tappa 3): il consiglio in cima, sul piedistallo ——— */
+.consigliami .scelta {
+  margin-top: 6px;
+}
+.scelta-testa .targa {
+  flex: none;
+}
+.perche-titolo {
+  margin: 18px 0 0;
+  font: 500 11px/1 var(--f-dati);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ottone-testo);
+}
+.perche-titolo + .motivi {
+  margin-top: 8px;
+}
+
+/* ——— Scheda (tappa 4) ——— */
+/* il filo in alto dice che la scheda si tira giù; la foto non si trascina via come immagine */
+.scheda .barra {
+  position: relative;
+}
+.scheda .barra .maniglia {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 5px;
+  background: currentColor;
+  opacity: 0.22;
+}
+@media (min-width: 960px) {
+  .scheda .barra .maniglia {
+    display: none;
+  }
+}
+.scheda-vetrina {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.scheda-vetrina img {
+  -webkit-user-drag: none;
+}
+.scheda {
+  will-change: transform;
+}
+/* gli accordi a ghiera */
+.ghiera {
+  display: block;
+  width: 140px;
+  height: 140px;
+  margin: 6px auto 16px;
+  transform: rotate(-90deg);
+}
+.ghiera circle {
+  fill: none;
+  stroke: var(--c, var(--ottone));
+  stroke-width: 12;
+  transition: stroke-dasharray 900ms var(--curva);
+}
+.ghiera .ghiera-fondo {
+  stroke: var(--vetro);
+  stroke-width: 14;
+}
+/* le stagioni come fiale */
+.fiale {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+}
+.fiale li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.fiala {
+  position: relative;
+  width: 38px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 10px 10px 16px 16px;
+  border: 1px solid var(--vetro-bordo);
+  background: var(--vetro);
+  -webkit-backdrop-filter: var(--vetro-sfoca);
+  backdrop-filter: var(--vetro-sfoca);
+  box-shadow: var(--vetro-ombra);
+}
+.fiala::before {
+  /* il collo d'ottone */
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 9px;
+  right: 9px;
+  top: 0;
+  height: 4px;
+  background: var(--metallo-filo, var(--ottone));
+}
+.fiala i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aura-1) 70%, white), var(--aura-1));
+  opacity: 0.75;
+  transition: height 900ms var(--curva);
+}
+.fiale .attuale .fiala {
+  border-color: var(--ottone);
+}
+.fiale .attuale .fiala i {
+  background: linear-gradient(180deg, var(--ottone-chiaro, #e3cf9f), var(--ottone));
+}
+.fiale .v {
+  font: 500 15px/1 var(--f-maison);
+}
+.fiale .n {
+  font: 400 11.5px/1.2 var(--f-dati);
+  color: var(--seppia);
+}
+.fiale .n em {
+  display: block;
+  font-style: normal;
+  color: var(--ottone-testo);
+}
+/* la piramide in una lastra */
+.piramide {
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--vetro-bordo);
+  background: var(--vetro);
+  -webkit-backdrop-filter: var(--vetro-sfoca);
+  backdrop-filter: var(--vetro-sfoca);
+  box-shadow: var(--vetro-ombra);
+}
+
+/* ——— Collezione (tappa 5): il «+» d'ottone, nicchie e cartellini di vetro ——— */
+.maison .riga > div:first-child {
+  flex: 1;
+}
+.piu-ottone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--su-ottone, #2a2014);
+  background: var(--metallo, var(--ottone));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 6px 14px -6px var(--ombra-lunga);
+}
+.piu-ottone svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.piu-ottone:active {
+  transform: scale(0.94);
+}
+.voce .nicchia {
+  border-radius: 18px 18px 0 0;
+  background:
+    radial-gradient(52% 82% at 50% 0%, var(--faro) 0, var(--faro-mezzo) 45%, var(--faro-0) 78%),
+    linear-gradient(180deg, var(--vetro), transparent 85%);
+  box-shadow: inset 0 1px 0 var(--vetro-bordo);
+}
+.cartellino {
+  border-radius: 14px;
+  background: var(--vetro-alto);
+  -webkit-backdrop-filter: var(--vetro-sfoca);
+  backdrop-filter: var(--vetro-sfoca);
+  outline-color: var(--vetro-cornice);
+  box-shadow: var(--vetro-ombra);
+}
+
+/* ——— le altre pagine (tappa 9): stesse lastre, nessuna funzione cambiata ——— */
+.diario-chiave,
+.appunto-editor,
+.stato-chiave,
+.ag-cartolina,
+.ag-in-attesa,
+.ingresso-carta,
+.pubblica-invito,
+.aggiornamento {
+  background: var(--vetro-alto);
+  -webkit-backdrop-filter: var(--vetro-sfoca);
+  backdrop-filter: var(--vetro-sfoca);
+  border-color: var(--vetro-bordo);
+  border-radius: 18px;
+  box-shadow: var(--vetro-ombra);
+}
+.cal-g.pieno {
+  background: var(--vetro-alto);
+  border-radius: 8px;
+}
+
 /* chi chiede meno trasparenza (Accessibilità di iOS) ha le carte piene, come prima */
 @media (prefers-reduced-transparency: reduce) {
   .aura {
@@ -172,6 +506,22 @@ body {
   .cassetto,
   .avviso,
   .timone {
+    background: var(--avorio);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .piedistallo,
+  .fiala,
+  .piramide,
+  .cartellino,
+  .diario-chiave,
+  .appunto-editor,
+  .stato-chiave,
+  .ag-cartolina,
+  .ag-in-attesa,
+  .ingresso-carta,
+  .pubblica-invito,
+  .aggiornamento {
     background: var(--avorio);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

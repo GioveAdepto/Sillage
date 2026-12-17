@@ -44,24 +44,28 @@ ruotata o piegata in 3D (con una foto sola sembra sempre finta: la boccetta rest
 |---|---|---|---|
 | 1. Fondamenta ✓ (sul branch) | `stile/vetro.css` caricato dopo `materiali.css` (toglierlo riporta la grafica di oggi); token del vetro e dell'aura; colori dell'aura per profumo, ricavati da `colore` e dagli accordi (`note.ts`) | `token.css`, `vetro.css`, `main.tsx` | 390 e 1440px, chiaro e scuro |
 | 2. Barra e apertura ✓ (sul branch) | barra in basso a capsula di vetro che galleggia, **Consigliami per primo**; l'app si apre su Consigliami. Collezione passa a `#/collezione`; `#/?vedi=ID` (link vecchi e CheMetto) rimanda a `#/collezione?vedi=ID`; `#/profumo/ID` e `#/p/ID` restano | `Guscio.tsx`, `rotte.tsx`, `Collezione.tsx` | `prove/prova-nuova.mjs` (percorsi nuovi), CheMetto apre ancora la scheda |
-| 3. Consigliami vetrina | in cima il consiglio sul piedistallo di vetro col numero inciso, «Il consiglio di stasera · sereno», «Perché proprio lui» (dai motivi che il punteggio già calcola), «Lo metto oggi», poi le alternative. **Il punteggio non cambia** | `Consigliami.tsx`, `Piedistallo.tsx`, `consigliami.css` | prima/dopo identico |
-| 4. Scheda | aura del profumo; scorrere col dito al profumo prima e dopo (ordine della Collezione); trascina giù per chiudere; accordi a ghiera; stagioni come fiale; piramide in lastra. Restano View Transition della boccetta, «si guarda da vicino», Correggi, «Quando te lo consiglierei» | `Scheda.tsx`, `scheda.css` | percorso nel browser, View Transition |
-| 5. Collezione | nicchie di vetro con faretto e mensola; **«+» d'ottone** in testata che apre Aggiungi profumo; resta l'ancoraggio illuminato quando si salta a un profumo | `Collezione.tsx`, `collezione.css` | `verifica-filtri.mjs` |
-| 6. Luce di ora e meteo | mattina fredda e chiara, pomeriggio neutra, sera calda, notte fioca, pioggia grigia: variabili CSS dalla `meteo-contesto` già usata da Consigliami | `meteo-contesto.tsx`, `vetro.css` | le cinque luci a mano |
-| 7. Vapore | componente `Vapore.tsx`: simulazione di fluido WebGL2 (ripiego WebGL1 a rumore, niente con «meno movimento»), lento, sale ai lati dietro la boccetta, colore del profumo per la luce; il dito lo smuove. Solo nel piedistallo grande (Consigliami, Scheda); fermo fuori schermo e con l'app in background | `componenti/Vapore.tsx` | iPhone dell'utente: fluidità e batteria |
-| 8. Riflesso | boccetta ferma; un riflesso scorre sul vetro e il bordo verso il faretto si accende, col giroscopio (permesso di iOS) e col mouse | `Piedistallo.tsx` | iPhone dell'utente |
-| 9. Le altre pagine | Diario, Numeri, Altro, Aggiungi, Correggi, Vetrine, ingresso: stesse lastre di vetro, nessuna funzione cambiata. Vetrina d'apertura (ante) com'è | i `.css` delle pagine | prove complete, 390/1440, «meno movimento» |
+| 3. Consigliami vetrina ✓ (sul branch) | in cima il consiglio sul piedistallo di vetro col numero inciso, «Il consiglio di stasera · sereno», «Perché proprio lui» (dai motivi che il punteggio già calcola), «Lo metto oggi», poi le alternative. **Il punteggio non cambia** | `Consigliami.tsx`, `Piedistallo.tsx`, `consigliami.css` | prima/dopo identico |
+| 4. Scheda ✓ (sul branch) | aura del profumo; scorrere col dito al profumo prima e dopo (ordine della Collezione); trascina giù per chiudere; accordi a ghiera; stagioni come fiale; piramide in lastra. Restano View Transition della boccetta, «si guarda da vicino», Correggi, «Quando te lo consiglierei» | `Scheda.tsx`, `scheda.css` | percorso nel browser, View Transition |
+| 5. Collezione ✓ (sul branch) | nicchie di vetro con faretto e mensola; **«+» d'ottone** in testata che apre Aggiungi profumo; resta l'ancoraggio illuminato quando si salta a un profumo | `Collezione.tsx`, `collezione.css` | `verifica-filtri.mjs` |
+| 6. Luce di ora e meteo ✓ (sul branch) | mattina fredda e chiara, pomeriggio neutra, sera calda, notte fioca, pioggia grigia: variabili CSS dalla `meteo-contesto` già usata da Consigliami | `meteo-contesto.tsx`, `vetro.css` | le cinque luci a mano |
+| 7. Vapore ✓ (sul branch) | componente `Vapore.tsx`: simulazione di fluido WebGL2 (ripiego WebGL1 a rumore, niente con «meno movimento»), lento, sale ai lati dietro la boccetta, colore del profumo per la luce; il dito lo smuove. Solo nel piedistallo grande (Consigliami, Scheda); fermo fuori schermo e con l'app in background | `componenti/Vapore.tsx` | iPhone dell'utente: fluidità e batteria |
+| 8. Riflesso ✓ (sul branch) | boccetta ferma; un riflesso scorre sul vetro e il bordo verso il faretto si accende, col giroscopio (permesso di iOS) e col mouse | `Piedistallo.tsx` | iPhone dell'utente |
+| 9. Le altre pagine ✓ (sul branch) | Diario, Numeri, Altro, Aggiungi, Correggi, Vetrine, ingresso: stesse lastre di vetro, nessuna funzione cambiata. Vetrina d'apertura (ante) com'è | i `.css` delle pagine | prove complete, 390/1440, «meno movimento» |
 
-**Da decidere con l'utente prima della tappa che le tocca:**
-- Tappa 5: «Aggiungi profumo» resta anche in Altro oltre al «+»? (proposta: sì, entrambi). La regola «si aggiunge solo
-  da lì» in `CLAUDE.md` va aggiornata insieme.
-- Tappa 8: iOS chiede il permesso del giroscopio dopo un tocco. Proposta: al primo tocco sulla boccetta grande, una
-  volta per apertura (niente memoria tra un'apertura e l'altra, come da regole).
+**Scelte fatte strada facendo (17/12, «vai come un treno»):** «Aggiungi profumo» si apre dal «+» della Collezione e
+resta anche in Altro; il permesso del giroscopio su iOS si chiede al primo tocco sulla scena della boccetta, una volta
+per apertura dell'app. Tutte le tappe sono sul branch, **non ancora unite a `main`**.
 
 ## Da provare dall'iPhone (l'utente)
 
 - **Boutique di vetro, tappa 1** (dopo l'unione): Scheda e Consigliami hanno dietro la luce colorata del profumo; carte,
   lastre di Altro, cassetto dei filtri e avvisi sono di vetro smerigliato. In chiaro e in scuro, e fluide nello scorrere.
+- **Boutique di vetro, tappe 3–9** (dopo l'unione): Consigliami apre col consiglio sul piedistallo di vetro (numero
+  inciso) e «Perché proprio lui»; il vapore sale lento ai lati della boccetta e il dito lo smuove (fluido e batteria);
+  toccando la scena iOS chiede il giroscopio, poi inclinando il telefono il riflesso scorre sul vetro (la boccetta resta
+  ferma); nella scheda il dito di lato porta al profumo prima o dopo, tirata giù la scheda si chiude; accordi a ghiera,
+  stagioni a fiale; il «+» d'ottone in Collezione apre Aggiungi profumo; la luce cambia tra mattina, pomeriggio, sera,
+  notte e con la pioggia.
 - **Boutique di vetro, tappa 2** (dopo l'unione): l'app si apre su Consigliami; la barra è una capsula di vetro sospesa
   con Consigliami per primo, e non copre niente in fondo alle pagine; la Collezione si ritrova dalla barra; i link di
   CheMetto aprono ancora la scheda; un profumo toccato in Diario o Numeri porta ancora alla sua teca illuminata.
