@@ -172,6 +172,15 @@ comune** (senza approvazione); mai nella vetrina degli altri.
   (`app/src/cartolina/lettore.ts`, `app/LEGGIMI.md`). Il 2026-11-17 è stata tolta `azione=leggi-cartolina` (che le
   mandava a Claude Haiku): niente AI a pagamento e niente segreto `ANTHROPIC_API_KEY`.
 - Prova: `app/strumenti/prova-aggiungi.mjs` sul ponte locale (sotto, «Provarlo in locale»).
+- **Fragella** (17/12): **`azione=cerca-fuori&q=…`** (accesso o chiave, almeno tre lettere) cerca su
+  `api.fragella.com/api/v1/fragrances` con la chiave del segreto **`FRAGELLA_CHIAVE`** (Cloudflare ▸ sillage ▸
+  Settings ▸ Variables and secrets, tipo Secret; messo dall'utente il 17/12; mai nell'app o nel repo). Risponde
+  `{ok, risultati}` (al più 6, candele e simili tolte) già ridotti a quello che serve al modulo (`sintesiFragella`);
+  la stessa ricerca resta 30 giorni in `stato` (`fragella:<testo>`) e non si ripaga (`dallaMemoria: true`). Senza
+  segreto `{errore, spenta: true}`; ricerche del mese finite (429) `{errore, finite: true}`. Piano gratuito: 20
+  richieste al mese (poi 12 $/mese per 5.000, o 0,005 $ a richiesta + 2 $/mese). **`azione=foto-fuori&url=…`**:
+  la foto di Fragella passata dal ponte, solo da `https://cdn.fragella.com/`. Per le prove `FRAGELLA_URL` e
+  `FRAGELLA_FOTO` puntano al Fragella finto. Prova: `app/strumenti/prova-fragella.mjs`.
 
 ### La scheda pubblica (il link da CheMetto)
 
@@ -315,6 +324,10 @@ con un Web App finto su 8899 che risponde a `grezzo` e `specchio` (nessuna
 scrittura arriva al foglio vero): `node app/strumenti/foglio-finto.mjs`. Per provare gli account senza
 toccare il progetto Supabase vero: un Supabase finto che dà le sue chiavi pubbliche e i suoi token, e
 `--var SUPABASE_URL:http://127.0.0.1:8898` (vedi `app/LEGGIMI.md`, «Prove»).
+
+**Fragella** in locale: `node app/strumenti/fragella-finto.mjs` e il ponte con `--var FRAGELLA_CHIAVE:prova-fragella
+--var FRAGELLA_URL:http://127.0.0.1:8897/api/v1 --var FRAGELLA_FOTO:http://127.0.0.1:8897/cdn/`, poi
+`node app/strumenti/prova-fragella.mjs` (dalla cartella `app/`).
 
 **Aggiungi profumo** in locale: `node app/strumenti/prova-aggiungi.mjs` (con
 `PONTE_LOCALE=http://127.0.0.1:8788/api` davanti se il ponte locale gira su un'altra porta, con `--port 8788`).

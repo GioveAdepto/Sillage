@@ -6,7 +6,8 @@ import type { Profumo } from "../tipi";
 import { useTitolo } from "../componenti/comuni";
 import GuidaPassi, { type Passo as PassoGuida } from "../componenti/GuidaPassi";
 import { IconaAvanti, IconaCerca, IconaIndietro, IconaSi, IconaX } from "../componenti/Icone";
-import { catalogoComune, manda, nuovoCliente, type Aggiunta, type SchedaComune } from "../aggiunte";
+import { catalogoComune, cercaFuori, fotoFuori, manda, nuovoCliente, type Aggiunta, type SchedaComune } from "../aggiunte";
+import { moduloDaFragella, type DaFragella } from "../cartolina/fragella";
 import { misuraCartolina, type Misura } from "../cartolina/misura";
 import { ritagliaBoccetta } from "../cartolina/boccetta";
 import { apri, fotoPerIlPonte } from "../cartolina/immagini";
@@ -17,7 +18,9 @@ import {
 } from "../cartolina/proposte";
 
 /* Altro ▸ Aggiungi profumo. Si cerca per nome tra le schede già in Sillage (se c'è, la si prende con i suoi dati e
-   si sceglie solo la propria boccetta); se no, la «cartolina» di Fragrantica: le barre le misura il telefono, le
+   si sceglie solo la propria boccetta); se no, prima **Fragella** (il catalogo mondiale, dal ponte: nome, marchio,
+   concentrazione, piramide e foto; accordi, stagioni, durata e scia come stime in ambra), poi, per i numeri veri, la
+   «cartolina» di Fragrantica (anche da sola, se Fragella non lo conosce): le barre le misura il telefono, le
    scritte le legge un lettore di testo nel telefono (Tesseract, gratis, scaricato al primo uso). Poi la foto, la piramide facoltativa, e Salva: la scheda va
    nell'anagrafica comune, il profumo nella vetrina di chi lo aggiunge. Senza rete va in coda.
    Nessuna memoria tra un'apertura e l'altra: si riparte sempre dalla ricerca. */
@@ -28,11 +31,11 @@ export interface Foto {
   tipo: string;
   dati: string;
   anteprima: string;
-  da: "cartolina" | "tua";
+  da: "cartolina" | "fragella" | "tua";
 }
 
 const PASSI: [Passo, string][] = [
-  ["cartolina", "Cartolina"],
+  ["cartolina", "Trova"],
   ["dati", "Dati"],
   ["foto", "Foto"],
   ["piramide", "Piramide"],
@@ -119,6 +122,10 @@ export default function Aggiungi() {
   const [esito, setEsito] = useState<{ id?: number; inCoda?: boolean; errore?: string; nome: string } | null>(null);
   const [salvo, setSalvo] = useState(false);
   const [avanza, setAvanza] = useState("");
+  /** da dove vengono i dati: Fragella (stime da affinare con la cartolina) o la cartolina */
+  const [fonte, setFonte] = useState<"" | "fragella" | "cartolina">("");
+  const [stime, setStime] = useState<Record<string, string>>({});
+  const [cercato, setCercato] = useState("");
   const cartolina = useRef<{ img: Immagine; misura: Misura } | null>(null);
   const cliente = useRef(nuovoCliente());
 
@@ -174,9 +181,27 @@ export default function Aggiungi() {
       setErroreLettura((e as Error).message);
       return setLettura(navigator.onLine === false ? "senza-rete" : "errore");
     }
+    const daFragella = fonte === "fragella";
     setM((x) => {
       // un nome di accordo letto riempie la riga; se non si legge resta vuoto (lo scrive chi aggiunge)
       const accordi = x.accordi.map((a, i) => ({ ...a, nome: d.accordi[i] || a.nome }));
+      if (daFragella) {
+        // nome, marchio, concentrazione e note restano quelli di Fragella (il lettore può storpiarli); dalla cartolina
+        // arrivano i numeri di Fragrantica
+        const nomi = accordi.map((a) => a.nome).filter(Boolean);
+        const colore = coloreDa(nomi);
+        return {
+          ...x,
+          genere: d.genere || x.genere,
+          voto: d.voto ? String(d.voto).replace(".", ",") : x.voto,
+          voti: d.voti ? String(d.voti) : x.voti,
+          durata: d.durata ? String(d.durata) : x.durata,
+          scia: d.scia || x.scia,
+          accordi,
+          colore,
+          occasioni: occasioniDa(nomi, colore, dati?.profumi ?? [])
+        };
+      }
       const nomi = accordi.map((a) => a.nome).filter(Boolean);
       const colore = coloreDa(nomi);
       return {
@@ -196,6 +221,7 @@ export default function Aggiungi() {
       };
     });
     setLettura("letta");
+    if (daFragella) setStime({});
   }
 
   /** La cartolina scelta dal rullino: misura delle barre e ritaglio della boccetta subito, nel telefono. */
@@ -204,8 +230,12 @@ export default function Aggiungi() {
     const mi = misuraCartolina(img);
     setMisura(mi);
     setCartolinaUrl(URL.createObjectURL(file));
-    const accordi = mi.accordi.map((f) => ({ nome: "", forza: String(f) }));
+    const daFragella = fonte === "fragella";
+    // con Fragella i nomi restano finché il lettore non legge quelli della cartolina (stesso ordine: per forza)
+    const accordi = mi.accordi.map((f, i) => ({ nome: daFragella ? m.accordi[i]?.nome ?? "" : "", forza: String(f) }));
     while (accordi.length < 5) accordi.push({ nome: "", forza: "" });
+    if (daFragella) setStime((s) => ({ ...s, accordi: "", stagioni: "" }));
+    else setFonte("cartolina");
     cambia({
       accordi,
       stagioni: mi.stagioni
@@ -214,7 +244,7 @@ export default function Aggiungi() {
       giorno: mi.giornoPct !== null ? String(mi.giornoPct) : ""
     });
     const ritaglio = ritagliaBoccetta(img, mi.boccetta);
-    if (ritaglio) {
+    if (ritaglio && !(daFragella && fotoCartolina)) {
       const f = { ...(await fotoPerIlPonte(ritaglio)), da: "cartolina" as const };
       setFotoCartolina(f);
       setFoto(f);
@@ -222,6 +252,30 @@ export default function Aggiungi() {
     cartolina.current = { img, misura: mi };
     setPasso("dati");
     void leggiLeScritte();
+  }
+
+  /** Un profumo scelto fra quelli di Fragella: il modulo compilato (stime in ambra) e la sua foto. */
+  async function daFragella(f: DaFragella) {
+    const ps = dati?.profumi ?? [];
+    const { modulo, stime } = moduloDaFragella(f, ps, [...new Set(ps.flatMap((p) => p.noteElenco ?? []))]);
+    setM(modulo);
+    setStime(stime);
+    setFonte("fragella");
+    setMisura(null);
+    setCartolinaUrl("");
+    setLettura("niente");
+    cartolina.current = null;
+    setFoto(null);
+    setFotoCartolina(null);
+    setPasso("dati");
+    if (f.foto)
+      try {
+        const ff = { ...(await fotoPerIlPonte(await apri(await fotoFuori(f.foto)))), da: "fragella" as const };
+        setFotoCartolina(ff);
+        setFoto(ff);
+      } catch {
+        /* senza foto: si sceglie dopo */
+      }
   }
 
   async function salva(nuovo: boolean) {
@@ -244,7 +298,8 @@ export default function Aggiungi() {
   }
 
   // ── i passi ──
-  if (passo === "cerca") return <Cerca perId={perId} prendi={(s) => (setScelta(s), setPasso("presente"))} nuovo={() => setPasso("cartolina")} />;
+  if (passo === "cerca")
+    return <Cerca perId={perId} prendi={(s) => (setScelta(s), setPasso("presente"))} nuovo={(q) => (setCercato(q), setPasso("cartolina"))} />;
 
   if (passo === "presente" && scelta)
     return (
@@ -277,6 +332,8 @@ export default function Aggiungi() {
         <Indietro a={() => setPasso("cerca")}>Cerca</Indietro>
         <Passi qui="cartolina" />
         <h1 className="ag-titolo">Profumo nuovo</h1>
+        <TrovaFuori iniziale={cercato} scegli={(f) => void daFragella(f)} />
+        <p className="ag-oppure">Non lo trovi?</p>
         <p className="testo ag-testo">Sillage legge tutto dalla cartolina che fa l'app di Fragrantica.</p>
         <GuidaPassi passi={PASSI_CARTOLINA} titolo="Come si salva la cartolina" />
         <label className="ag-rullino">
@@ -293,7 +350,7 @@ export default function Aggiungi() {
           <b>Scegli la cartolina</b>
           <span>Il telefono misura le barre e legge le scritte. Gratis; la prima volta scarica il lettore (circa 6 MB).</span>
         </label>
-        <button className="link-piano" type="button" onClick={() => (setLettura("niente"), setPasso("dati"))}>
+        <button className="link-piano" type="button" onClick={() => (setLettura("niente"), setFonte(""), setStime({}), setPasso("dati"))}>
           Non ho la cartolina: scrivo io i dati
         </button>
         <dl className="ag-serve">
@@ -314,11 +371,11 @@ export default function Aggiungi() {
     );
 
   if (passo === "dati") {
-    const d = dubbi(m, misura ? misura.accordi.length : undefined);
+    const d = { ...Object.fromEntries(Object.entries(stime).filter(([, v]) => v)), ...dubbi(m, misura ? misura.accordi.length : undefined) };
     const pronto = m.nome.trim() && m.marchio.trim() && m.conc;
     return (
       <section className="aggiungi">
-        <Indietro a={() => setPasso("cartolina")}>Cartolina</Indietro>
+        <Indietro a={() => setPasso("cartolina")}>Trova</Indietro>
         <Passi qui="dati" />
         <h1 className="ag-titolo">Controlla i dati</h1>
         <p className="testo ag-testo">Tocca un valore per cambiarlo. In ambra quello che non torna.</p>
@@ -333,6 +390,29 @@ export default function Aggiungi() {
               </span>
               <StatoLettura lettura={lettura} errore={erroreLettura} riprova={leggiLeScritte} />
             </div>
+          </div>
+        ) : null}
+        {fonte === "fragella" ? (
+          <div className="ag-fragella">
+            <p>
+              <b>Trovato su Fragella</b>: nome, marchio, concentrazione, piramide e foto. In ambra le stime.
+            </p>
+            {!cartolinaUrl ? (
+              <label className="ag-rullino piccolo">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="vh"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void cartolinaScelta(f);
+                  }}
+                />
+                <IconaFoto />
+                <b>Numeri esatti: aggiungi la cartolina</b>
+                <span>Accordi, stagioni, giorno e sera, voto, durata e scia di Fragrantica, misurati nel telefono.</span>
+              </label>
+            ) : null}
           </div>
         ) : null}
         {misura?.dubbi.length ? (
@@ -400,7 +480,7 @@ export default function Aggiungi() {
             <span>{[m.marchio, m.conc, m.genere && (m.genere === "unisex" ? "unisex" : "da " + m.genere)].filter(Boolean).join(" · ")}</span>
             <ul className="ag-spunte">
               <Spunta si={stagioni}>{stagioni ? "Voti, accordi e stagioni" : "Senza stagioni: Consigliami lo salta"}</Spunta>
-              <Spunta si={!!foto}>{foto ? (foto.da === "cartolina" ? "Foto dalla cartolina" : "La tua foto") : "Senza foto"}</Spunta>
+              <Spunta si={!!foto}>{foto ? (foto.da === "cartolina" ? "Foto dalla cartolina" : foto.da === "fragella" ? "Foto da Fragella" : "La tua foto") : "Senza foto"}</Spunta>
               <Spunta si={piramide}>{piramide ? "Piramide" : "Senza piramide"}</Spunta>
             </ul>
           </div>
@@ -461,6 +541,8 @@ export default function Aggiungi() {
               setFotoCartolina(null);
               setCartolinaUrl("");
               setScelta(null);
+              setFonte("");
+              setStime({});
               setEsito(null);
               setPossesso({ tipo: "full", ml: "", note: "" });
               setPasso("cerca");
@@ -519,7 +601,7 @@ export function CampiDati({
         </div>
         <Campo et="Voto" v={m.voto} cambia={(voto) => cambia({ voto })} dubbio={d.voto} decimale />
         <Campo et="Voti" v={m.voti} cambia={(voti) => cambia({ voti })} numero />
-        <Campo et="Durata (ore)" v={m.durata} cambia={(durata) => cambia({ durata })} numero />
+        <Campo et="Durata (ore)" v={m.durata} cambia={(durata) => cambia({ durata })} numero dubbio={d.durata} />
         <Campo et="Scia" v={m.scia} cambia={(scia) => cambia({ scia })} />
       </div>
     </Blocco>
@@ -619,7 +701,7 @@ export function CampiDati({
   );
 }
 
-function Cerca({ perId, prendi, nuovo }: { perId: Map<number, Profumo>; prendi: (s: SchedaComune) => void; nuovo: () => void }) {
+function Cerca({ perId, prendi, nuovo }: { perId: Map<number, Profumo>; prendi: (s: SchedaComune) => void; nuovo: (q: string) => void }) {
   const [q, setQ] = useState("");
   const [schede, setSchede] = useState<SchedaComune[] | null>(null);
   const [errore, setErrore] = useState("");
@@ -692,11 +774,75 @@ function Cerca({ perId, prendi, nuovo }: { perId: Map<number, Profumo>; prendi: 
         })}
       </ul>
       <p className="ag-oppure">Non c'è?</p>
-      <button className="btn-filo largo" type="button" onClick={nuovo}>
+      <button className="btn-filo largo" type="button" onClick={() => nuovo(q.trim())}>
         <span aria-hidden="true">+</span> Profumo nuovo
       </button>
-      <p className="nota-piccola centro">Lo aggiungi con la cartolina di Fragrantica.</p>
+      <p className="nota-piccola centro">Lo cerco nel catalogo mondiale, o lo aggiungi con la cartolina di Fragrantica.</p>
     </section>
+  );
+}
+
+/** Cerca su Fragella (dal ponte): sei profumi al più, da toccare. Una ricerca costa una richiesta del piano di
+    Fragella: parte solo col tasto, mai lettera per lettera. */
+function TrovaFuori({ iniziale, scegli }: { iniziale: string; scegli: (f: DaFragella) => void }) {
+  const [q, setQ] = useState(iniziale);
+  const [stato, setStato] = useState<"" | "cerco" | "fatto">("");
+  const [risultati, setRisultati] = useState<DaFragella[]>([]);
+  const [errore, setErrore] = useState("");
+  async function cerca() {
+    if (q.trim().length < 3) return setErrore("Scrivi almeno tre lettere.");
+    setStato("cerco");
+    setErrore("");
+    try {
+      const r = await cercaFuori(q.trim());
+      setRisultati(r.risultati);
+      if (r.errore) setErrore(r.spenta ? "La ricerca nel catalogo mondiale non è ancora attiva: usa la cartolina." : "Fragella: " + r.errore);
+    } catch {
+      setErrore(navigator.onLine === false ? "Senza rete non posso cercare." : "Non riesco a cercare adesso: usa la cartolina.");
+    }
+    setStato("fatto");
+  }
+  return (
+    <div className="ag-fuori">
+      <p className="testo ag-testo">Cercalo nel catalogo mondiale: nome, marchio, piramide e foto arrivano da soli.</p>
+      <form
+        className="ag-fuori-cerca"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void cerca();
+        }}
+      >
+        <label className="cerca ag-cerca">
+          <IconaCerca />
+          <span className="vh">Nome e marchio</span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome e marchio" autoComplete="off" enterKeyHint="search" />
+        </label>
+        <button className="btn-filo pieno" type="submit" disabled={stato === "cerco"}>
+          {stato === "cerco" ? "Cerco…" : "Cerca"}
+        </button>
+      </form>
+      {errore ? <p className="nota-piccola">{errore}</p> : stato === "fatto" && !risultati.length ? <p className="nota-piccola">Non lo trovo: prova con meno parole, o usa la cartolina.</p> : null}
+      <ul className="ag-risultati">
+        {risultati.map((f) => (
+          <li key={f.id + f.nome}>
+            <button type="button" className="ag-ris" onClick={() => scegli(f)}>
+              {f.foto ? <img src={f.foto} alt="" loading="lazy" /> : <span className="senza-foto" aria-hidden="true" />}
+              <span>
+                <span className="ag-ris-nome">
+                  {f.nome}
+                  <small>{[f.conc, f.anno].filter(Boolean).join(" · ")}</small>
+                </span>
+                <span className="ag-ris-marca">{f.marchio}</span>
+              </span>
+              <span className="ag-ris-stato prendi">
+                Questo
+                <IconaAvanti />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -741,10 +887,10 @@ export function SceltaFoto({
       {errore ? <Perche>{errore}</Perche> : null}
       <div className="ag-due" role="group" aria-label="Quale foto">
         {fotoCartolina ? (
-          <button type="button" className="ag-opzione" aria-pressed={foto?.da === "cartolina"} onClick={() => setFoto(fotoCartolina)}>
+          <button type="button" className="ag-opzione" aria-pressed={!!foto && foto.da === fotoCartolina.da} onClick={() => setFoto(fotoCartolina)}>
             <IconaSi />
             <b>Questa</b>
-            <span>Presa dalla cartolina, già scontornata.</span>
+            <span>{fotoCartolina.da === "fragella" ? "Da Fragella, già scontornata." : "Presa dalla cartolina, già scontornata."}</span>
           </button>
         ) : attuale ? (
           <button type="button" className="ag-opzione" aria-pressed={!foto} onClick={() => setFoto(null)}>

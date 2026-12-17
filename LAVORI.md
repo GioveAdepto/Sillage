@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 30 novembre 2026.
+Ultimo aggiornamento: 17 dicembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -52,6 +52,10 @@ Ultimo aggiornamento: 30 novembre 2026.
 - **CheMetto ▸ Oggi**: con il proprio account compare un profumo per ogni proposta; scegliendolo, «Oggi ho messo»
   arriva nel diario di Sillage. Con un account senza profumi o senza Sillage non deve vedersi niente di rotto o vuoto.
 - **Sillage ▸ Altro ▸ Aggiungi profumo**: la piramide letta da una schermata di Fragrantica esce giusta.
+- **Aggiungi profumo con Fragella** (17/12, branch `fragella-e-link`, dopo l'unione): Profumo nuovo ▸ scrivi il nome ▸
+  Cerca ▸ tocca il profumo giusto: nome, marchio, concentrazione, piramide e foto arrivano da soli, accordi e stagioni
+  in ambra (stime). Poi «Numeri esatti: aggiungi la cartolina»: le ambre spariscono e il nome resta quello giusto.
+  La prima ricerca conferma anche che il segreto `FRAGELLA_CHIAVE` funziona.
 - **Da CheMetto a Sillage** (20/11): nella Bacheca, sotto un outfit condiviso da oggi in poi, «Sillage ›» apre la
   scheda del profumo in Safari; senza accesso a Sillage in Safari si vede la scheda pubblica con «Entra», con l'accesso
   la propria scheda. Anche la «i» nel foglio dei profumi di Oggi. I profumi già in Bacheca prima restano senza link.
@@ -79,5 +83,9 @@ Ultimo aggiornamento: 30 novembre 2026.
   indietro; quando non servirà più si può togliere.
 
 ## Idee per dopo (dette dall'utente)
+
+- Leggere i numeri di Fragrantica dal **link** della pagina (il ponte la apre e prende forze degli accordi, voti per
+  stagione ecc.), al posto della cartolina: da provare col ponte pubblicato, perché Fragrantica blocca spesso le
+  richieste dai server (17/12). Parfumo come terza fonte: per ora no.
 
 - Layering e consigli d'acquisto oggi sono solo di Danilo: «per ora; il resto lo valutiamo più avanti».

@@ -57,6 +57,8 @@ strumenti/tara-piramide.mjs prova della lettura della piramide su schermate vere
 strumenti/cartolina-finta.mjs disegna le cartoline sintetiche delle prove (prove/cartoline/)
 strumenti/prova-cartolina.mjs prova della misura, del ritaglio e di come si capiscono le scritte (cartoline sintetiche)
 strumenti/prova-aggiungi.mjs prove di «Aggiungi profumo» sul ponte locale
+strumenti/prova-fragella.mjs prove di Fragella: il modulo (senza ponte, SOLO_MODULO=1) e cerca-fuori/foto-fuori sul ponte locale
+strumenti/fragella-finto.mjs un Fragella finto (8897) per il ponte locale: mai richieste al Fragella vero
 strumenti/cartolina-node.mjs per le prove: legge PNG/JPEG, carica src/cartolina/ in Node e il lettore Tesseract per la taratura
 strumenti/prova-accesso.mjs prove degli account sul ponte locale col Supabase finto
 strumenti/prova-persone.mjs prove della seconda persona e dell'isolamento sul ponte locale
@@ -82,7 +84,7 @@ src/diario/uso.tsx       useDiario, l'invio al ritorno della rete, useSegna
 src/diario/pezzi.tsx     «Lo metto oggi», occasione e momento di una voce, «Su di te»
 src/aggiunte.ts          «Aggiungi profumo»: le chiamate al ponte e la coda delle aggiunte senza rete
 src/correzioni.ts        «Correggi»: la correzione di un proprio profumo e la sua coda senza rete
-src/cartolina/           misura.ts (le barre della cartolina), boccetta.ts (il ritaglio scontornato), immagini.ts
+src/cartolina/           fragella.ts (dal profumo di Fragella al modulo: accordi e note in italiano, stime), misura.ts (le barre della cartolina), boccetta.ts (il ritaglio scontornato), immagini.ts
                          (aprire e rimpicciolire nel telefono), scontorna.ts (una foto propria, @imgly), proposte.ts
                          (dal modulo alle colonne del catalogo, stagione/momento/colore/occasioni proposti; per
                          «Correggi» moduloDa, colonneCambiate e i riquadri corretti),
@@ -195,6 +197,18 @@ dall'utente il 2026-11-16 (tela «Aggiungi profumo · anteprima»).
 
 1. **Cerca**: le schede di tutti (`azione=catalogo`). Se il profumo c'è già: «Già nella tua vetrina», oppure
    «Prendi» ▸ boccetta o campione, ml, note ▸ «Metti in vetrina» (nessuna lettura). Se no: «Profumo nuovo».
+   **Fragella** (17/12, scelta dell'utente: «troppo manuale e facile a errori» leggere tutto dalla cartolina). Nel passo
+   «Trova» si cerca il profumo nel catalogo mondiale di Fragella (`TrovaFuori`, dal ponte con `azione=cerca-fuori`; parte
+   solo col tasto Cerca, perché ogni ricerca costa una richiesta del piano gratuito, 20 al mese). Toccato un risultato,
+   `moduloDaFragella` (`src/cartolina/fragella.ts`) compila il modulo: nome, marchio, concentrazione, genere, piramide
+   con le note in italiano (tabella delle più comuni; una nota sconosciuta resta col nome di Fragella), accordi in
+   italiano (un accordo sconosciuto è segnalato), e la foto (da `cdn.fragella.com`, passata dal ponte con
+   `azione=foto-fuori`, poi rimpicciolita come le altre). Fragella però dà le forze a parole («Dominant»), le stagioni
+   come classifica, durata e scia a parole, niente giorno/sera: diventano **stime in ambra**. Sopra i dati c'è
+   «Numeri esatti: aggiungi la cartolina»: la cartolina allora misura forze, stagioni e giorno/sera e il lettore dà
+   nomi degli accordi, voto, voti, durata e scia di Fragrantica, **senza toccare** nome, marchio, concentrazione e
+   piramide di Fragella; le stime spariscono. Se Fragella non lo trova (o la chiave manca, o le ricerche del mese sono
+   finite) resta la cartolina come prima.
    **La guida** (richiesta dell'utente del 17/11, `src/componenti/GuidaPassi.tsx`): i passi stanno dentro i passi
    Cartolina (apri il profumo nell'app Fragrantica ▸ Condividi ▸ Salva immagine ▸ sceglila dal rullino) e Piramide
    (scorri alla piramide ▸ le tre righe intere ▸ tasto laterale e volume su), ognuno con la sua schermata in piccolo;

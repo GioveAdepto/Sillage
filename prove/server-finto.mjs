@@ -8,7 +8,8 @@
    - cambiaCartella(): la stessa porta passa a servire un'altra cartella (il passaggio tra le due app);
    - azione=scheda: la scheda pubblica di un profumo, senza credenziali e senza i dati di chi lo ha;
    - «Aggiungi profumo»: azione=catalogo, aggiungi (il profumo nuovo entra nel catalogo in memoria), GET /api/foto/<id>.
-     Le scritte della cartolina le legge il telefono: nelle prove l'app è costruita col lettore finto (VITE_LETTORE=finto). */
+     Le scritte della cartolina le legge il telefono: nelle prove l'app è costruita col lettore finto (VITE_LETTORE=finto).
+   - Fragella: azione=cerca-fuori (Eau Sauvage per «sauvage», niente per il resto) e foto-fuori (un PNG 1×1). */
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, extname, dirname, normalize } from "node:path";
@@ -54,6 +55,22 @@ export function avvia({ porta = 8800, cartella, prefisso = "/", riscriviPonte = 
       return json(res, { ok: true, profumo: Object.fromEntries(Object.entries(x).filter(([k]) => !privati.includes(k))) });
     }
     if (!giusta) return json(res, { errore: "chiave sconosciuta: manca o non e' quella giusta" });
+    if (azione === "cerca-fuori") {
+      if (p.get("chiave") !== "prova") return json(res, { errore: "chiave sconosciuta: manca o non e' quella giusta" });
+      const q = (p.get("q") || "").toLowerCase();
+      stato.ricerche = (stato.ricerche || 0) + 1;
+      return json(res, { ok: true, risultati: !q.includes("sauvage") ? [] : [{
+        id: "EauSauvage", nome: "Eau Sauvage", marchio: "Christian Dior", anno: "1966", genere: "men", conc: "Eau de Toilette",
+        voto: "4", durata: "Moderate", scia: "Moderate", tipo: "perfume", foto: base + "/cdn/eau-sauvage.webp",
+        accordi: [["aromatic", "Dominant"], ["citrus", "Dominant"], ["fresh spicy", "Prominent"], ["woody", "Prominent"], ["earthy", "Moderate"]].map(([nome, forza]) => ({ nome, forza })),
+        stagioni: [{ nome: "spring", voto: 2.4 }, { nome: "fall", voto: 2 }, { nome: "summer", voto: 2 }, { nome: "winter", voto: 1.1 }],
+        piramide: { testa: ["Lemon", "Bergamot"], cuore: ["Jasmine"], fondo: ["Oakmoss", "Vetiver"] }, note: []
+      }] });
+    }
+    if (azione === "foto-fuori") {
+      res.writeHead(200, { "Content-Type": "image/png", "Access-Control-Allow-Origin": "*" });
+      return res.end(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
+    }
     if (azione === "catalogo")
       return json(res, { ok: true, profumi: catalogo().profumi.map((x) => ({ id: x.id, brand: x.brand, name: x.name, conc: x.conc, img: x.img, accordi: (x.accordi || []).slice(0, 3) })) });
     if (azione === "aggiungi") {

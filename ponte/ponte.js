@@ -486,6 +486,71 @@ async function servFoto(db, percorso) {
     "Access-Control-Allow-Origin": "*" } });
 }
 
+/* ── FRAGELLA: cercare un profumo nuovo per nome («Aggiungi profumo») ──
+   La chiave sta nel segreto FRAGELLA_CHIAVE (mai nell'app). Ogni ricerca costa una richiesta del piano di Fragella
+   (gratis 20 al mese): le risposte restano 30 giorni in `stato` (fragella:<testo>) e la stessa ricerca non si ripaga.
+   FRAGELLA_URL serve solo alle prove (un Fragella finto). Al telefono va solo quello che serve al modulo. */
+const FRAGELLA = "https://api.fragella.com/api/v1";
+const FRAGELLA_GIORNI = 30;
+
+function sintesiFragella(r) {
+  const lista = v => (Array.isArray(v) ? v : []);
+  const nomi = v => lista(v).map(n => (typeof n === "string" ? n : n?.name)).filter(Boolean).map(String);
+  const forze = r["Main Accords Percentage"] && typeof r["Main Accords Percentage"] === "object" ? r["Main Accords Percentage"] : {};
+  return {
+    id: String(r._id ?? ""), nome: String(r.Name ?? ""), marchio: String(r.Brand ?? ""), anno: String(r.Year ?? ""),
+    genere: String(r.Gender ?? ""), conc: String(r.OilType ?? ""), voto: String(r.rating ?? ""),
+    durata: String(r.Longevity ?? ""), scia: String(r.Sillage ?? ""), tipo: String(r.product_type ?? ""),
+    accordi: nomi(r["Main Accords"]).map(a => ({ nome: a, forza: String(forze[a] ?? "") })),
+    stagioni: lista(r["Season Ranking"]).map(s => ({ nome: String(s?.name ?? ""), voto: Number(s?.score) || 0 })),
+    occasioni: lista(r["Occasion Ranking"]).map(s => ({ nome: String(s?.name ?? ""), voto: Number(s?.score) || 0 })),
+    piramide: { testa: nomi(r.Notes?.Top), cuore: nomi(r.Notes?.Middle), fondo: nomi(r.Notes?.Base) },
+    note: nomi(r["General Notes"]),
+    foto: /^https:\/\/cdn\.fragella\.com\//.test(r["Image URL"] || "") ? r["Image URL"] : "",
+    fiducia: String(r.Confidence ?? "")
+  };
+}
+
+async function cercaFuori(env, db, testo) {
+  const q = String(testo || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (q.length < 3) return { errore: "scrivi almeno tre lettere" };
+  const chiave = env.FRAGELLA_CHIAVE;
+  if (!chiave) return { errore: "la ricerca fuori da Sillage non è ancora attiva (manca la chiave di Fragella)", spenta: true };
+  const k = "fragella:" + q.toLowerCase();
+  const gia = await leggiStato(db, k);
+  if (gia) {
+    const c = JSON.parse(gia);
+    if (Date.now() - c.quando < FRAGELLA_GIORNI * 864e5) return { ok: true, risultati: c.risultati, dallaMemoria: true };
+  }
+  const base = env.FRAGELLA_URL || FRAGELLA;
+  let r;
+  try {
+    r = await fetch(base + "/fragrances?" + new URLSearchParams({ search: q, limit: "6" }), { headers: { "x-api-key": chiave, Accept: "application/json" } });
+  } catch (e) {
+    return { errore: "Fragella non risponde: " + e.message };
+  }
+  if (r.status === 429) return { errore: "le ricerche di questo mese su Fragella sono finite", finite: true };
+  if (r.status === 404) return { ok: true, risultati: [] };
+  if (!r.ok) return { errore: "Fragella ha risposto " + r.status };
+  const dati = await r.json().catch(() => null);
+  const elenco = Array.isArray(dati) ? dati : Array.isArray(dati?.data) ? dati.data : [];
+  const risultati = elenco.map(sintesiFragella).filter(x => x.nome && (!x.tipo || x.tipo === "perfume"));
+  await scriviStato(db, k, JSON.stringify({ quando: Date.now(), risultati })).run();
+  return { ok: true, risultati };
+}
+
+/* La foto di Fragella passa dal ponte (il telefono non può leggerla da un altro sito): solo da cdn.fragella.com. */
+async function fotoFuori(env, indirizzo) {
+  const u = String(indirizzo || "");
+  const base = env.FRAGELLA_FOTO || "https://cdn.fragella.com/";
+  if (!u.startsWith(base)) return json({ errore: "foto non prevista" }, 400);
+  const r = await fetch(u).catch(() => null);
+  if (!r || !r.ok) return json({ errore: "foto non trovata" }, 404);
+  const tipo = r.headers.get("Content-Type") || "image/webp";
+  if (!tipo.startsWith("image/")) return json({ errore: "non è un'immagine" }, 400);
+  return new Response(r.body, { headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*" } });
+}
+
 // ── DALLE RIGHE DEL FOGLIO AL JSON DELL'APP (come Codice.gs) ──────────────
 const RINOMINA = {
   marchio: "brand", profumo: "name", concentrazione: "conc", longevita_h: "longevita", piramide: "note",
@@ -1071,11 +1136,13 @@ async function rispondi(request, env, ctx) {
   if (azione === "profumi") return json(await profumiDiAccount(env, db, p, url));
   if (azione === "collega") return json(await collega(env, db, p));
   if (azione === "registrati") return json(await registrati(env, db, p));
-  if (["diario", "residuo", "possesso", "catalogo", "vetrine", "vetrina", "aggiungi", "correggi"].includes(azione)) {
+  if (["diario", "residuo", "possesso", "catalogo", "vetrine", "vetrina", "aggiungi", "correggi", "cerca-fuori", "foto-fuori"].includes(azione)) {
     // tutto di chi scrive (o guarda): l'accesso collegato o, fino alla tappa 5, la chiave
     const chi = await chiE(env, db, p);
     if (!chi.persona) return json(senzaPersona(chi));
     if (azione === "catalogo") return json(await catalogo(db));
+    if (azione === "cerca-fuori") return json(await cercaFuori(env, db, p.get("q")));
+    if (azione === "foto-fuori") return fotoFuori(env, p.get("url"));
     if (azione === "vetrine") return json(await vetrine(db));
     if (azione === "vetrina") return json(await vetrina(db, p.get("di")));
     if (azione === "aggiungi") {
