@@ -107,6 +107,22 @@ export default function Consigliami() {
   return (
     <section className="consigliami">
       <div className="cons-sinistra">
+      <div className="gruppo cons-quando">
+        <p className="incisa">Quando</p>
+        <div className="chips">
+          {QUANDO.map(([k, l]) => (
+            <button key={k} type="button" className="chip" aria-pressed={!giorno && quando === k} onClick={() => imposta({ quando: k === "oggi" ? null : k, occ: null })}>
+              {l}
+            </button>
+          ))}
+          {dopo.map((g) => (
+            <button key={g.iso} type="button" className="chip" aria-pressed={giorno?.iso === g.iso} onClick={() => imposta({ quando: g.iso, occ: null })}>
+              {g.lbl}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <header className="cons-testa">
         <p className="incisa">Consigliami{giorno ? " per " + GIORNI[da.getDay()] : quando === "domani" ? " per domani" : quando === "stasera" ? " per stasera" : ""}</p>
         <h1>
@@ -131,22 +147,6 @@ export default function Consigliami() {
       ) : (
         <p className="testo">Nessun profumo adatto a questa occasione.</p>
       )}
-
-      <div className="gruppo">
-        <p className="incisa">Quando</p>
-        <div className="chips">
-          {QUANDO.map(([k, l]) => (
-            <button key={k} type="button" className="chip" aria-pressed={!giorno && quando === k} onClick={() => imposta({ quando: k === "oggi" ? null : k, occ: null })}>
-              {l}
-            </button>
-          ))}
-          {dopo.map((g) => (
-            <button key={g.iso} type="button" className="chip" aria-pressed={giorno?.iso === g.iso} onClick={() => imposta({ quando: g.iso, occ: null })}>
-              {g.lbl}
-            </button>
-          ))}
-        </div>
-      </div>
 
       <div className="strumenti">
         <div>

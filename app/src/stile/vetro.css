@@ -289,6 +289,10 @@ body {
 .consigliami .scelta {
   margin-top: 6px;
 }
+/* «Quando» in cima alla pagina (scelta dell'utente del 17/12) */
+.consigliami .cons-quando {
+  margin: 0 0 18px;
+}
 .scelta-testa .targa {
   flex: none;
 }
