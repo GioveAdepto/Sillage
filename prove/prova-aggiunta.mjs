@@ -9,6 +9,8 @@
      finto, concentrazione in ambra finché non la si sceglie, foto ritagliata, piramide da una schermata, Salva;
    - il profumo entra nella collezione (una in più di data/profumi.json), la sua scheda, Numeri e Consigliami si aprono senza errori;
    - se il lettore non riesce (per esempio senza rete al primo uso): la pagina lo dice e lascia scrivere;
+   - Fragella (ponte finto): cercato per nome solo col tasto, nome, marchio, EDT, accordi e piramide in italiano, stagioni
+     stimate in ambra; la cartolina poi dà forze, stagioni e voto di Fragrantica senza toccare il nome; foto di Fragella;
    - senza rete: l'aggiunta va in coda, si vede in Collezione, parte una volta sola al ritorno della rete. */
 import { chromium } from "playwright";
 import { join, dirname } from "node:path";
@@ -134,6 +136,41 @@ try {
   await page.click(".ag-riprova");
   await page.waitForFunction(() => document.querySelector("#ag-nome")?.value === "Profumo di Prova", null, { timeout: 10000 });
   controlla(true, "«Riprova» rilegge le scritte");
+
+  // Fragella: cercato per nome, poi affinato con la cartolina
+  await page.goto(srv.url + "#/altro");
+  await page.goto(srv.url + "#/aggiungi");
+  await page.waitForSelector(".aggiungi input[type=search]", { timeout: 15000 });
+  await page.fill(".aggiungi input[type=search]", "sauvage");
+  await page.click("text=Profumo nuovo");
+  await page.waitForSelector(".ag-fuori input[type=search]", { timeout: 10000 });
+  controlla((await valore(page, ".ag-fuori input[type=search]")) === "sauvage", "la ricerca su Fragella parte da quello che si era scritto");
+  const ricerchePrima = srv.stato.ricerche || 0;
+  await aspetta(500);
+  controlla((srv.stato.ricerche || 0) === ricerchePrima, "Fragella non si chiama da solo (solo col tasto Cerca)");
+  await page.click(".ag-fuori button[type=submit]");
+  await page.waitForSelector(".ag-fuori .ag-ris", { timeout: 10000 });
+  controlla(/Eau Sauvage/.test(await page.textContent(".ag-fuori .ag-ris")) && /Christian Dior/.test(await page.textContent(".ag-fuori .ag-ris")), "Fragella trova Eau Sauvage");
+  await page.click(".ag-fuori .ag-ris");
+  await page.waitForSelector(".ag-fragella", { timeout: 10000 });
+  controlla((await valore(page, "#ag-nome")) === "Eau Sauvage" && (await valore(page, "#ag-marchio")) === "Christian Dior", "da Fragella: nome e marchio");
+  controlla(!!(await page.$(".chip[aria-pressed=true]:text('EDT')")), "da Fragella: EDT già scelto");
+  const nomiF = await page.$$eval(".ag-righe .ag-n", (v) => v.map((x) => x.value || x.textContent));
+  controlla(nomiF.slice(0, 3).join(",") === "Aromatico,Agrumato,Speziato Fresco", "da Fragella: accordi in italiano (" + nomiF.slice(0, 3).join(",") + ")");
+  const stF = (await page.$$eval(".ag-righe .ag-v", (v) => v.map((x) => +x.value))).slice(5, 9);
+  controlla(stF.reduce((x, y) => x + y, 0) === 100, "da Fragella: stagioni stimate che fanno 100");
+  controlla((await page.$$(".ag-righe li.dubbio")).length === 4, "le stagioni stimate in ambra");
+  await page.setInputFiles(".ag-fragella input[type=file]", CARTOLINA);
+  await page.waitForFunction(() => document.querySelector(".ag-cartolina")?.textContent.includes("lette nel telefono"), null, { timeout: 10000 });
+  const forzeC = await page.$$eval(".ag-righe .ag-v", (v) => v.map((x) => x.value));
+  controlla(forzeC.slice(0, 5).join(",") === "100,82,60,58,51" && forzeC.slice(5, 9).join(",") === "33,18,11,38", "con la cartolina: forze e stagioni di Fragrantica");
+  controlla((await valore(page, "#ag-nome")) === "Eau Sauvage" && (await valore(page, "#ag-voto")) === "4,1", "con la cartolina: il nome resta quello di Fragella, il voto è di Fragrantica");
+  controlla((await page.$$(".ag-righe li.dubbio")).length === 0, "con la cartolina niente più ambra sulle stagioni");
+  await page.click("text=Avanti: la foto");
+  await page.waitForSelector(".ag-scena img", { timeout: 10000 });
+  controlla(/Fragella/.test(await page.textContent(".ag-opzione[aria-pressed=true]")), "la foto è quella di Fragella");
+  await page.click("text=Avanti: la piramide");
+  controlla((await page.$$(".ag-nota")).length === 5, "la piramide di Fragella è già lì");
 
   // senza rete: in coda, poi una volta sola
   await aggiungiDallaCartolina(page);

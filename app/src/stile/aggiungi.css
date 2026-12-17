@@ -240,6 +240,46 @@
   color: var(--seppia);
 }
 
+/* Fragella: la ricerca nel catalogo mondiale */
+.ag-fuori-cerca {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+.ag-fuori-cerca .ag-cerca {
+  flex: 1;
+  margin-top: 0;
+}
+.ag-fuori-cerca .btn-filo {
+  flex: none;
+}
+.ag-ris .senza-foto {
+  width: 44px;
+  height: 56px;
+}
+.ag-fragella {
+  margin-top: 18px;
+}
+.ag-fragella > p {
+  margin: 0;
+  font: 400 13px/1.45 var(--f-dati);
+  color: var(--seppia);
+}
+.ag-rullino.piccolo {
+  min-height: 0;
+  margin-top: 12px;
+  padding: 18px 16px;
+  gap: 8px;
+}
+.ag-rullino.piccolo svg {
+  width: 26px;
+  height: 26px;
+}
+.ag-rullino.piccolo b {
+  font-size: 19px;
+}
+
 /* i dati letti */
 .ag-cartolina {
   display: grid;

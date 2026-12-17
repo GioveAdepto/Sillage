@@ -21,11 +21,11 @@ export function leggiImmagine(file) {
   return { width: j.width, height: j.height, data: j.data };
 }
 
-/** I moduli src/cartolina/ (misura, boccetta, proposte, scritte), pronti per Node. */
+/** I moduli src/cartolina/ (misura, boccetta, proposte, scritte, fragella), pronti per Node. */
 export async function carica() {
   const dir = mkdtempSync(join(tmpdir(), "cartolina-"));
   const out = join(dir, "cartolina.mjs");
-  writeFileSync(join(dir, "ingresso.ts"), ["misura.ts", "boccetta.ts", "proposte.ts", "scritte.ts"]
+  writeFileSync(join(dir, "ingresso.ts"), ["misura.ts", "boccetta.ts", "proposte.ts", "scritte.ts", "fragella.ts"]
     .map((f) => `export * from ${JSON.stringify(join(QUI, "..", "src", "cartolina", f).replace(/\\/g, "/"))};\n`).join(""));
   await build({ entryPoints: [join(dir, "ingresso.ts")], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error" });
   return import(pathToFileURL(out).href);

@@ -2,6 +2,7 @@
    Un'aggiunta in coda tiene tutto (scheda, possesso, foto) e un codice `cliente`: il ponte, se la riceve due
    volte, dà lo stesso profumo. Si manda al ritorno della rete, all'avvio e quando l'app torna in primo piano. */
 import { PONTE, credenziali, rifiutoChiave } from "./ponte";
+import type { DaFragella } from "./cartolina/fragella";
 
 export interface Aggiunta {
   cliente: string;
@@ -119,4 +120,20 @@ export function sincronizza() {
     inViaggio = null;
   });
   return inViaggio;
+}
+
+// ── Fragella: cercare un profumo che non è ancora in Sillage ──
+
+/** I profumi di Fragella con quel nome (al più 6). Il ponte tiene la chiave e ricorda le ricerche per 30 giorni. */
+export async function cercaFuori(q: string): Promise<{ risultati: DaFragella[]; errore?: string; spenta?: boolean }> {
+  const r = await alPonte("cerca-fuori", { q });
+  if (r.errore) return { risultati: [], errore: String(r.errore), spenta: !!r.spenta };
+  return { risultati: (r.risultati as DaFragella[]) ?? [] };
+}
+
+/** La foto di Fragella, passata dal ponte (solo da cdn.fragella.com). */
+export async function fotoFuori(url: string): Promise<Blob> {
+  const r = await fetch(PONTE + "?azione=foto-fuori", { method: "POST", body: new URLSearchParams({ ...(await credenziali()), url }) });
+  if (!r.ok) throw new Error("foto non trovata");
+  return r.blob();
 }
