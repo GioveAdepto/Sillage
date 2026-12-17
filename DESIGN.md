@@ -117,6 +117,31 @@ Scelti dall'utente il 27/11/2026, fra tre idee in anteprima.
 - La luce che passa sulla pillola appena scelta (`lucida`, 900ms) e il bottone che scende di 1px quando si preme.
 - **`prefers-reduced-motion`** spegne tutto: animazioni, voli, inclinazioni, riflessi, vetrina.
 
+## Boutique di vetro (in preparazione, scelta il 17/12/2026)
+
+Il passo dopo «pietra e ottone»: piano a tappe in `LAVORI.md`, modello nell'anteprima approvata. Finché non è
+pubblicata, quello che segue è il progetto, non lo stato dell'app.
+
+- **Lastre di vetro**: `--vetro` (chiaro `#fffcf466`, scuro `#2a231c66`) con `backdrop-filter: blur(20px) saturate(1.5)`,
+  bordo `--vetro-bordo` (`#ffffffcc` / `#fff2dc26`), luce sul bordo alto, e la **cornice d'ottone interna** di
+  `materiali.css` (filo a 6px, `--vetro-cornice`). Carte, barra in basso, testate, fogli che salgono dal basso.
+- **Aura del profumo**: tre macchie sfocate (`--aura-1/2/3`) dietro le lastre, coi colori del profumo; cambiano piano
+  (1,2s) passando da un profumo all'altro. «Lo metto oggi» le accende un attimo.
+- **Luce**: `--faro` (r,g,b) e `--faro-forza` secondo ora e meteo; la usano fascio, alone del piedistallo, bordo
+  luminoso della boccetta e vapore. Notte: velo scuro sull'aura; pioggia: aura poco satura, luce grigia.
+- **Piedistallo di vetro**: lastra smerigliata col filo d'ottone sopra e il **numero di catalogo inciso** sul fronte
+  (Cormorant corsivo 21px, `--ottone-testo`). Niente numero grande dietro la boccetta.
+- **Boccetta**: ferma. Si muovono solo un riflesso (fascia di luce mascherata sulla sagoma) e il bordo verso il faretto,
+  col giroscopio o col mouse; a riposo tornano al centro. Mai ruotare o piegare la foto.
+- **Vapore**: dietro la boccetta, ai lati, lento; colore = colore del profumo mescolato alla luce. Interattivo col dito.
+- **Barra in basso**: capsula di vetro sospesa a 14px dal fondo, losanga d'ottone sopra la voce attiva; Consigliami
+  per prima.
+- **Accordi a ghiera** (anello SVG a spicchi coi colori di famiglia) e **stagioni come fiale** che si riempiono (con
+  l'onda); il resto delle misure resta a righe incise.
+- **Movimento in più**: scorrere tra profumi con le boccette che arrivano con un filo di ritardo; scheda che si chiude
+  trascinandola giù (molla se non arriva alla soglia); la boccetta vola dalla nicchia alla scheda (View Transition,
+  già oggi). Tutto spento con «meno movimento».
+
 ## Misure, punti di rottura, iPhone
 
 - Quello che non torna (da controllare) è **ambra** (`--ambra`), quello che va bene **bosco** (`--bosco`).
