@@ -1,0 +1,140 @@
+/* Boutique di vetro (DESIGN.md, scelta il 17/12/2026): la Boutique resta, i pezzi diventano lastre di vetro
+   smerigliato sopra la luce del profumo (l'aura). Si carica per ultimo: togliendolo torna «pietra e ottone». */
+:root {
+  --vetro: rgba(255, 252, 244, 0.5);
+  --vetro-alto: rgba(255, 253, 248, 0.72);
+  --vetro-bordo: rgba(255, 255, 255, 0.8);
+  --vetro-cornice: rgba(168, 135, 72, 0.32);
+  --vetro-sfoca: blur(20px) saturate(1.5);
+  --vetro-ombra: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 30px -16px var(--ombra-lunga);
+  /* l'aura: d'ottone finché non c'è un profumo (useAura in componenti/Aura.tsx) */
+  --aura-1: #c9a866;
+  --aura-2: #8a6a31;
+  --aura-3: #e3cf9f;
+  --aura-forza: 0.4;
+  /* la luce del faretto (r, g, b) e quanto è forte: la tappa 6 la farà seguire ora e meteo */
+  --luce-rgb: 255, 236, 200;
+  --luce-forza: 0.8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --vetro: rgba(42, 35, 28, 0.5);
+    --vetro-alto: rgba(48, 41, 33, 0.7);
+    --vetro-bordo: rgba(255, 242, 220, 0.16);
+    --vetro-cornice: rgba(201, 168, 102, 0.26);
+    --vetro-ombra: inset 0 1px 0 rgba(255, 242, 220, 0.14), 0 14px 32px -16px rgba(0, 0, 0, 0.8);
+    --aura-forza: 0.34;
+    --luce-forza: 0.45;
+  }
+}
+
+/* la parete passa dal body alla pagina, così l'aura sta tra il travertino e il contenuto */
+html {
+  background:
+    var(--grana-parete) 0 0 / 240px 240px,
+    repeating-linear-gradient(
+      179.3deg,
+      transparent 0 7px,
+      var(--vena) 7px 8px,
+      transparent 8px 19px,
+      var(--vena-2) 19px 21px,
+      transparent 21px 37px,
+      var(--vena) 37px 38px,
+      transparent 38px 61px
+    ),
+    var(--parete);
+}
+body {
+  background: transparent;
+}
+.aura {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aura span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: var(--aura-forza);
+  transition: background-color 1.2s var(--curva);
+  animation: aura-vaga 20s ease-in-out infinite alternate;
+}
+.aura span:nth-child(1) {
+  width: 75vmin;
+  height: 75vmin;
+  left: -22vmin;
+  top: 6vh;
+  background-color: var(--aura-1);
+}
+.aura span:nth-child(2) {
+  width: 65vmin;
+  height: 65vmin;
+  right: -24vmin;
+  top: 34vh;
+  background-color: var(--aura-2);
+  animation-duration: 25s;
+}
+.aura span:nth-child(3) {
+  width: 55vmin;
+  height: 55vmin;
+  left: 14vw;
+  bottom: -12vmin;
+  background-color: var(--aura-3);
+  animation-duration: 17s;
+}
+@keyframes aura-vaga {
+  to {
+    transform: translate(6vmin, -8vmin) scale(1.12);
+  }
+}
+
+/* le lastre di vetro: carte, lastre di Altro, testate, cassetto dei filtri, avvisi.
+   La cornice d'ottone interna di materiali.css resta, più tenue. */
+.scelta,
+.carta-avorio,
+.indice-voce,
+.cf-testa,
+.sett-proposta,
+.cassetto,
+.avviso {
+  background: linear-gradient(180deg, var(--vetro-alto), var(--vetro));
+  -webkit-backdrop-filter: var(--vetro-sfoca);
+  backdrop-filter: var(--vetro-sfoca);
+  border-color: var(--vetro-bordo);
+  box-shadow: var(--vetro-ombra);
+}
+.scelta,
+.carta-avorio {
+  border-radius: 22px;
+  outline-color: var(--vetro-cornice);
+  outline-offset: -7px;
+}
+.indice-voce {
+  border-radius: 16px;
+}
+
+/* chi chiede meno trasparenza (Accessibilità di iOS) ha le carte piene, come prima */
+@media (prefers-reduced-transparency: reduce) {
+  .aura {
+    display: none;
+  }
+  .scelta,
+  .carta-avorio,
+  .indice-voce,
+  .cf-testa,
+  .sett-proposta,
+  .cassetto,
+  .avviso {
+    background: var(--avorio);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura span {
+    animation: none;
+  }
+}

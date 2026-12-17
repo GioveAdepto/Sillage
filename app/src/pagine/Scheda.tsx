@@ -27,6 +27,7 @@ import {
 } from "../profumo";
 import { Boccetta, useMenoMovimento, useTitolo } from "../componenti/comuni";
 import Piedistallo from "../componenti/Piedistallo";
+import { useAura } from "../componenti/Aura";
 import QuandoConsigliato from "../componenti/QuandoConsigliato";
 import { NoteConFamiglia, coloreFam } from "../componenti/Famiglie";
 import { coloreAccordo } from "../note";
@@ -50,6 +51,7 @@ export default function Scheda() {
   const { id } = useParams();
   const { dati, perId, numeri, carica } = useDati();
   const p = perId.get(Number(id));
+  useAura(p);
   const n = p ? (numeri.get(p.id) ?? p.id) : 0;
   useTitolo(p ? `${p.name} · Sillage` : "Sillage");
 

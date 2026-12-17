@@ -7,6 +7,7 @@ import { adesso, concPerEsteso, eCampione, nr } from "../profumo";
 import { CIELI, finestraMeteo, piovosa, type Finestra, type OraMeteo } from "../meteo";
 import { OCCASIONI, ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
 import Piedistallo from "../componenti/Piedistallo";
+import { useAura } from "../componenti/Aura";
 import { LoMetto } from "../diario/pezzi";
 import { ricettaPer } from "../viste/osare";
 import { vediIn } from "../componenti/Tessera";
@@ -79,6 +80,7 @@ export default function Consigliami() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dati, occ, q, giorno?.iso, meteo, ora, versione]);
 
+  useAura(lista[0]?.p);
   if (!dati)
     return (
       <section className="segnaposto">

@@ -9,6 +9,7 @@ import Ingresso from "./Ingresso";
 import { useDati } from "../dati";
 import AggiunteVive from "./AggiunteVive";
 import SchedaPubblica from "../pagine/SchedaPubblica";
+import Aura from "./Aura";
 
 /* Il guscio: la pagina scelta e, in basso, la barra con le cinque voci (il «timone»). Chi non è entrato (o chi il
    ponte non riconosce) vede solo l'ingresso, e niente dietro; entrando, l'ingresso apre le ante sulla vetrina. */
@@ -47,6 +48,7 @@ export default function Guscio() {
     );
   return (
     <>
+      <Aura />
       {serve ? null : (
         <>
           <a className="salta" href="#contenuto" onClick={(e) => { e.preventDefault(); document.getElementById("contenuto")?.focus(); }}>
