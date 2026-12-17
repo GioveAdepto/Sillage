@@ -31,7 +31,7 @@ export default function Correggi() {
       <section className="aggiungi">
         <p className="incisa">Correggi</p>
         <p className="testo">Questo profumo non è nella tua vetrina.</p>
-        <Link className="btn-filo largo" to="/">
+        <Link className="btn-filo largo" to="/collezione">
           Alla collezione
         </Link>
       </section>

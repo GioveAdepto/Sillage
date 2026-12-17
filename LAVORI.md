@@ -43,7 +43,7 @@ ruotata o piegata in 3D (con una foto sola sembra sempre finta: la boccetta rest
 | tappa | cosa | file | prove |
 |---|---|---|---|
 | 1. Fondamenta ✓ (sul branch) | `stile/vetro.css` caricato dopo `materiali.css` (toglierlo riporta la grafica di oggi); token del vetro e dell'aura; colori dell'aura per profumo, ricavati da `colore` e dagli accordi (`note.ts`) | `token.css`, `vetro.css`, `main.tsx` | 390 e 1440px, chiaro e scuro |
-| 2. Barra e apertura | barra in basso a capsula di vetro che galleggia, **Consigliami per primo**; l'app si apre su Consigliami. Collezione passa a `#/collezione`; `#/?vedi=ID` (link vecchi e CheMetto) rimanda a `#/collezione?vedi=ID`; `#/profumo/ID` e `#/p/ID` restano | `Guscio.tsx`, `rotte.tsx`, `Collezione.tsx` | `prove/prova-nuova.mjs` (percorsi nuovi), CheMetto apre ancora la scheda |
+| 2. Barra e apertura ✓ (sul branch) | barra in basso a capsula di vetro che galleggia, **Consigliami per primo**; l'app si apre su Consigliami. Collezione passa a `#/collezione`; `#/?vedi=ID` (link vecchi e CheMetto) rimanda a `#/collezione?vedi=ID`; `#/profumo/ID` e `#/p/ID` restano | `Guscio.tsx`, `rotte.tsx`, `Collezione.tsx` | `prove/prova-nuova.mjs` (percorsi nuovi), CheMetto apre ancora la scheda |
 | 3. Consigliami vetrina | in cima il consiglio sul piedistallo di vetro col numero inciso, «Il consiglio di stasera · sereno», «Perché proprio lui» (dai motivi che il punteggio già calcola), «Lo metto oggi», poi le alternative. **Il punteggio non cambia** | `Consigliami.tsx`, `Piedistallo.tsx`, `consigliami.css` | prima/dopo identico |
 | 4. Scheda | aura del profumo; scorrere col dito al profumo prima e dopo (ordine della Collezione); trascina giù per chiudere; accordi a ghiera; stagioni come fiale; piramide in lastra. Restano View Transition della boccetta, «si guarda da vicino», Correggi, «Quando te lo consiglierei» | `Scheda.tsx`, `scheda.css` | percorso nel browser, View Transition |
 | 5. Collezione | nicchie di vetro con faretto e mensola; **«+» d'ottone** in testata che apre Aggiungi profumo; resta l'ancoraggio illuminato quando si salta a un profumo | `Collezione.tsx`, `collezione.css` | `verifica-filtri.mjs` |
@@ -53,7 +53,6 @@ ruotata o piegata in 3D (con una foto sola sembra sempre finta: la boccetta rest
 | 9. Le altre pagine | Diario, Numeri, Altro, Aggiungi, Correggi, Vetrine, ingresso: stesse lastre di vetro, nessuna funzione cambiata. Vetrina d'apertura (ante) com'è | i `.css` delle pagine | prove complete, 390/1440, «meno movimento» |
 
 **Da decidere con l'utente prima della tappa che le tocca:**
-- Tappa 2: Consigliami come pagina d'apertura sposta la Collezione a `#/collezione` (proposta qui sopra).
 - Tappa 5: «Aggiungi profumo» resta anche in Altro oltre al «+»? (proposta: sì, entrambi). La regola «si aggiunge solo
   da lì» in `CLAUDE.md` va aggiornata insieme.
 - Tappa 8: iOS chiede il permesso del giroscopio dopo un tocco. Proposta: al primo tocco sulla boccetta grande, una
@@ -63,6 +62,9 @@ ruotata o piegata in 3D (con una foto sola sembra sempre finta: la boccetta rest
 
 - **Boutique di vetro, tappa 1** (dopo l'unione): Scheda e Consigliami hanno dietro la luce colorata del profumo; carte,
   lastre di Altro, cassetto dei filtri e avvisi sono di vetro smerigliato. In chiaro e in scuro, e fluide nello scorrere.
+- **Boutique di vetro, tappa 2** (dopo l'unione): l'app si apre su Consigliami; la barra è una capsula di vetro sospesa
+  con Consigliami per primo, e non copre niente in fondo alle pagine; la Collezione si ritrova dalla barra; i link di
+  CheMetto aprono ancora la scheda; un profumo toccato in Diario o Numeri porta ancora alla sua teca illuminata.
 
 - **Come un'app** (30/11): due dita o doppio tocco non ingrandiscono; il tocco lungo su una boccetta non apre menu; nei campi di ricerca copia e incolla funzionano ancora.
 

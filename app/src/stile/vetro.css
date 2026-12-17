@@ -116,6 +116,49 @@ body {
   border-radius: 16px;
 }
 
+/* ——— la barra in basso: una capsula di vetro che galleggia sopra la pagina (tappa 2) ———
+   Consigliami per primo; la voce attiva ha la losanga d'ottone che brilla sopra l'icona. */
+:root {
+  --altezza-timone: 74px; /* capsula da 62px + 12px di aria sotto: le cose appoggiate alla barra salgono di conseguenza */
+}
+.timone {
+  left: calc(env(safe-area-inset-left) + 14px);
+  right: calc(env(safe-area-inset-right) + 14px);
+  bottom: calc(env(safe-area-inset-bottom) + 12px);
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 6px;
+  border: 1px solid var(--vetro-bordo);
+  border-radius: 999px;
+  background: var(--vetro-alto);
+  -webkit-backdrop-filter: var(--vetro-sfoca);
+  backdrop-filter: var(--vetro-sfoca);
+  box-shadow: var(--vetro-ombra);
+}
+.timone::before {
+  /* il binario d'ottone diventa un filo di luce sul bordo alto della capsula */
+  left: 22%;
+  right: 22%;
+  top: -1px;
+  opacity: 0.7;
+}
+.remo {
+  min-height: 62px;
+  padding: 11px 0 8px;
+  gap: 4px;
+  font-size: 10.5px;
+}
+.remo[aria-current="page"]::before {
+  display: none;
+}
+.remo[aria-current="page"]::after {
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  box-shadow: 0 0 8px var(--bagliore);
+}
+
 /* chi chiede meno trasparenza (Accessibilità di iOS) ha le carte piene, come prima */
 @media (prefers-reduced-transparency: reduce) {
   .aura {
@@ -127,7 +170,8 @@ body {
   .cf-testa,
   .sett-proposta,
   .cassetto,
-  .avviso {
+  .avviso,
+  .timone {
     background: var(--avorio);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

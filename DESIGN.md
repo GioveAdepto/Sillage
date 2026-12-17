@@ -129,7 +129,11 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
   iOS tornano piene. **Aura** (`componenti/Aura.tsx`, nel `Guscio`): tre macchie sfocate fisse dietro tutto, colori
   `--aura-1/2/3` (d'ottone di base; `useAura(p)` mette quelli delle famiglie dei primi accordi del profumo, ripiego
   sul `colore`), forza `--aura-forza`. La usano Scheda e Consigliami (il primo consiglio).
-- Da fare: barra in basso e fogli dal basso in vetro; «Lo metto oggi» accende l'aura un attimo.
+- **Fatto (tappa 2)**: la **barra in basso** (`.timone` in `vetro.css`) è una capsula di vetro sospesa a 12px dal fondo
+  (14px ai lati, larga al massimo 560px, angoli tondi, `--vetro-alto` con `--vetro-sfoca`), il filo d'ottone ridotto a un
+  tratto di luce sul bordo alto, la losanga d'ottone che brilla sopra l'icona attiva; `--altezza-timone` passa a 74px
+  così le cose appoggiate alla barra salgono. Ordine: Consigliami, Collezione, Diario, Numeri, Altro.
+- Da fare: fogli dal basso in vetro; «Lo metto oggi» accende l'aura un attimo.
 - **Luce**: `--luce-rgb` (r,g,b) e `--luce-forza` (già in `vetro.css`, fissi) secondo ora e meteo; la usano fascio, alone del piedistallo, bordo
   luminoso della boccetta e vapore. Notte: velo scuro sull'aura; pioggia: aura poco satura, luce grigia.
 - **Piedistallo di vetro**: lastra smerigliata col filo d'ottone sopra e il **numero di catalogo inciso** sul fronte

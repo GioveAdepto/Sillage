@@ -112,7 +112,7 @@ function Barra({ fuori }: { fuori: boolean }) {
           {vetrina.nome}
         </Link>
       ) : (
-        <Link className="torna" to="/">
+        <Link className="torna" to="/collezione">
           <IconaIndietro />
           Collezione
         </Link>

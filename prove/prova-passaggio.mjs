@@ -77,6 +77,7 @@ for (const prefisso of ["/", "/Sillage/"]) {
 
     // 4. con la chiave giusta la voce parte, una volta sola
     await page.evaluate(() => localStorage.setItem("sillage-app:chiave", "prova"));
+    await page.goto(srv.url + "#/collezione"); // l'app nuova si apre su Consigliami: la vetrina sta a #/collezione
     await page.reload();
     await page.waitForSelector(".scaffale .voce", { timeout: 30000 });
     await aspetta(2500);

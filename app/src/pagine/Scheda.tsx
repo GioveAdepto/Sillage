@@ -83,7 +83,7 @@ function Torna({ id }: { id: number | null }) {
       className="torna"
       onClick={() => {
         if (da) navigate(-1);
-        else navigate(id ? `/?vedi=${id}` : "/", { viewTransition: !riduci });
+        else navigate(id ? `/collezione?vedi=${id}` : "/collezione", { viewTransition: !riduci });
       }}
     >
       <IconaIndietro />
@@ -260,7 +260,7 @@ function TogliDallaVetrina({ p }: { p: Profumo }) {
       if (!corpo || !corpo.ok) throw new Error(String(corpo?.errore || "rifiutato"));
       avvisa(`${p.name} non è più nella tua vetrina`);
       riprova();
-      navigate("/", { replace: true });
+      navigate("/collezione", { replace: true });
     } catch (e) {
       const m = String((e as Error).message);
       avvisa(/fetch|network|load failed/i.test(m) ? "Non tolto: riprova con la rete" : "Non tolto: " + m);
