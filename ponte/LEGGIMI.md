@@ -197,6 +197,11 @@ Scelte dell'utente: in CheMetto, accanto all'outfit del giorno, il profumo consi
 nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sillage**: chi non c'è non vede niente.
 **Comanda il punteggio di Sillage**; l'outfit conta solo a pari merito.
 
+**Motore equilibrato** (18/12, `app/LEGGIMI.md`, «Consigliami e il meteo»): la `situazione` porta il suo tono
+(sobrio, energico, sport; con solo `occasione=palestra`, sport) e i consigli sono i cinque del giorno di Consigliami
+(`delGiorno`, stesso seme: lo stesso giorno e la stessa situazione danno gli stessi consigli nelle due app). Il pari
+merito con l'outfit e `VARIA` guardano il punteggio del giorno (`r`). Con tono sobrio un profumo molto vistoso non è valido.
+
 - **`azione=consiglio`** con l'accesso dell'account (lo stesso di CheMetto). Campi: `situazione` (quella di «Dove
   vai?» di CheMetto: `lavoro`, `aperitivo`…; oppure `occasione` e `momento` di Sillage), `quando` (`oggi`|`domani`),
   `fuso` (minuti da UTC del telefono), `lat` e `lon` (facoltativi, per il meteo), `colori` (i colori dei capi,

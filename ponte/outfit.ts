@@ -6,6 +6,11 @@
    chiaramente meglio (almeno SCARTO in più). Senza colori la classifica è identica a quella di Sillage:
    lo controlla app/strumenti/prova-outfit.mjs.
 
+   IL MOTORE EQUILIBRATO (scelta dell'utente del 18/12): come Consigliami, la situazione porta il suo tono (sobrio,
+   energico, sport) e i primi cinque sono quelli del giorno (delGiorno di consiglio.ts: quasi pari a rotazione con
+   la data, diversi tra loro), con lo stesso seme di Consigliami: lo stesso giorno, la stessa situazione, gli stessi
+   consigli nelle due app. Il pari merito con l'outfit guarda il punteggio del giorno (r), poi quello di sempre (s).
+
    QUANTI CONSIGLI (segnalazione #24 di CheMetto): fino a QUANTI, ma solo quelli VALIDI (Candidato.valido di
    consiglio.ts: punteggio sopra zero, non fuori stagione, in ufficio non da «1 spray sotto i vestiti», non un denso
    col caldo umido). Il primo resta sempre, anche se non valido: meglio un profumo dosato che nessuno.
@@ -26,11 +31,11 @@
    «sposta» l'orologio: un istante la cui ora UTC è l'ora del telefono (fuso in minuti, mandato da CheMetto).
    Il meteo di Open-Meteo arriva già nell'ora del posto («2026-11-17T08:00»), che il Worker legge come UTC:
    tutto torna. Chi lo prova in Node deve girare con TZ=UTC (la prova lo fa da sola). */
-import { candidati, senzaFiltri, maiuscola, profiloAccordi, ORA_PER_OCCASIONE, eOccasione, type Candidato, type Occasione } from "../app/src/consiglio";
+import { candidati, delGiorno, semeDi, senzaFiltri, maiuscola, profiloAccordi, ORA_PER_OCCASIONE, eOccasione, type Candidato, type Occasione, type Tono } from "../app/src/consiglio";
 import { eCampione } from "../app/src/profumo";
 import { scaricaMeteo, type Meteo } from "../app/src/meteo";
 import type { Profumo } from "../app/src/tipi";
-import { SITUAZIONI } from "../app/src/situazioni";
+import { SITUAZIONI, situazioneDi } from "../app/src/situazioni";
 
 export const SOGLIA = 0.25; // pari merito: meno di un quarto di punto (circa 0,17 di voto su Fragrantica)
 export const SCARTO = 0.1; // quanto meglio deve abbinarsi per passare avanti
@@ -72,6 +77,8 @@ export function contesto(r: Richiesta, ora = Date.now()) {
   const sit = DA_CHEMETTO[String(r.situazione || "")];
   const occ: Occasione = eOccasione(r.occasione) ? r.occasione : sit ? sit[0] : "quotidiano";
   const mo: Momento = r.momento === "sera" || r.momento === "giorno" ? r.momento : sit ? sit[1] : "giorno";
+  // il tono della situazione (motore equilibrato); con solo l'occasione, la palestra è sport
+  const tono: Tono | null = situazioneDi(r.situazione)?.tono ?? (occ === "palestra" ? "sport" : null);
   const adesso = oraLocale(Number(r.fuso) || 0, ora);
   let da = new Date(adesso);
   if (r.quando === "domani") {
@@ -82,7 +89,7 @@ export function contesto(r: Richiesta, ora = Date.now()) {
   } else if (mo === "sera" && da.getHours() < 19 && da.getHours() >= 5) da.setHours(19, 0, 0, 0);
   // di giorno, oggi: adesso, come «Oggi» in Consigliami
   else da = adesso;
-  return { occ, mo, da, oggi: dataISO(adesso) };
+  return { occ, mo, da, tono, oggi: dataISO(adesso) };
 }
 
 // ── l'abbinamento ai colori dei capi ─────────────────────────────────────
@@ -159,6 +166,9 @@ export function abbinamento(p: Profumo, o: Record<Raggio, number>) {
   return max ? (Object.keys(o) as Raggio[]).reduce((a, k) => a + (q[k] || 0) * o[k], 0) / max : 0;
 }
 
+/** Il punteggio che ordina: quello del giorno per i primi cinque (delGiorno), altrimenti quello di sempre. */
+const punti = (c: Candidato) => c.r ?? c.s;
+
 /** La classifica di Sillage, con l'abbinamento solo a pari merito. Senza colori resta quella di Sillage. */
 export function ordinaConOutfit(lista: Candidato[], colori?: string[] | null) {
   const ri = richiestaOutfit(colori);
@@ -168,7 +178,7 @@ export function ordinaConOutfit(lista: Candidato[], colori?: string[] | null) {
   for (let i = 0; i < conAbb.length; ) {
     // il gruppo dei pari merito: tutti a meno di SOGLIA dal primo del gruppo
     let j = i + 1;
-    while (j < conAbb.length && conAbb[i].c.s - conAbb[j].c.s < SOGLIA) j++;
+    while (j < conAbb.length && punti(conAbb[i].c) - punti(conAbb[j].c) < SOGLIA) j++;
     const gruppo = conAbb.slice(i, j);
     while (gruppo.length) {
       // passa avanti solo chi si abbina chiaramente meglio del primo di Sillage rimasto
@@ -185,7 +195,7 @@ export function ordinaConOutfit(lista: Candidato[], colori?: string[] | null) {
 /** Il consiglio per CheMetto, sui profumi di una persona. Puro: niente rete, niente database. */
 export function consiglioPerOutfit(profumi: Profumo[], r: Richiesta, meteo: Meteo | null, ora = Date.now()) {
   const cx = contesto(r, ora);
-  const lista = candidati(profumi, cx.occ, cx.da, { meteo });
+  const lista = delGiorno(candidati(profumi, cx.occ, cx.da, { meteo, tono: cx.tono }), semeDi(cx.da, cx.occ, cx.tono));
   const { lista: ordinata, tono } = ordinaConOutfit(lista, r.colori);
   // il primo sempre, gli altri solo se validi (QUANTI, sopra)
   const mandati = ordinata.filter((x, i) => i === 0 || x.c.valido).slice(0, QUANTI);
@@ -198,7 +208,7 @@ export function consiglioPerOutfit(profumi: Profumo[], r: Richiesta, meteo: Mete
   }));
   const scelti = mandati.map((x) => x.c.p);
   // le alternative «senza filtri»: le migliori di stagione, mai il primo consiglio
-  const liberi = scelti.length ? senzaFiltri(profumi, cx.occ, cx.da, { meteo }, [scelti[0].id]).slice(0, QUANTI_SENZA_FILTRI) : [];
+  const liberi = scelti.length ? senzaFiltri(profumi, cx.occ, cx.da, { meteo, tono: cx.tono }, [scelti[0].id]).slice(0, QUANTI_SENZA_FILTRI) : [];
   const senza = liberi.map((c) => ({
     id: c.p.id, pro: c.pro.map(maiuscola), contro: c.contro.map(maiuscola), punteggio: Math.round(c.s * 100) / 100
   }));
@@ -211,12 +221,12 @@ export function consiglioPerOutfit(profumi: Profumo[], r: Richiesta, meteo: Mete
 /** Il profumo di ogni proposta, meno ripetitivo (MENO RIPETITIVE, sopra), con la sua alternativa «senza filtri». */
 export function profumiPerProposte(mandati: Candidato[], outfit: string[][], liberi: number[]) {
   const scelti = mandati.map((c) => c.p),
-    migliore = mandati[0].s,
+    migliore = punti(mandati[0]),
     dati = new Set<number>();
   return outfit.map((colori, i) => {
     let x: { id: number; abbinamento: string | null } = profumoPerProposta(scelti, colori);
     if (i > 0 && dati.has(x.id)) {
-      const altro = mandati.find((c, k) => k > 0 && c.valido && !dati.has(c.p.id) && migliore - c.s < VARIA);
+      const altro = mandati.find((c, k) => k > 0 && c.valido && !dati.has(c.p.id) && migliore - punti(c) < VARIA);
       if (altro) x = { id: altro.p.id, abbinamento: fraseAbbinamento(altro.p, colori) };
     }
     dati.add(x.id);
