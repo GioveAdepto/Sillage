@@ -1,12 +1,14 @@
 import type { Profumo } from "../tipi";
 import { Link, useSearchParams } from "react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDati } from "../dati";
 import { useMeteo } from "../meteo-contesto";
 import { adesso, concPerEsteso, eCampione, nr } from "../profumo";
 import { CIELI, finestraMeteo, piovosa, type Finestra, type OraMeteo } from "../meteo";
-import { OCCASIONI, ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
+import { ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
 import Piedistallo from "../componenti/Piedistallo";
+import { GRUPPI, SITUAZIONI, SITUAZIONE_DI_OCCASIONE, VELOCI, situazioneDi } from "../situazioni";
+import { IconaX } from "../componenti/Icone";
 import { fasciaDi } from "../componenti/Luce";
 import { useAura } from "../componenti/Aura";
 import { LoMetto } from "../diario/pezzi";
@@ -53,7 +55,13 @@ export default function Consigliami() {
   const q = par.get("quando");
   // un giorno più in là, solo fra quelli offerti (un link vecchio torna a oggi)
   const giorno = dopo.find((g) => g.iso === q) ?? null;
-  const occ: Occasione = eOccasione(par.get("occ"))
+  // la situazione («Dove vai?», le stesse di CheMetto: situazioni.ts) decide l'occasione del punteggio; un link vecchio
+  // con solo `occ=` mostra la situazione che la rappresenta
+  const sitScelta = situazioneDi(par.get("sit"));
+  const [doveVai, setDoveVai] = useState(false);
+  const occ: Occasione = sitScelta
+    ? sitScelta.occasione
+    : eOccasione(par.get("occ"))
     ? (par.get("occ") as Occasione)
     : giorno
       ? occasioneDelGiorno(giorno.iso)
@@ -67,6 +75,14 @@ export default function Consigliami() {
       else n.set(k, v);
     }
     setPar(n, { replace: true, preventScrollReset: true });
+  };
+  const sit = sitScelta ?? situazioneDi(SITUAZIONE_DI_OCCASIONE[occ])!;
+  // le pillole stanno su una riga: le solite, più quella scelta se è un'altra
+  const pillole = VELOCI.includes(sit.value) ? VELOCI : [...VELOCI, sit.value];
+  // una situazione di sera scelta per oggi vale per stasera
+  const scegliSit = (v: string) => {
+    const x = situazioneDi(v);
+    imposta({ sit: v, occ: null, ...(x?.momento === "sera" && !giorno && q !== "domani" ? { quando: "stasera" } : {}) });
   };
 
   // «ora» cambia ogni cinque minuti e quando arriva il meteo: la classifica si ricalcola
@@ -107,6 +123,47 @@ export default function Consigliami() {
   return (
     <section className="consigliami">
       <div className="cons-sinistra">
+      <div className="cons-scelte">
+        <div className="chips riga-unica" role="group" aria-label="Quando">
+          {QUANDO.map(([k, l]) => (
+            <button key={k} type="button" className="chip" aria-pressed={!giorno && quando === k} onClick={() => imposta({ quando: k === "oggi" ? null : k, occ: null, sit: null })}>
+              {l}
+            </button>
+          ))}
+          {/* gli altri giorni col calendario del telefono, fin dove arriva il meteo */}
+          <label className={"chip chip-calendario" + (giorno ? " scelto" : "")}>
+            <IconaCalendario />
+            {giorno ? giorno.lbl : "Altro giorno"}
+            <input
+              type="date"
+              aria-label="Scegli un altro giorno"
+              min={dopo[0].iso}
+              max={dopo[dopo.length - 1].iso}
+              value={giorno?.iso ?? ""}
+              onClick={(e) => (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.()}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (dopo.some((g) => g.iso === v)) imposta({ quando: v, occ: null, sit: null });
+              }}
+            />
+          </label>
+        </div>
+        <div className="chips riga-unica" role="group" aria-label="Dove vai?">
+          {pillole.map((v) => {
+            const x = situazioneDi(v)!;
+            return (
+              <button key={v} type="button" className="chip" aria-pressed={sit.value === v} onClick={() => scegliSit(v)}>
+                {x.label}
+              </button>
+            );
+          })}
+          <button type="button" className="chip" aria-haspopup="dialog" onClick={() => setDoveVai(true)}>
+            Altro…
+          </button>
+        </div>
+      </div>
+      {doveVai ? <DoveVai valore={sit.value} scegli={(v) => (scegliSit(v), setDoveVai(false))} chiudi={() => setDoveVai(false)} /> : null}
+
       <header className="cons-testa">
         <p className="incisa">Consigliami{giorno ? " per " + GIORNI[da.getDay()] : quando === "domani" ? " per domani" : quando === "stasera" ? " per stasera" : ""}</p>
         <h1>
@@ -132,22 +189,6 @@ export default function Consigliami() {
         <p className="testo">Nessun profumo adatto a questa occasione.</p>
       )}
 
-      <div className="gruppo">
-        <p className="incisa">Quando</p>
-        <div className="chips">
-          {QUANDO.map(([k, l]) => (
-            <button key={k} type="button" className="chip" aria-pressed={!giorno && quando === k} onClick={() => imposta({ quando: k === "oggi" ? null : k, occ: null })}>
-              {l}
-            </button>
-          ))}
-          {dopo.map((g) => (
-            <button key={g.iso} type="button" className="chip" aria-pressed={giorno?.iso === g.iso} onClick={() => imposta({ quando: g.iso, occ: null })}>
-              {g.lbl}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="strumenti">
         <div>
           <span className="k">Ora</span>
@@ -167,16 +208,6 @@ export default function Consigliami() {
         </div>
       </div>
 
-      <div className="gruppo">
-        <p className="incisa">Occasione</p>
-        <div className="chips">
-          {OCCASIONI.map(([k, l]) => (
-            <button key={k} type="button" className="chip" aria-pressed={occ === k} onClick={() => imposta({ occ: k })}>
-              {l}
-            </button>
-          ))}
-        </div>
-      </div>
 
       </div>
 
@@ -496,6 +527,59 @@ function Osare({ r, p, occ, momento, puoMettere }: { r: NonNullable<ReturnType<t
         </button>
       ) : null}
       <span className="vh">{p.name}</span>
+    </div>
+  );
+}
+
+function IconaCalendario() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="icona-calendario">
+      <rect x="4" y="5.5" width="16" height="14" rx="2" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </svg>
+  );
+}
+
+/** «Dove vai?»: tutte le situazioni, divise come in CheMetto; una scelta cambia subito il consiglio e chiude il foglio. */
+function DoveVai({ valore, scegli, chiudi }: { valore: string; scegli: (v: string) => void; chiudi: () => void }) {
+  const pannello = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    pannello.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && chiudi();
+    document.addEventListener("keydown", esc);
+    document.documentElement.classList.add("senza-scorrimento");
+    return () => {
+      document.removeEventListener("keydown", esc);
+      document.documentElement.classList.remove("senza-scorrimento");
+    };
+  }, [chiudi]);
+  return (
+    <div className="fondale" onClick={(e) => e.target === e.currentTarget && chiudi()}>
+      <div className="cassetto dove-vai" role="dialog" aria-modal="true" aria-labelledby="t-dove-vai" tabIndex={-1} ref={pannello}>
+        <header className="cassetto-testa">
+          <div>
+            <p className="incisa">Consigliami</p>
+            <h2 id="t-dove-vai">Dove vai?</h2>
+          </div>
+          <button type="button" className="cf-x" onClick={chiudi} aria-label="Chiudi">
+            <IconaX />
+          </button>
+        </header>
+        <div className="cassetto-corpo">
+          {GRUPPI.map((g) => (
+            <section key={g.value} className="cassetto-gruppo">
+              <p className="incisa">{g.label}</p>
+              <div className="chips" role="radiogroup" aria-label={g.label}>
+                {SITUAZIONI.filter((x) => x.gruppo === g.value).map((x) => (
+                  <button key={x.value} type="button" role="radio" aria-checked={x.value === valore} className="chip" aria-pressed={x.value === valore} onClick={() => scegli(x.value)}>
+                    {x.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

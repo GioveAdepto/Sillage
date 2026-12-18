@@ -30,6 +30,7 @@ import { candidati, senzaFiltri, maiuscola, profiloAccordi, ORA_PER_OCCASIONE, e
 import { eCampione } from "../app/src/profumo";
 import { scaricaMeteo, type Meteo } from "../app/src/meteo";
 import type { Profumo } from "../app/src/tipi";
+import { SITUAZIONI } from "../app/src/situazioni";
 
 export const SOGLIA = 0.25; // pari merito: meno di un quarto di punto (circa 0,17 di voto su Fragrantica)
 export const SCARTO = 0.1; // quanto meglio deve abbinarsi per passare avanti
@@ -39,21 +40,12 @@ export const QUANTI_SENZA_FILTRI = 3; // le alternative mandate: abbastanza per 
 
 type Momento = "giorno" | "sera";
 
-/* «Dove vai?» di CheMetto (src/lib/occasioni.ts) → l'occasione di Sillage e il momento. */
+/* «Dove vai?» di CheMetto → l'occasione di Sillage e il momento. L'elenco è uno solo, quello di Consigliami
+   (app/src/situazioni.ts, le stesse situazioni di CheMetto): qui solo nella forma che leggono il ponte e le prove.
+   «evento» è la voce vecchia di CheMetto per un evento elegante. */
 export const DA_CHEMETTO: Record<string, [Occasione, Momento]> = {
-  casual: ["quotidiano", "giorno"],
-  lavoro: ["ufficio", "giorno"],
-  uscita: ["quotidiano", "giorno"],
-  elegante: ["formale", "giorno"],
-  evento: ["formale", "giorno"],
-  aperitivo: ["quotidiano", "sera"],
-  ristorante: ["appuntamento", "sera"],
-  amici: ["quotidiano", "sera"],
-  appuntamento: ["appuntamento", "sera"],
-  cinema: ["quotidiano", "sera"],
-  concerto: ["quotidiano", "sera"],
-  sport: ["palestra", "giorno"],
-  trekking: ["palestra", "giorno"]
+  ...Object.fromEntries(SITUAZIONI.map((x) => [x.value, [x.occasione, x.momento]])),
+  evento: ["formale", "giorno"]
 };
 
 export interface Richiesta {
