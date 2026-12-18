@@ -60,6 +60,9 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 - **Boutique di vetro, tappa 1** (pubblicata il 17/12): Scheda e Consigliami hanno dietro la luce colorata del profumo; carte,
   lastre di Altro, cassetto dei filtri e avvisi sono di vetro smerigliato. In chiaro e in scuro, e fluide nello scorrere.
+- **Consigliami, due righe in cima** (pubblicata il 18/12): Quando con «Altro giorno» (calendario del telefono) e Dove vai?
+  con le situazioni di CheMetto; in CheMetto il profumo per riunione, matrimonio, festa, teatro… ora segue l'occasione
+  giusta. Da fare dall'utente: `azione=sincronizza` con la chiave (il ponte è cambiato).
 - **Boutique di vetro, tappe 3–9** (pubblicata il 17/12): Consigliami apre col consiglio sul piedistallo di vetro (numero
   inciso) e «Perché proprio lui»; il vapore sale lento ai lati della boccetta e il dito lo smuove (fluido e batteria);
   toccando la scena iOS chiede il giroscopio, poi inclinando il telefono il riflesso scorre sul vetro (la boccetta resta
