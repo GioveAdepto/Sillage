@@ -81,6 +81,17 @@
   --grana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .34 0 0 0 0 .2 3 0 0 0 -1.72'/%3E%3C/filter%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .18 9 0 0 0 -6.1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23s)' opacity='.3'/%3E%3Crect width='240' height='240' filter='url(%23p)' opacity='.35'/%3E%3C/svg%3E");
   --grana-parete: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .34 0 0 0 0 .2 3 0 0 0 -1.72'/%3E%3C/filter%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .18 9 0 0 0 -6.1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23s)' opacity='0.12'/%3E%3Crect width='240' height='240' filter='url(%23p)' opacity='0.14'/%3E%3C/svg%3E");
   --grana-carta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .2 3 0 0 0 -1.35'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)' opacity='.16'/%3E%3C/svg%3E");
+  /* il vetro smerigliato dell'apertura (rifiniture.css, «il vetro che si schiarisce») */
+  --smeriglio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lastra: rgba(242, 236, 226, 0.52);
+  --lastra-luce: rgba(255, 255, 255, 0.38);
+  --lastra-luce-2: rgba(255, 255, 255, 0.14);
+  --lastra-lampo: rgba(255, 255, 255, 0.42);
+  --lastra-orlo: rgba(255, 255, 255, 0.32);
+  --incisione: rgba(122, 96, 56, 0.62);
+  --incisione-filo: rgba(122, 96, 56, 0.5);
+  --incisione-luce: rgba(255, 255, 255, 0.9);
+  --incisione-ombra: rgba(90, 70, 40, 0.22);
   /* le famiglie delle note e degli accordi (note.ts): icone, puntini e barre */
   --fam-agrumi: #b38a12;
   --fam-fiori: #b06a7a;
@@ -114,6 +125,16 @@
 /* la sera: stessa pietra in penombra, ottone più chiaro, faretti caldi */
 @media (prefers-color-scheme: dark) {
   :root {
+    --smeriglio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .9  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --lastra: rgba(30, 25, 20, 0.5);
+    --lastra-luce: rgba(255, 240, 220, 0.12);
+    --lastra-luce-2: rgba(255, 240, 220, 0.05);
+    --lastra-lampo: rgba(255, 236, 200, 0.16);
+    --lastra-orlo: rgba(255, 236, 210, 0.12);
+    --incisione: rgba(240, 220, 180, 0.55);
+    --incisione-filo: rgba(240, 220, 180, 0.45);
+    --incisione-luce: rgba(255, 240, 210, 0.12);
+    --incisione-ombra: rgba(0, 0, 0, 0.6);
     color-scheme: dark;
     --fondo-pagina: #110f0c;
     --parete: #1a1714;

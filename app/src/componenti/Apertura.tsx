@@ -1,17 +1,39 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { useDati } from "../dati";
 import { useMenoMovimento } from "./comuni";
+import { schiarisci } from "./Brina";
 
-/* La vetrina si apre (apriVetrina in js/app.js): all'avvio due ante di travertino coprono lo schermo; quando la
-   collezione è pronta si aprono verso l'esterno, come le porte di una vetrina. Sull'iPhone la schermata d'avvio
-   dell'app è la stessa vetrina chiusa (public/img/avvio, strumenti/schermate-avvio.py), così il passaggio non si
-   vede. Mai meno di mezzo secondo, mai più di due e mezzo anche se i dati tardano. Una volta sola per apertura
+/* Il vetro si schiarisce: all'avvio una lastra di vetro smerigliato, con la S di Sillage incisa, copre lo schermo.
+   Quando la collezione è pronta il velo si alza (sotto si intravede Consigliami, sfocato), un riflesso attraversa la
+   lastra e il vetro si schiarisce dal centro con un bordo irregolare (Brina.ts). Sull'iPhone la schermata d'avvio
+   dell'app è la stessa lastra (public/img/avvio, strumenti/schermate-avvio.mjs), così il passaggio non si vede.
+   Mai meno di mezzo secondo, mai più di due e mezzo anche se i dati tardano. Una volta sola per apertura
    dell'app; con «meno movimento» non c'è. */
 const avvioPagina = performance.now();
 let giaAperta = false;
-/** L'ingresso (chi non è entrato) è già la vetrina chiusa: quando si apre lui, questa non si ripete. */
+/** L'ingresso (chi non è entrato) ha già la sua lastra: quando si schiarisce lui, questa non si ripete. */
 export function segnaAperta() {
   giaAperta = true;
+}
+
+/** La lastra: velo, riflesso, marchio inciso e velo d'acqua sul bordo. La usa anche l'ingresso. */
+export function Lastra({ marchio = true, lastra, orlo }: { marchio?: boolean; lastra: Ref<HTMLDivElement>; orlo: Ref<HTMLDivElement> }) {
+  return (
+    <>
+      <div className="brina-lastra" ref={lastra}>
+        <i className="brina-velo" />
+        <i className="brina-lampo" />
+        {marchio ? (
+          <div className="brina-marchio">
+            <span className="apertura-s">S</span>
+            <span className="apertura-nome">Sillage</span>
+            <span className="apertura-sotto">Collezione privata</span>
+          </div>
+        ) : null}
+      </div>
+      <div className="brina-orlo" ref={orlo} />
+    </>
+  );
 }
 
 export default function Apertura() {
@@ -19,6 +41,8 @@ export default function Apertura() {
   const riduci = useMenoMovimento();
   const [stato, setStato] = useState<"chiusa" | "apri" | "via">(giaAperta || riduci ? "via" : "chiusa");
   const pronta = !!dati;
+  const lastra = useRef<HTMLDivElement>(null);
+  const orlo = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (stato !== "chiusa") return;
@@ -35,24 +59,22 @@ export default function Apertura() {
   }, [pronta, stato]);
   useEffect(() => {
     if (stato !== "apri") return;
-    const t = setTimeout(() => setStato("via"), 1500);
-    return () => clearTimeout(t);
+    // il velo si alza e il riflesso passa (CSS), poi il vetro si schiarisce
+    let ferma = () => {};
+    const t = setTimeout(() => {
+      if (lastra.current) ferma = schiarisci(lastra.current, orlo.current, { fine: () => setStato("via") });
+      else setStato("via");
+    }, 380);
+    return () => {
+      clearTimeout(t);
+      ferma();
+    };
   }, [stato]);
 
   if (stato === "via") return null;
   return (
-    <div className={"apertura" + (stato === "apri" ? " apri" : "")} aria-hidden="true">
-      <div className="anta sinistra">
-        <i className="maniglia" />
-      </div>
-      <div className="anta destra">
-        <i className="maniglia" />
-      </div>
-      <div className="apertura-marchio">
-        <span className="apertura-s">S</span>
-        <span className="apertura-nome">Sillage</span>
-        <span className="apertura-sotto">Collezione privata</span>
-      </div>
+    <div className={"brina apertura" + (stato === "apri" ? " apri" : "")} aria-hidden="true">
+      <Lastra lastra={lastra} orlo={orlo} />
     </div>
   );
 }

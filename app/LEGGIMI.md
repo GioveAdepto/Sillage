@@ -66,7 +66,7 @@ strumenti/prova-persone.mjs prove della seconda persona e dell'isolamento sul po
 strumenti/prova-outfit.mjs prova del profumo per l'outfit di CheMetto (ponte/outfit.ts): con outfit neutro = Consigliami
 strumenti/verifica-viste.mjs confronta Numeri, Guida, Layering, Acquisti, Confronto e somiglianze con l'app di oggi
 strumenti/verifica-filtri.mjs confronta filtri, scelte rapide e ordinamenti della Collezione con l'app di oggi
-strumenti/schermate-avvio.py rifà le schermate d'avvio (la vetrina chiusa, chiara e scura)
+strumenti/schermate-avvio.mjs rifà le schermate d'avvio (la lastra smerigliata, chiara e scura), dopo npm run build
 strumenti/costruisci-sito.mjs costruisce l'app in sito/ (la lancia wrangler prima di ogni pubblicazione)
 strumenti/copia-dati.mjs copia data/*.json in public/data/ prima di ogni build (ripiego senza rete)
 src/main.tsx             avvio: caratteri, stile, dati, router
@@ -100,7 +100,7 @@ src/viste/calcoli.ts     i calcoli di Numeri, mappa olfattiva, Guida, Layering, 
 src/viste/condividi.ts   l'immagine della scheda da condividere (1080×1350)
 src/viste/filtri.ts      filtri, scelte rapide e ordinamenti della Collezione (da js/collezione.js e js/dati.js)
 src/viste/osare.ts       «Se vuoi osare, con…»: la ricetta di layering in Consigliami (da js/consigliami.js)
-src/componenti/          Guscio, Icone, Piedistallo (con la boccetta presa in mano), Apertura (la vetrina che si apre),
+src/componenti/          Guscio, Icone, Piedistallo (con la boccetta presa in mano), Apertura e Brina (il vetro che si schiarisce),
                          Ingresso (la prima schermata di chi non è entrato) e ModuloAccesso (entra / registrati),
                          VersioneNuova, Avvisi, Ruota (degli accordi), Righe (sezioni, classifiche),
                          Tessera (profumo che porta alla teca), GuidaPassi (la guida con le schermate di Aggiungi profumo), pezzi comuni (Boccetta, Mini, meno movimento),
@@ -116,7 +116,7 @@ src/stile/               token.css (tutti i colori, chiaro e scuro), base, colle
   latino), così funzionano anche senza rete e senza chiedere nulla a Google.
 - **Tema**: tutti i colori sono variabili in `src/stile/token.css`; lo scuro cambia solo i valori e segue
   l'iPhone (`prefers-color-scheme`). Nessun interruttore salvato.
-- **Movimento**: chi ha chiesto meno movimento (`prefers-reduced-motion`) non vede la vetrina che si apre,
+- **Movimento**: chi ha chiesto meno movimento (`prefers-reduced-motion`) non vede il vetro che si schiarisce,
   cadute, voli, inclinazioni, riflessi, ondeggiamenti né barre che si allungano.
 
 ## Le foto delle boccette
@@ -176,7 +176,7 @@ vecchi) rimanda a `#/collezione` con gli stessi parametri (`Radice` in `src/rott
 | `#/consigliami?quando=domani&occ=ufficio` | **Consigliami**: oggi, stasera, domani o **uno dei cinque giorni dopo** (30/11, come «Per quando» in CheMetto: fin dove arrivano le previsioni, dal quarto giorno «previsione incerta» e il meteo conta meno; più in là non si offre; `quando=AAAA-MM-GG`, all'ora dell'occasione; senza «Lo metto») e l'occasione (nell'indirizzo); ora, aria, cielo e stagione; in cima due righe (18/12): «Quando» (Oggi, Stasera, Domani e «Altro giorno» col calendario del telefono, fin dove arriva il meteo) e «Dove vai?» (le situazioni di CheMetto, `src/situazioni.ts`: sei pillole fisse e «Altro…» col foglio di tutte; `sit=` nell'indirizzo, `occ=` dei link vecchi vale ancora; una situazione di sera scelta per oggi passa a Stasera); se non ci stanno scorrono di lato. Poi la data e la prima scelta, sul piedistallo di vetro col numero inciso, con «Perché proprio lui» e i motivi (I., II.… a favore, «ma» contro), «Se vuoi osare, con…» (la ricetta di layering, con «Lo faccio») e «Lo metto oggi»; quattro alternative coi tre motivi più forti e «Lo metto»; **«Senza filtri»** (30/11): il più di stagione adesso fuori dai cinque mostrati, senza guardare occasione, ufficio e giorno/sera (`senzaFiltri` di `src/consiglio.ts`; i «ma» dicono che cosa non torna), con «Lo metto»; le ore sulla pelle; «Mai indossati, se vuoi riscoprirli»; il pulsante per il meteo di dove sei | fatta (tappe 2 e 3) |
 | `#/diario?mese=2026-11&giorno=2026-11-12` | **Diario**: il mese con le boccette nei giorni, il giorno scelto (aggiungi un profumo o un layering, togli, occasione e momento, appunto con voto), la cronologia | fatta (tappa 3) |
 | `#/diario?vista=settimana` | **La settimana**: un suggerimento al giorno da lunedì a domenica, con l'occasione da cambiare e «Lo metto» per oggi; i giorni passati dicono cosa hai messo | fatta (tappa 3) |
-| (qualunque indirizzo, senza account) | **L'ingresso**: la vetrina chiusa con il cartoncino «Entra con il tuo account di CheMetto» (email, password) e «Non hai un account? Registrati»; per chi è entrato ma non ha ancora una vetrina, «Ancora un passo» (il nome in Sillage). Entrando, le ante si aprono su Consigliami | fatta (accesso iniziale) |
+| (qualunque indirizzo, senza account) | **L'ingresso**: la vetrina chiusa con il cartoncino «Entra con il tuo account di CheMetto» (email, password) e «Non hai un account? Registrati»; per chi è entrato ma non ha ancora una vetrina, «Ancora un passo» (il nome in Sillage). Entrando, il vetro si schiarisce su Consigliami | fatta (accesso iniziale) |
 | `#/impostazioni` | **Impostazioni**: il tuo account (entra, registrati, collega al diario, esci), la posizione per il meteo, da dove arrivano i dati | fatta (tappa 3; account dalla tappa 3 degli account) |
 | `#/numeri` | **Numeri**: boccette, campioni, marchi, rating e durata medi, mappa olfattiva (anche coi campioni), stagione e famiglia, occasioni d'uso, accordi più presenti, classifiche per rating e durata, cloni e originali, storico delle aggiunte, il diario (questo mese, le più indossate, da riprendere, per stagione, rotazione del mese), profilo Fragrantica | fatta (tappa 4) |
 | `#/layering?tipo=app&ricetta=4` | **Layering**: le quattro regole, i filtri per tipo, le ricette da aprire (sopra e sotto con le dosi, come si fa, risultato, perché, quando) e «Lo faccio oggi» | fatta (tappa 4) |
@@ -314,10 +314,10 @@ entravano nei primi cinque meno di 3 volte su 100, 5 mai). Le regole sopra resta
 
 - **L'ingresso** (16 novembre 2026, scelta dell'utente: «la prima pagina deve essere una pagina di login»):
   chi apre Sillage senza account (né chiave di prima) vede solo `src/componenti/Ingresso.tsx`, a qualunque
-  indirizzo: la vetrina chiusa dell'apertura, con un cartoncino d'avorio «Entra con il tuo account di CheMetto»
+  indirizzo: la lastra smerigliata dell'apertura, con un cartoncino d'avorio «Entra con il tuo account di CheMetto»
   e, sotto, «Non hai un account? Registrati». Dietro non c'è niente (né pagine né barra), e l'app **non chiede
   niente al ponte**: niente `GET /api`, che darebbe la vetrina di Danilo. Prima degli account era così che chi
-  apriva il sito si trovava la collezione di Danilo. Entrando le ante si aprono su Consigliami (`#/`, che rimanda a `#/consigliami`).
+  apriva il sito si trovava la collezione di Danilo. Entrando il vetro si schiarisce su Consigliami (`#/`, che rimanda a `#/consigliami`).
   Senza rete il cartoncino dice «Serve la rete per entrare» e il bottone resta spento. Chi è già entrato apre
   diretto la sua vetrina, anche senza rete, come prima. L'ingresso copre anche chi è entrato ma il ponte non
   riconosce (`chi` senza `persona`): un account CheMetto senza vetrina sceglie il nome («Ancora un passo»,
