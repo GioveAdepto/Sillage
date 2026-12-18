@@ -50,6 +50,8 @@ jobs:
           VITE_LETTORE: finto
       - name: Apre l'app e la percorre
         run: node prove/prova-nuova.mjs
+      - name: I gesti della scheda col dito
+        run: node prove/prova-gesti.mjs
       - name: Aggiungi profumo (cartolina sintetica, ponte e lettore finti)
         run: node prove/prova-aggiunta.mjs
       - name: Passaggio dall'app di prima (alla radice e in /Sillage/)
