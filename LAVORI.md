@@ -58,12 +58,12 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
-- **Motore equilibrato di Consigliami** (branch `motore-equilibrato`, 18/12, non ancora su `main`): i profumi «da tutto
+- **Motore equilibrato di Consigliami** (su `main` dal 18/12, unione `173f3c3`): i profumi «da tutto
   l'anno» non perdono più sempre, giorno/sera conta di più, i quasi pari ruotano ogni giorno e i cinque sono diversi tra
   loro, il tono della situazione (funerale e colloquio discreti, discoteca e festa con la scia, palestra fresca anche
   d'inverno). Da guardare: Consigliami in giorni diversi, «Dove vai?» Funerale/Palestra/Discoteca, e che CheMetto dia
   gli stessi consigli di Consigliami per la stessa situazione. Analisi e numeri nel doc «Consigliami: analisi delle
-  occasioni». Dopo l'unione: `azione=sincronizza` deve rispondere `ok` (tocca il ponte).
+  occasioni». Dopo l'unione `azione=sincronizza` deve rispondere `ok` (tocca il ponte).
 
 - **Boutique di vetro, tappa 1** (pubblicata il 17/12): Scheda e Consigliami hanno dietro la luce colorata del profumo; carte,
   lastre di Altro, cassetto dei filtri e avvisi sono di vetro smerigliato. In chiaro e in scuro, e fluide nello scorrere.
