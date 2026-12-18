@@ -1,120 +1,123 @@
-/* ——— Rifiniture: la vetrina che si apre, la luce sul vetro, la boccetta presa in mano, l'avviso di versione,
+/* ——— Rifiniture: il vetro che si schiarisce, la luce sul vetro, la boccetta presa in mano, l'avviso di versione,
    il cassetto dei filtri. Tutte spente con «meno movimento». ——— */
 
-/* la vetrina che si apre: due ante di travertino con il filo d'ottone */
-.apertura {
+/* il vetro che si schiarisce (Apertura.tsx, Ingresso.tsx, Brina.ts): una lastra di vetro smerigliato vero (sfoca
+   quello che c'è sotto), con la grana dello smeriglio, la luce sulla lastra e la S incisa. Il velo la rende opaca
+   finché la collezione non è pronta (uguale alla schermata d'avvio); poi si alza, passa un riflesso e la maschera
+   disegnata da Brina.ts la schiarisce dal centro. Niente mix-blend-mode qui dentro: spegnerebbe lo sfocato. */
+.brina {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: var(--parete);
-  perspective: 1600px;
   overflow: hidden;
-  transition: background-color 900ms var(--curva);
 }
-.apertura::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  z-index: 3;
-  width: 1px;
-  background: var(--ottone);
-  transition: opacity 400ms var(--curva);
+.brina.apri {
+  pointer-events: none;
 }
-.anta {
+.brina-lastra,
+.brina-orlo {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 2;
-  width: 50%;
+  inset: 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.brina-lastra {
+  -webkit-backdrop-filter: blur(26px) saturate(1.3) brightness(1.04);
+  backdrop-filter: blur(26px) saturate(1.3) brightness(1.04);
   background:
-    repeating-linear-gradient(179.3deg, transparent 0 7px, var(--vena) 7px 8px, transparent 8px 19px, var(--vena-2) 19px 21px, transparent 21px 37px, var(--vena) 37px 38px, transparent 38px 61px),
-    linear-gradient(90deg, var(--plinto-b), var(--plinto-c) 60%, var(--plinto-b));
-  box-shadow: inset 0 0 0 14px var(--parete), inset 0 0 0 15px var(--ottone);
-  transition:
-    transform 1200ms var(--curva),
-    opacity 1200ms var(--curva);
+    var(--smeriglio) 0 0 / 220px 220px,
+    linear-gradient(118deg, var(--lastra-luce) 0, transparent 34%, transparent 56%, var(--lastra-luce-2) 64%, transparent 74%),
+    var(--lastra);
 }
-.anta.sinistra {
-  left: 0;
-  transform-origin: left center;
-}
-.anta.destra {
-  right: 0;
-  transform-origin: right center;
-}
-.maniglia {
+/* il velo: la lastra opaca dell'avvio (liscia come l'immagine d'avvio, che resta leggera), che si alza quando la
+   collezione è pronta e lascia vedere lo smeriglio */
+.brina-velo {
   position: absolute;
-  top: 66%;
-  width: 3px;
-  height: 84px;
-  margin-top: -42px;
-  background: var(--ottone);
-  box-shadow: 0 2px 6px var(--ombra);
+  inset: 0;
+  background: var(--parete);
+  transition: opacity 360ms var(--curva);
 }
-.sinistra .maniglia {
-  right: 28px;
+.brina.apri .brina-velo {
+  opacity: 0;
 }
-.destra .maniglia {
-  left: 28px;
+/* il riflesso che attraversa la lastra */
+.brina-lampo {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(118deg, transparent 40%, var(--lastra-lampo) 48%, transparent 56%);
+  opacity: 0;
+  translate: -70% 0;
 }
-.apertura-marchio {
+.brina.apri .brina-lampo {
+  animation: brina-lampo 900ms cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+@keyframes brina-lampo {
+  from {
+    translate: -70% 0;
+    opacity: 1;
+  }
+  to {
+    translate: 70% 0;
+    opacity: 1;
+  }
+}
+/* il velo d'acqua sul bordo che si ritira */
+.brina-orlo {
+  background: var(--lastra-orlo);
+  -webkit-mask-image: linear-gradient(transparent, transparent);
+  mask-image: linear-gradient(transparent, transparent);
+}
+/* il marchio inciso nel vetro: sparisce prima che il vetro si schiarisca */
+.brina-marchio {
   position: absolute;
   left: 50%;
-  top: 44%;
-  z-index: 4;
+  top: 42%;
   display: grid;
   justify-items: center;
-  gap: 10px;
-  padding: 18px 22px;
-  transform: translate(-50%, -50%);
-  background: var(--parete);
+  gap: 11px;
+  translate: -50% -50%;
+  color: var(--incisione);
   transition:
-    opacity 600ms var(--curva),
-    transform 900ms var(--curva);
+    opacity 420ms var(--curva),
+    filter 420ms var(--curva);
+}
+.brina.apri .brina-marchio {
+  opacity: 0;
+  filter: blur(3px);
 }
 .apertura-s {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  border: 1px solid var(--ottone);
+  width: 74px;
+  height: 74px;
+  border: 1.5px solid var(--incisione-filo);
   border-radius: 50%;
-  font: italic 500 40px/1 var(--f-maison);
-  color: var(--ottone-testo);
+  font: italic 500 42px/1 var(--f-maison);
+  color: var(--incisione);
+  box-shadow:
+    0 1px 0 var(--incisione-luce),
+    inset 0 1px 0 var(--incisione-luce),
+    inset 0 -1px 0 var(--incisione-ombra);
+  text-shadow:
+    0 1px 0 var(--incisione-luce),
+    0 -1px 0 var(--incisione-ombra);
 }
 .apertura-nome {
   margin-right: -0.32em;
   font: 500 26px/1 var(--f-maison);
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--inchiostro);
+  text-shadow:
+    0 1px 0 var(--incisione-luce),
+    0 -1px 0 var(--incisione-ombra);
 }
 .apertura-sotto {
   font: 500 9.5px/1 var(--f-dati);
-  letter-spacing: 0.24em;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--seppia);
-}
-.apertura.apri {
-  background-color: transparent;
-  pointer-events: none;
-}
-.apertura.apri::before {
-  opacity: 0;
-}
-.apertura.apri .sinistra {
-  transform: rotateY(-82deg);
-  opacity: 0;
-}
-.apertura.apri .destra {
-  transform: rotateY(82deg);
-  opacity: 0;
-}
-.apertura.apri .apertura-marchio {
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(1.06);
+  text-shadow: 0 1px 0 var(--incisione-luce);
 }
 
 /* la luce sul vetro: la nicchia si inclina verso il mouse, il riflesso lo segue; col dito passa una volta */
@@ -437,27 +440,13 @@
   min-width: 0;
 }
 
-/* L'ingresso (Ingresso.tsx): la vetrina chiusa dell'apertura, con un cartoncino d'avorio dal filo d'ottone per chi
-   non è entrato. Entrando, il cartoncino svanisce e le ante si aprono come all'avvio. */
+/* L'ingresso (Ingresso.tsx): la lastra di vetro smerigliato dell'apertura, con un cartoncino d'avorio dal filo
+   d'ottone per chi non è entrato. Entrando, il cartoncino svanisce e il vetro si schiarisce come all'avvio. */
 .ingresso {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: var(--parete);
-  perspective: 1600px;
   overflow: hidden;
-  transition: background-color 900ms var(--curva);
-}
-.ingresso::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  z-index: 3;
-  width: 1px;
-  background: var(--ottone);
-  transition: opacity 400ms var(--curva);
 }
 .ingresso-scorre {
   position: absolute;
@@ -491,7 +480,12 @@
 .ingresso-testa .apertura-s {
   width: 62px;
   height: 62px;
+  border-width: 1px;
+  border-color: var(--ottone);
   font-size: 34px;
+  color: var(--ottone-testo);
+  box-shadow: none;
+  text-shadow: none;
 }
 .ingresso-nome {
   margin: 4px -0.32em 0 0;
@@ -569,20 +563,12 @@
   color: var(--seppia);
   text-align: center;
 }
+.ingresso .brina {
+  position: absolute;
+  z-index: 1;
+}
 .ingresso.apri {
-  background-color: transparent;
   pointer-events: none;
-}
-.ingresso.apri::before {
-  opacity: 0;
-}
-.ingresso.apri .sinistra {
-  transform: rotateY(-82deg);
-  opacity: 0;
-}
-.ingresso.apri .destra {
-  transform: rotateY(82deg);
-  opacity: 0;
 }
 .ingresso.apri .ingresso-scorre {
   opacity: 0;
@@ -600,8 +586,7 @@
   }
   /* l'ingresso resta (è la pagina d'accesso), senza movimento: entrando sparisce e basta */
   .ingresso,
-  .ingresso *,
-  .ingresso::before {
+  .ingresso * {
     transition: none !important;
   }
 }

@@ -58,6 +58,11 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Apertura, il vetro si schiarisce** (18/12, al posto delle ante): aprendo l'app dalla schermata Home l'immagine
+  d'avvio (lastra con la S incisa) deve passare senza scatti alla lastra smerigliata, che si schiarisce dal centro su
+  Consigliami; lo stesso entrando dall'ingresso. In chiaro e in scuro (le immagini d'avvio si aggiornano solo
+  reinstallando l'app sulla Home, se iOS tiene quelle vecchie).
+
 - **Motore equilibrato di Consigliami** (su `main` dal 18/12, unione `173f3c3`): i profumi «da tutto
   l'anno» non perdono più sempre, giorno/sera conta di più, i quasi pari ruotano ogni giorno e i cinque sono diversi tra
   loro, il tono della situazione (funerale e colloquio discreti, discoteca e festa con la scia, palestra fresca anche

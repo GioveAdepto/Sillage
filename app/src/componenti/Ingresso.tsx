@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { scordaCopie, useDati } from "../dati";
 import { esci, leggiSessione } from "../accesso";
 import ModuloAccesso, { creaVetrina } from "./ModuloAccesso";
-import { segnaAperta } from "./Apertura";
+import { Lastra, segnaAperta } from "./Apertura";
+import { schiarisci } from "./Brina";
 import { useMenoMovimento, useTitolo } from "./comuni";
 
-/* L'ingresso: la prima schermata di chi non è entrato. È la vetrina chiusa dell'apertura (le due ante di
-   travertino, la schermata d'avvio dell'iPhone), con sopra un cartoncino d'avorio: si entra con l'account di
-   CheMetto, oppure ci si registra. Entrando, le ante si aprono sulla propria vetrina. Nessuna vetrina si vede da
+/* L'ingresso: la prima schermata di chi non è entrato. È la lastra di vetro smerigliato dell'apertura (la stessa
+   della schermata d'avvio dell'iPhone), con sopra un cartoncino d'avorio: si entra con l'account di CheMetto, oppure
+   ci si registra. Entrando, il cartoncino svanisce e il vetro si schiarisce sulla propria vetrina (Brina.ts). Nessuna vetrina si vede da
    qui: senza account l'app non chiede niente al ponte (dati.tsx).
 
    Copre anche chi è entrato ma il ponte non riconosce: un account nuovo senza vetrina (sceglie il nome) o un
@@ -59,11 +60,26 @@ export default function Ingresso({
     navigate(dopo, { replace: true });
     setApri(true);
   }, [pronto, apri, navigate, dopo]);
-  // le ante si aprono (1200ms), poi l'ingresso se ne va
+  // il cartoncino svanisce, il velo si alza e il vetro si schiarisce (~1,5 s), poi l'ingresso se ne va
+  const lastra = useRef<HTMLDivElement>(null);
+  const orlo = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!apri) return;
-    const t = setTimeout(onVia, riduci ? 0 : 1300);
-    return () => clearTimeout(t);
+    if (riduci) {
+      onVia();
+      return;
+    }
+    let ferma = () => {};
+    const parti = setTimeout(() => {
+      if (lastra.current) ferma = schiarisci(lastra.current, orlo.current, { fine: onVia });
+      else onVia();
+    }, 300);
+    const massimo = setTimeout(onVia, 2600);
+    return () => {
+      clearTimeout(parti);
+      clearTimeout(massimo);
+      ferma();
+    };
   }, [apri, onVia, riduci]);
 
   const usaAltro = async () => {
@@ -149,11 +165,8 @@ export default function Ingresso({
 
   return (
     <div className={"ingresso" + (apri ? " apri" : "")}>
-      <div className="anta sinistra" aria-hidden="true">
-        <i className="maniglia" />
-      </div>
-      <div className="anta destra" aria-hidden="true">
-        <i className="maniglia" />
+      <div className={"brina" + (apri ? " apri" : "")} aria-hidden="true">
+        <Lastra marchio={false} lastra={lastra} orlo={orlo} />
       </div>
       <div className="ingresso-scorre">
         <section className="ingresso-carta" aria-labelledby="t-ingresso">

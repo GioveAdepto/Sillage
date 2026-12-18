@@ -36,7 +36,7 @@ più vera, correggila subito.
   riscritta dal ponte; `data/*.json` è la copia notturna; `data/diario.enc` il diario cifrato.
 - **Gli account**: quelli di CheMetto (Supabase Auth), registrazione libera; ognuno ha collezione e diario suoi
   in D1, degli altri si vede solo la collezione. Dettagli in `ponte/LEGGIMI.md`.
-- **L'ingresso**: chi apre Sillage senza account vede solo la vetrina chiusa con «Entra con il tuo account di
+- **L'ingresso**: chi apre Sillage senza account vede solo la lastra smerigliata dell'apertura con «Entra con il tuo account di
   CheMetto» (e «Registrati»), nessuna collezione. Unica eccezione la **scheda pubblica** `#/p/<id>` (il link da
   CheMetto): i dati comuni di un profumo, mai di chi è. Dettagli in `app/LEGGIMI.md`.
 - **CheMetto**: per ogni proposta della pagina Oggi un profumo consigliato dal ponte (`azione=consiglio`, campo
@@ -75,7 +75,7 @@ sistemare dopo (consigli d'acquisto, layering, testi, prove).
 - Nessuna memoria di stato tra un'apertura e l'altra; niente promemoria; il residuo si sceglie a mano;
   niente campo «stato» sui profumi (rifiutato).
 - Deve funzionare da iPhone come app installata, anche senza rete (cache, coda locale delle scritture).
-- Le rifiniture (vetrina di apertura, boccetta che vola sul piedistallo e si guarda da vicino, View
+- Le rifiniture (il vetro che si schiarisce all'apertura, boccetta che vola sul piedistallo e si guarda da vicino, View
   Transitions, tilt) non si rompono.
 - Le prove non scrivono mai nel database vero: ponte locale o finto (`app/LEGGIMI.md`, «Prove»).
 

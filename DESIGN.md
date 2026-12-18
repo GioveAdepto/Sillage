@@ -59,7 +59,7 @@ anche nel punto più scuro di `--metallo`. Nessun colore scritto a mano nei comp
 | `.tessera`, `.classifica`, `.aste`, `.segmenti` | viste.css | tessere, classifiche, barre di Numeri |
 | `.cassetto`, `.fondale`, `.tolgo` | rifiniture.css | cassetto dei filtri, filtri attivi |
 | `.avviso`, `.aggiornamento` | diario, rifiniture.css | avvisi brevi, «versione nuova» |
-| `.ingresso`, `.ingresso-carta`, `.ingresso-cambio` | rifiniture.css | l'ingresso di chi non è entrato: le ante chiuse e un cartoncino d'avorio con doppio filo d'ottone; il bottone spento resta a filo |
+| `.ingresso`, `.ingresso-carta`, `.ingresso-cambio` | rifiniture.css | l'ingresso di chi non è entrato: la lastra smerigliata e un cartoncino d'avorio con doppio filo d'ottone; il bottone spento resta a filo |
 | `.aggiungi`, `.ag-*` | aggiungi.css | Aggiungi profumo: `.ag-passi` (cinque passi, filo d'ottone su quelli fatti, d'inchiostro su quello di ora), `.ag-rullino` (riquadro tratteggiato d'ottone per scegliere un'immagine), `.ag-campo` (etichetta incisa e riga sotto; `.dubbio` = riga **ambra** + `.ag-perche`), `.ag-righe` (le righe misurate con il valore modificabile), `.ag-scena` (piedistallo semplice), `.ag-opzione` (due scelte affiancate), `.ag-nota` (pillola da togliere), `.ag-avviso`, `.ag-in-attesa` (puntino d'ottone che pulsa: aspetta la rete) |
 | `.gettone`, `.med`, `.striscia-accordi`, `.gemma-acc` | materiali.css | note col medaglione della famiglia, colori degli accordi (vedi «Note, accordi e luce») |
 | (i materiali) | materiali.css | si carica per ultimo e dà spessore ai pezzi qui sopra: vedi «Materiali» |
@@ -105,13 +105,17 @@ Scelti dall'utente il 27/11/2026, fra tre idee in anteprima.
 
 ## Movimento
 
-- Curva `--curva` cubic-bezier(.22,1,.36,1); durate 250ms (colori), 450–900ms (barre, boccette), 1200ms (ante).
+- Curva `--curva` cubic-bezier(.22,1,.36,1); durate 250ms (colori), 450–900ms (barre, boccette), 1150ms (il vetro che si schiarisce).
 - Le boccette si posano sulla mensola alla prima apertura (`posa`, a cascata); le barre si allungano (`misura`).
 - Teca → scheda: View Transition della boccetta (`boccetta-ID`); nella scheda la boccetta ondeggia (`in-mano`),
   toccata si guarda da vicino (`.esame`).
-- Vetrina d'apertura: due ante di travertino che ruotano verso l'esterno (`.apertura`); la schermata d'avvio
-  dell'iPhone è la stessa vetrina chiusa. Per chi non è entrato le ante restano chiuse sotto il cartoncino
-  d'ingresso (`.ingresso`) e si aprono quando entra; con «meno movimento» l'ingresso resta, senza animazione.
+- Apertura, «il vetro si schiarisce» (18/12, al posto delle ante di travertino): una lastra di vetro smerigliato
+  vero (`.brina`, `backdrop-filter` + grana `--smeriglio`, luce sulla lastra) con la S di Sillage incisa
+  (`--incisione*`). Il velo opaco (`.brina-velo`, uguale alla schermata d'avvio dell'iPhone) si alza quando la
+  collezione è pronta, passa un riflesso (`.brina-lampo`) e il vetro si schiarisce dal centro con un bordo
+  irregolare e un velo d'acqua che si ritira (`.brina-orlo`; la maschera la disegna `Brina.ts`). Niente
+  `mix-blend-mode` dentro la lastra: spegne lo sfocato. Per chi non è entrato la lastra resta sotto il cartoncino
+  d'ingresso (`.ingresso`) e si schiarisce quando entra; con «meno movimento» l'ingresso resta, senza animazione.
 - Luce sul vetro: col mouse la nicchia si inclina (`--rx`, `--ry`) e un riflesso la segue; col dito un riflesso
   passa una volta (`.riflesso.passa`), senza toccare lo scorrimento.
 - La luce che passa sulla pillola appena scelta (`lucida`, 900ms) e il bottone che scende di 1px quando si preme.
