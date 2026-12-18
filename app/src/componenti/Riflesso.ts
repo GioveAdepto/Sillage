@@ -5,8 +5,11 @@ import { useEffect, type RefObject } from "react";
    faretto, col giroscopio del telefono o col mouse. A riposo, dopo due secondi e mezzo, tornano al centro.
    Variabili sull'elemento: --gx, --gy (dove sta la luce, in %), --rl, --rr (bordo sinistro e destro acceso, 0–1),
    --sx (l'ombra si sposta appena, px).
-   Il giroscopio: iOS lo dà solo dopo un tocco e un permesso; si chiede al primo tocco sulla scena, una volta per
-   apertura dell'app (nessuna memoria tra un'apertura e l'altra, regola dell'utente). Android lo dà senza chiedere. */
+   Il giroscopio: iOS lo dà solo dopo un permesso chiesto dentro un tocco «completo» (click o fine del tocco: un
+   pointerdown non vale, ed era per questo che prima non chiedeva niente). Si chiede al primo tocco in qualunque punto
+   della pagina dove c'è una boccetta, una volta per apertura dell'app (nessuna memoria tra un'apertura e l'altra,
+   regola dell'utente); se iOS rifiuta la richiesta perché non era un tocco valido, si riprova al tocco dopo.
+   Android lo dà senza chiedere. */
 const T = { x: 0, y: 0, tx: 0, ty: 0, ultimo: -1e9, g0: null as number | null, b0: 0, giro: false };
 let ascolto = false,
   chiesto = false;
@@ -40,8 +43,12 @@ export function chiediGiroscopio() {
   chiesto = true;
   if (typeof D.requestPermission === "function")
     D.requestPermission()
-      .then((r) => r === "granted" && ascolta())
-      .catch(() => {});
+      .then((r) => {
+        if (r === "granted") ascolta();
+      })
+      .catch(() => {
+        chiesto = false; // non era un tocco valido: si riprova al prossimo
+      });
   else ascolta();
 }
 
@@ -52,6 +59,13 @@ export function useRiflesso(rif: RefObject<HTMLElement | null>, attivo: boolean)
     // senza permesso da chiedere (Android, computer) si ascolta subito
     const D = (typeof DeviceOrientationEvent !== "undefined" ? DeviceOrientationEvent : null) as ConPermesso | null;
     if (D && typeof D.requestPermission !== "function") ascolta();
+    // su iOS: il primo tocco completo in qualunque punto chiede il permesso
+    const tocco = () => chiediGiroscopio();
+    const chiede = !!D && typeof D.requestPermission === "function" && !ascolto && !chiesto;
+    if (chiede) {
+      addEventListener("click", tocco, true);
+      addEventListener("touchend", tocco, true);
+    }
     const mouse = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || T.giro) return;
       const r = el.getBoundingClientRect();
@@ -82,6 +96,8 @@ export function useRiflesso(rif: RefObject<HTMLElement | null>, attivo: boolean)
     return () => {
       cancelAnimationFrame(giro);
       removeEventListener("pointermove", mouse);
+      removeEventListener("click", tocco, true);
+      removeEventListener("touchend", tocco, true);
     };
   }, [rif, attivo]);
 }
