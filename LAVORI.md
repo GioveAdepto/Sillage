@@ -77,7 +77,7 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
   giusta. `sincronizza` fatto dall'utente il 18/12.
 - **Boutique di vetro, tappe 3–9** (pubblicata il 17/12): Consigliami apre col consiglio sul piedistallo di vetro (numero
   inciso) e «Perché proprio lui»; il vapore sale lento ai lati della boccetta e il dito lo smuove (fluido e batteria);
-  toccando la scena iOS chiede il giroscopio, poi inclinando il telefono il riflesso scorre sul vetro (la boccetta resta
+  al primo tocco (dal 18/12 in qualunque punto della pagina: prima non chiedeva perché iOS non accetta la richiesta all'inizio del tocco) iOS chiede il giroscopio, poi inclinando il telefono il riflesso scorre sul vetro (la boccetta resta
   ferma); nella scheda il dito di lato porta al profumo prima o dopo, tirata giù la scheda si chiude; accordi a ghiera,
   stagioni a fiale; il «+» d'ottone in Collezione apre Aggiungi profumo; la luce cambia tra mattina, pomeriggio, sera,
   notte e con la pioggia.

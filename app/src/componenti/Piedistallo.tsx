@@ -6,7 +6,7 @@ import { Boccetta, useMenoMovimento } from "./comuni";
 import { IconaX } from "./Icone";
 import Vapore from "./Vapore";
 import { rgbDi } from "./Aura";
-import { chiediGiroscopio, useRiflesso } from "./Riflesso";
+import { useRiflesso } from "./Riflesso";
 
 /** La scena: binario di luce, faretto, fascio, il vapore ai lati, il piedistallo di vetro col numero di catalogo
     inciso, la boccetta e la sua ombra (Boutique di vetro, DESIGN.md).
@@ -52,7 +52,6 @@ export default function Piedistallo({
     <div
       ref={scena}
       className={"scena" + (inVolo ? " in-volo" : "") + (inMano ? " in-mano" : "")}
-      onPointerDown={chiediGiroscopio}
     >
       <span className="alone" />
       <span className="fascio" />
