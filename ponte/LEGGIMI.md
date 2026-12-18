@@ -227,8 +227,11 @@ nel diario di Sillage («Oggi ho messo»). **CheMetto non deve dipendere da Sill
   `consigli` (id, marca, nome, foto, `pro`, `contro` che dicono che cosa non torna con l'occasione, `punteggio`).
   Sceglierla in CheMetto scrive «Oggi ho messo» come per il profumo principale.
 - **Il punteggio** è `candidati` di `app/src/consiglio.ts`, lo stesso di Consigliami (`ponte/outfit.ts`, impacchettato da
-  Cloudflare). Le situazioni di CheMetto diventano occasioni di Sillage (`DA_CHEMETTO`: lavoro → ufficio, elegante →
-  formale, ristorante e appuntamento → appuntamento, sport e trekking → palestra, il resto → quotidiano); di sera
+  Cloudflare). Le situazioni di CheMetto diventano occasioni di Sillage con un solo elenco, quello di «Dove vai?» in Consigliami
+  (`app/src/situazioni.ts`, le 29 situazioni di CheMetto più «In casa» e «Festività»; `DA_CHEMETTO` ne è la forma per il
+  ponte. Dal 18/12: lavoro, riunione, conferenza, colloquio → ufficio; elegante, cerimonie, teatro, cena elegante e cena
+  di lavoro → formale; ristorante e appuntamento → appuntamento; compleanno, festa, discoteca → festività; sport e
+  trekking → palestra; il resto → quotidiano); di sera
   si parte dalle 19, domani all'ora dell'occasione, come in Consigliami. Il meteo lo prende il ponte da Open-Meteo
   (al più 1,5 secondi, se no vale il calendario).
 - **L'abbinamento**: i colori dei capi diventano toni (scuri e caldi, scuri, chiari e caldi, pastello, chiari,

@@ -289,9 +289,74 @@ body {
 .consigliami .scelta {
   margin-top: 6px;
 }
-/* «Quando» in cima alla pagina (scelta dell'utente del 17/12) */
-.consigliami .cons-quando {
-  margin: 0 0 18px;
+/* in cima: «Quando» e «Dove vai?», una riga ciascuna (scelta dell'utente del 18/12): se non ci stanno scorrono di lato,
+   così il consiglio resta in vista */
+.cons-scelte {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.chips.riga-unica {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--margine));
+  padding: 2px var(--margine);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.chips.riga-unica::-webkit-scrollbar {
+  display: none;
+}
+.chips.riga-unica .chip {
+  flex: none;
+  white-space: nowrap;
+}
+@media (min-width: 960px) {
+  /* a schermo largo ci stanno: vanno a capo invece di scorrere */
+  .chips.riga-unica {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+}
+/* la data più piccola: il consiglio sale */
+.consigliami .cons-testa h1 {
+  font-size: 30px;
+}
+.chip-calendario {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.chip-calendario .icona-calendario {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+/* il campo data copre la pillola: toccandola si apre il calendario del telefono */
+.chip-calendario input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  cursor: pointer;
+}
+.chip-calendario.scelto {
+  border-color: var(--ottone-scuro);
+  background: var(--metallo);
+  color: var(--su-ottone);
+  font-weight: 500;
+  text-shadow: 0 1px 0 var(--incisione);
+}
+.dove-vai .chips {
+  flex-wrap: wrap;
 }
 .scelta-testa .targa {
   flex: none;
