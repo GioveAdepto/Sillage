@@ -403,6 +403,10 @@ body {
 .scheda {
   will-change: transform;
 }
+/* mentre la scheda si sposta col dito la pagina non deve allargarsi di lato */
+.foglio {
+  overflow-x: clip;
+}
 /* gli accordi a ghiera */
 .ghiera {
   display: block;

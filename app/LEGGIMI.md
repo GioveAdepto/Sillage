@@ -363,6 +363,8 @@ ponte e dell'app di prima, la build come la fa Cloudflare, i quattro confronti q
 cartoline sintetiche, poi tre giri in Chromium col ponte finto (`prove/server-finto.mjs`, nessuna richiesta al
 ponte pubblicato né ad Anthropic):
 
+- `prove/prova-gesti.mjs`: i gesti della scheda con tocchi veri (iPhone emulato): di lato il profumo dopo, e la scheda
+  nuova al suo posto (il 18/12 restava spostata di lato); in giù si chiude.
 - `prove/prova-nuova.mjs`: l'ingresso senza account (dice CheMetto, offre «Registrati», nessuna vetrina dietro,
   nessuna richiesta al ponte), la scheda pubblica senza account (solo dati comuni, senza credenziali, «Entra» con il
   ritorno, un numero che non c'è), con una chiave che il ponte non riconosce (ancora l'ingresso, nessuna copia); poi, con
@@ -380,6 +382,7 @@ cd app
 VITE_PONTE=http://127.0.0.1:8800/api VITE_LETTORE=finto npm run build
 cd ..
 node prove/prova-nuova.mjs
+node prove/prova-gesti.mjs
 node prove/prova-passaggio.mjs
 ```
 

@@ -57,14 +57,24 @@ export function useGesti(zona: RefObject<HTMLElement | null>, mobile: RefObject<
         m.style.transform = `translateY(${d.dy * 0.6}px) scale(${1 - Math.min(d.dy, 500) / 2400})`;
       }
     };
+    const pulisci = () => {
+      m.style.transform = "";
+      m.style.opacity = "";
+    };
     const esci = (verso: string, poi: () => void) => {
-      if (riduci) return poi();
+      if (riduci) {
+        pulisci();
+        return poi();
+      }
       const a = m.animate([{ transform: m.style.transform, opacity: m.style.opacity || "1" }, { transform: verso, opacity: 0 }], {
         duration: 260,
         easing: "cubic-bezier(0.4, 0, 1, 1)",
         fill: "forwards"
       });
       a.onfinish = () => {
+        // la scheda resta la stessa (cambia solo il profumo): lo spostamento del dito va tolto, se no la pagina nuova
+        // resta spostata di lato, mezza fuori dallo schermo
+        pulisci();
         poi();
         a.cancel();
       };
