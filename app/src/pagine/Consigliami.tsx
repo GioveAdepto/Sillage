@@ -5,7 +5,7 @@ import { useDati } from "../dati";
 import { useMeteo } from "../meteo-contesto";
 import { adesso, concPerEsteso, eCampione, nr } from "../profumo";
 import { CIELI, finestraMeteo, piovosa, type Finestra, type OraMeteo } from "../meteo";
-import { ORA_PER_OCCASIONE, candidati, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
+import { ORA_PER_OCCASIONE, candidati, delGiorno, semeDi, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
 import Piedistallo from "../componenti/Piedistallo";
 import { GRUPPI, SITUAZIONI, SITUAZIONE_DI_OCCASIONE, VELOCI, situazioneDi } from "../situazioni";
 import { IconaX } from "../componenti/Icone";
@@ -90,12 +90,15 @@ export default function Consigliami() {
     const da = inizioPer(quando, occ);
     // il diario aggiunge solo una frase ai campioni mai indossati: il punteggio non cambia
     const maiIndossato = (id: number) => diario.giorniDa(id) === null;
-    const lista = dati ? candidati(dati.profumi, occ, quando, { meteo, maiIndossato }) : [];
+    // il motore equilibrato: il tono della situazione nel punteggio, e i cinque del giorno (quasi pari a rotazione con
+    // la data, diversi tra loro): lo stesso seme di CheMetto (ponte/outfit.ts), così le due app dicono la stessa cosa
+    const tono = sit.tono ?? null;
+    const lista = dati ? delGiorno(candidati(dati.profumi, occ, quando, { meteo, maiIndossato, tono }), semeDi(da, occ, tono)) : [];
     // «Senza filtri»: il migliore di stagione che non guarda occasione e giorno/sera, fuori dai cinque già mostrati
-    const libero = dati && lista.length ? senzaFiltri(dati.profumi, occ, quando, { meteo }, lista.slice(0, 5).map((c) => c.p.id))[0] ?? null : null;
+    const libero = dati && lista.length ? senzaFiltri(dati.profumi, occ, quando, { meteo, tono }, lista.slice(0, 5).map((c) => c.p.id))[0] ?? null : null;
     return { lista, libero, da, a: adesso(da, meteo) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dati, occ, q, giorno?.iso, meteo, ora, versione]);
+  }, [dati, occ, sit.value, q, giorno?.iso, meteo, ora, versione]);
 
   useAura(lista[0]?.p);
   if (!dati)

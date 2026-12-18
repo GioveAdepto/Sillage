@@ -6,7 +6,7 @@ import { useMeteo } from "../meteo-contesto";
 import { useDiario, useSegna } from "../diario/uso";
 import { MAX_GIORNO, oggiISO, ruoloStrato, type Voce } from "../diario/coda";
 import { NOME_OCC, SceltaUso, LoMetto, testoUso } from "../diario/pezzi";
-import { OCCASIONI, ORA_PER_OCCASIONE, candidati, maiuscola, type Candidato, type Occasione } from "../consiglio";
+import { OCCASIONI, ORA_PER_OCCASIONE, candidati, delGiorno, semeDi, maiuscola, type Candidato, type Occasione } from "../consiglio";
 import { finestraMeteo, piovosa, type Finestra } from "../meteo";
 import { eCampione } from "../profumo";
 import { Boccetta, useTitolo } from "../componenti/comuni";
@@ -635,7 +635,8 @@ function Settimana({ perGiorno }: { perGiorno: Map<string, Voce[]> }) {
       (perGiorno.get(oggiISO(d)) || []).forEach((v) => usati.add(+v.id));
     }
     const scegli = (occ: Occasione, quando: Date) => {
-      const c = candidati(profumi, occ, quando, { meteo });
+      // i cinque del giorno, come in Consigliami (motore equilibrato): giorni diversi, consigli diversi
+      const c = delGiorno(candidati(profumi, occ, quando, { meteo }), semeDi(quando, occ));
       const x = c.find((y) => !usati.has(y.p.id) && y.s > c[0].s - 4) || c[0]; // un'alternativa, ma non una cattiva
       if (x) usati.add(x.p.id);
       return x || null;

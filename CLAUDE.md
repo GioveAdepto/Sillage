@@ -69,7 +69,8 @@ sistemare dopo (consigli d'acquisto, layering, testi, prove).
 
 - Consigliami: prima la stagione (voti per stagione di Fragrantica, calendario e meteo orario
   Open-Meteo), poi l'occasione, poi giorno/sera. Diario e voti personali non entrano nel punteggio.
-  Ogni modifica al punteggio si verifica con un prima/dopo.
+  Dal 18/12 il «motore equilibrato» (tono della situazione, quasi pari a rotazione con la data, cinque diversi):
+  `app/LEGGIMI.md`. Ogni modifica al punteggio si verifica con un prima/dopo (`motore-equilibrato.mjs`).
 - Saltando a un profumo da un'altra sezione, la scheda resta chiusa, ancorata e illuminata.
 - Nessuna memoria di stato tra un'apertura e l'altra; niente promemoria; il residuo si sceglie a mano;
   niente campo «stato» sui profumi (rifiutato).

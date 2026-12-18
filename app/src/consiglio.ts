@@ -1,16 +1,23 @@
 import type { Profumo } from "./tipi";
-import { STAGIONI, adesso, eCampione, pesoAccordo, voto, type NomeStagione } from "./profumo";
+import { STAGIONI, adesso, eCampione, oggiISO, pesoAccordo, somiglianza, voto, type NomeStagione } from "./profumo";
 import { finestraMeteo, piove, type Finestra, type Meteo } from "./meteo";
 
-/* Consigliami: il punteggio di js/consigliami.js (candidatiOggi e i suoi aiutanti), riscritto riga per riga.
+/* Consigliami: il punteggio di js/consigliami.js (candidatiOggi e i suoi aiutanti), riscritto riga per riga, e dal
+   18/12 il «motore equilibrato» (scelta dell'utente, analisi nel doc di Consigliami): la stagione guarda anche il picco
+   del profumo (un «tutto l'anno» non prende più zero), giorno/sera conta il doppio, il tono della situazione (sobrio,
+   energico, sport) e, in delGiorno, i quasi pari a rotazione con la data e cinque diversi tra loro.
    Le regole (scelte dell'utente): prima la stagione, poi l'occasione, poi giorno o sera. Il diario e i voti
    personali non entrano nel punteggio; a parità decide il rating di Fragrantica. L'ufficio non esclude: dosa.
-   Boccette e campioni insieme. Ogni modifica si verifica con strumenti/prima-dopo.mjs.
+   Nessuna memoria: la rotazione dipende solo dalla data. Boccette e campioni insieme.
+   `classico: true` rifà il punteggio di prima: lo usa strumenti/prima-dopo.mjs (confronto con l'app di prima) ed è la
+   via di ritorno. Il prima/dopo del motore nuovo è strumenti/motore-equilibrato.mjs.
    Lo usa anche il ponte per CheMetto (ponte/outfit.ts, prova: strumenti/prova-outfit.mjs).
    Niente React qui dentro: lo script del prima/dopo lo carica in Node. */
 
 export type Occasione = "ufficio" | "quotidiano" | "appuntamento" | "formale" | "casa" | "festivita" | "palestra";
 export type Quando = "oggi" | "stasera" | "domani";
+/** Il tono di una situazione (situazioni.ts): sobrio (funerale, colloquio…), energico (discoteca, festa…), sport. */
+export type Tono = "sobrio" | "energico" | "sport";
 
 export const OCCASIONI: [Occasione, string][] = [
   ["ufficio", "Ufficio"],
@@ -204,8 +211,12 @@ export interface Candidato {
   f: Finestra | null;
   pro: string[];
   contro: string[];
+  /** il punteggio del giorno (delGiorno): s più il giro della rotazione, meno la somiglianza con chi è già tra i
+      cinque, mai più alto di quello di chi sta sopra. Solo per ordinare; manca fuori da delGiorno. */
+  r?: number;
   /** un consiglio da mandare anche se non è il primo (CheMetto, ponte/outfit.ts): punteggio sopra zero, non fuori
-      stagione, in ufficio non da «1 spray sotto i vestiti», non un denso col caldo umido. Non cambia il punteggio. */
+      stagione, in ufficio non da «1 spray sotto i vestiti», non un denso col caldo umido, non molto vistoso dove serve
+      discrezione (tono sobrio). Non cambia il punteggio. */
   valido: boolean;
 }
 
@@ -216,6 +227,10 @@ export interface Opzioni {
   maiIndossato?: (id: number) => boolean;
   /** «Senza filtri» (vedi senzaFiltri): occasione e giorno/sera non contano e non escludono, ma lo si dice nei contro. */
   senzaFiltri?: boolean;
+  /** il tono della situazione scelta («Dove vai?» o la situazione di CheMetto) */
+  tono?: Tono | null;
+  /** il punteggio di prima del motore equilibrato (prima/dopo con l'app di prima, via di ritorno) */
+  classico?: boolean;
 }
 
 /** Ha i voti di stagione di Fragrantica? (Un profumo appena aggiunto a mano può non averli.) */
@@ -225,6 +240,8 @@ export const haStagioni = (p: Profumo) =>
 /** Tutti i profumi adatti all'occasione, in ordine: il primo è la scelta. */
 export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | Date, opz: Opzioni = {}): Candidato[] {
   const meteo = opz.meteo ?? null;
+  const nuovo = !opz.classico,
+    tono = nuovo ? opz.tono ?? null : null;
   const da = inizioPer(quando, occ),
     mo = adesso(da, meteo).momento;
   return profumi
@@ -271,20 +288,27 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
       const q = quoteStagioni(p),
         sm = stagioneDelMomento(da, f);
       const S = STAGIONI.reduce((a, k) => a + sm.w[k] * q[k], 0);
-      s += 24 * (S - 0.25);
+      // il motore equilibrato: metà quanto è uno specialista della stagione di oggi (come prima), metà quanto oggi è
+      // vicino al suo picco. Un profumo con voti alla pari prende un punteggio medio in ogni mese invece di zero;
+      // uno fuori stagione resta in fondo. Per lo sport la stagione pesa metà (si suda, si sta al chiuso).
+      const picco = Math.max(...STAGIONI.map((k) => q[k])) || 0.25,
+        vicino = S / picco;
+      s += nuovo ? (tono === "sport" ? 0.5 : 1) * (12 * (S - 0.25) + 5 * (vicino - 0.6)) : 24 * (S - 0.25);
       const suaTop = STAGIONI.reduce((a, k) => (q[k] > q[a] ? k : a)),
         oraTop = STAGIONI.reduce((a, k) => (sm.w[k] > sm.w[a] ? k : a));
       const clima = sm.T !== null && f ? `con ${f.min === f.max ? f.media : f.min + "–" + f.max}° percepiti` : `in ${oraTop}`;
       const quandoSi = (k: string) => (k === "estate" || k === "inverno" ? "d'" : "in ") + k;
       if (S >= 0.3) pro.push(`${clima} è di stagione: su Fragrantica lo portano soprattutto ${quandoSi(suaTop)} (${Math.round(q[suaTop] * 100)}%)`);
-      else if (S < 0.2) {
+      else if (nuovo && picco < 0.32 && vicino >= 0.85) pro.push("lo portano in tutte le stagioni: va bene anche oggi");
+      else if (S < 0.2 && tono !== "sport") {
         valido = false;
         contro.push(`${clima} è fuori stagione: su Fragrantica lo portano soprattutto ${quandoSi(suaTop)} (${Math.round(q[suaTop] * 100)}%)`);
       }
       // giorno o sera: conta, ma meno (da -1,5 a +1,5)
       const gp = (p.giornoPct ?? 50) / 100,
         dn = mo === "giorno" ? gp - 0.5 : 0.5 - gp;
-      if (!opz.senzaFiltri) s += 3 * dn;
+      // il motore equilibrato la fa contare il doppio: i tuoi profumi stanno tra il 28% e il 72% di giorno
+      if (!opz.senzaFiltri) s += (nuovo ? 6 : 3) * dn;
       if (dn >= 0.15) pro.push(mo === "giorno" ? `è da giorno (${Math.round(gp * 100)}% dei voti)` : `è da sera (${Math.round((1 - gp) * 100)}% dei voti)`);
       else if (dn <= -0.15)
         contro.push(mo === "giorno" ? `è più da sera (${Math.round((1 - gp) * 100)}% dei voti)` : `è più da giorno (${Math.round(gp * 100)}% dei voti)`);
@@ -292,6 +316,30 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
       if (mt.contro) contro.push(mt.contro);
       // un campione mai indossato è un'occasione per provarlo: lo si dice, ma la classifica non cambia
       if (eCampione(p) && opz.maiIndossato?.(p.id)) pro.push(`è un campione${p.formatoMl ? ` da ${p.formatoMl} ml` : ""}: buona occasione per provarlo`);
+      // il tono della situazione, sui raggi degli accordi (profiloAccordi) e sulla scia
+      if (tono) {
+        const qa = profiloAccordi(p),
+          enorme = p.sillage === "Enorme";
+        if (tono === "sobrio") {
+          // funerale, colloquio, riunione: meno dolci, fumosi, speziati e scie enormi; iris e legni aiutano
+          const meno = 6 * (qa.dolce + qa.fumo) + 3 * qa.spezia + (enorme ? 1.5 : 0) - 1.5 * (qa.cipria + qa.bosco);
+          if (meno > 0.8) {
+            s -= meno;
+            // molto vistoso: resta in classifica, ma CheMetto non lo manda come alternativa
+            if (meno > 2) valido = false;
+            contro.push("vistoso per l'occasione: meglio qualcosa di più discreto");
+          } else if (meno < 0) pro.push("discreto, giusto per l'occasione");
+        } else if (tono === "energico") {
+          const piu = (enorme || p.sillage === "Forte" ? 0.7 : 0) + 1.5 * (qa.dolce + qa.agrume);
+          s += piu;
+          if (piu > 1) pro.push("ha la scia giusta per una festa");
+        } else {
+          const piu = 3 * (qa.acqua + qa.agrume) - 3 * (qa.dolce + qa.fumo);
+          s += piu;
+          if (piu > 1) pro.push("fresco: giusto per fare sport");
+          else if (piu < -1) contro.push("denso per fare sport");
+        }
+      }
       s += ((p.rating || 3.9) - 3.9) * 1.5;
       if ((p.rating ?? 0) >= 4.3) pro.push(`è tra i più amati su Fragrantica (★ ${voto(p.rating!)})`);
       if ((p.longevita ?? 0) >= 9 && (occ === "appuntamento" || occ === "festivita" || occ === "formale"))
@@ -309,4 +357,39 @@ export const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
     fuori stagione, non un denso col caldo umido), mai quelli in `escludi` (il primo consiglio). */
 export function senzaFiltri(profumi: Profumo[], occ: Occasione, quando: Quando | Date, opz: Opzioni = {}, escludi: number[] = []) {
   return candidati(profumi, occ, quando, { ...opz, senzaFiltri: true }).filter((c) => c.valido && !escludi.includes(c.p.id));
+}
+
+/* ── i cinque del giorno (motore equilibrato) ──────────────────────────────
+   La classifica di candidati è fissa: a parità di giorno, occasione e meteo vincerebbero sempre gli stessi, anche fra
+   profumi a pochi decimi. delGiorno la riordina in testa: chi sta entro FASCIA dal quinto riceve un piccolo giro che
+   dipende solo dal seme (la data e la situazione: stesso giorno, stessa classifica, in Sillage e in CheMetto), e chi
+   somiglia a uno già scelto (somiglianza, la stessa di «Simili») perde un po'. Chi è davanti di molto resta primo.
+   Niente memoria, niente diario. Gli altri restano dopo, nell'ordine di candidati. */
+export const FASCIA = 0.8;
+const DIVERSI = 1.2;
+const giro = (t: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < t.length; i++) {
+    h ^= t.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 1000) / 1000;
+};
+/** Il seme della rotazione: il giorno in cui il profumo starà sulla pelle, l'occasione e il tono. */
+export const semeDi = (da: Date, occ: Occasione, tono?: Tono | null) => `${oggiISO(da)}:${occ}:${tono ?? ""}`;
+export function delGiorno(lista: Candidato[], seme: string, quanti = 5): Candidato[] {
+  if (lista.length <= 1) return lista;
+  const soglia = lista[Math.min(quanti, lista.length) - 1].s - FASCIA;
+  const gara = lista.filter((c) => c.s > 0 && c.s >= soglia).map((c) => ({ c, v: c.s + FASCIA * giro(`${seme}:${c.p.id}`), w: 0 }));
+  const scelti: typeof gara = [];
+  while (scelti.length < quanti && gara.length) {
+    gara.forEach((x) => (x.w = x.v - (scelti.length ? DIVERSI * Math.max(...scelti.map((y) => somiglianza(x.c.p, y.c.p))) : 0)));
+    gara.sort((a, b) => b.w - a.w);
+    scelti.push(gara.shift()!);
+  }
+  // r non sale mai scendendo la lista: chi ordina per r (il pari merito con l'outfit in CheMetto) trova lo stesso ordine
+  let ultimo = Infinity;
+  return [...scelti.map((x) => ({ c: x.c, w: x.w })), ...lista.filter((c) => !scelti.some((x) => x.c === c)).map((c) => ({ c, w: c.s }))].map(
+    ({ c, w }) => ({ ...c, r: (ultimo = Math.min(ultimo, w)) })
+  );
 }

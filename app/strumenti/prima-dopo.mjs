@@ -7,7 +7,8 @@
 
    Casi: 4 date in stagioni diverse × mattina e sera × tutte e 7 le occasioni × oggi/domani × con e senza
    meteo. Per ogni caso confronta l'ordine, il punteggio e i motivi di ogni profumo. Esce con codice 1 se
-   trova una differenza non dichiarata. Differenze volute (dichiarate qui sotto, VOLUTE):
+   trova una differenza non dichiarata. Dal 18/12 confronta il punteggio classico (`classico: true`): il motore
+   equilibrato è voluto diverso, e il suo prima/dopo è strumenti/motore-equilibrato.mjs. Differenze volute (dichiarate qui sotto, VOLUTE):
    - il voto nei motivi si scrive con la virgola («★ 4,3») come nel resto della nuova app; prima «★ 4.3». */
 import { readFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -148,14 +149,14 @@ const dopo = (occ, quando, meteo) => {
   try {
     return {
       probabile: nuovo.occasioneProbabile(quando, meteo),
-      lista: nuovo.candidati(profumi, occ, quando, { meteo, maiIndossato: () => true }).map((c) => ({
+      lista: nuovo.candidati(profumi, occ, quando, { meteo, maiIndossato: () => true, classico: true }).map((c) => ({
         id: c.p.id,
         s: c.s,
         pro: c.pro.map(normalizza),
         contro: c.contro.map(normalizza)
       })),
       osare: (() => {
-        const c = nuovo.candidati(profumi, occ, quando, { meteo })[0];
+        const c = nuovo.candidati(profumi, occ, quando, { meteo, classico: true })[0];
         const r = c && nuovo.ricettaPer(c.p, occ, quando, layering, perId, meteo);
         return r ? { i: r.i, altro: r.altro ? r.altro.id : null } : null;
       })()

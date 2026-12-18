@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 17 dicembre 2026.
+Ultimo aggiornamento: 18 dicembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -57,6 +57,13 @@ resta anche in Altro; il permesso del giroscopio su iOS si chiede al primo tocco
 per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 17/12, `28bf586`).
 
 ## Da provare dall'iPhone (l'utente)
+
+- **Motore equilibrato di Consigliami** (branch `motore-equilibrato`, 18/12, non ancora su `main`): i profumi «da tutto
+  l'anno» non perdono più sempre, giorno/sera conta di più, i quasi pari ruotano ogni giorno e i cinque sono diversi tra
+  loro, il tono della situazione (funerale e colloquio discreti, discoteca e festa con la scia, palestra fresca anche
+  d'inverno). Da guardare: Consigliami in giorni diversi, «Dove vai?» Funerale/Palestra/Discoteca, e che CheMetto dia
+  gli stessi consigli di Consigliami per la stessa situazione. Analisi e numeri nel doc «Consigliami: analisi delle
+  occasioni». Dopo l'unione: `azione=sincronizza` deve rispondere `ok` (tocca il ponte).
 
 - **Boutique di vetro, tappa 1** (pubblicata il 17/12): Scheda e Consigliami hanno dietro la luce colorata del profumo; carte,
   lastre di Altro, cassetto dei filtri e avvisi sono di vetro smerigliato. In chiaro e in scuro, e fluide nello scorrere.

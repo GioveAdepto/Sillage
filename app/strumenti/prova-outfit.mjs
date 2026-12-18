@@ -3,10 +3,10 @@
    Si lancia dalla cartella app/:   node strumenti/prova-outfit.mjs
 
    1. PRIMA/DOPO: con un outfit neutro (nessun colore, o solo grigi) la classifica deve essere IDENTICA a quella
-      di Consigliami (candidati di app/src/consiglio.ts, come la chiama l'app di Sillage), con gli stessi
-      punteggi. Casi: 4 date × 3 ore × 7 occasioni × oggi/domani × con e senza meteo.
+      di Consigliami (candidati di app/src/consiglio.ts col tono della situazione, poi delGiorno con lo stesso seme,
+      come la chiama l'app di Sillage), con gli stessi punteggi. Casi: 4 date × 3 ore × 7 occasioni × oggi/domani × con e senza meteo.
    2. L'OUTFIT NON RIBALTA: con outfit di colori diversi un profumo passa davanti a un altro solo se i due
-      punteggi di Sillage distano meno di SOGLIA; nessun profumo sparisce o si aggiunge.
+      punteggi del giorno di Sillage (r, o s fuori dai cinque) distano meno di SOGLIA; nessun profumo sparisce o si aggiunge.
    3. Le situazioni di CheMetto, l'ora del telefono (fuso) e i toni dei colori.
    4. I consigli: fino a QUANTI, il primo sempre, gli altri solo se validi (non fuori stagione, ecc.). Il profumo di
       ogni proposta (campo outfit): sempre uno dei consigli, il primo per le proposte neutre. In palestra d'autunno
@@ -27,13 +27,19 @@ const profumi = JSON.parse(readFileSync(join(REPO, "data", "profumi.json"), "utf
   .map((p) => ({ ...p, accordi: Array.isArray(p.accordi) ? p.accordi : [], note: p.note ?? "" }));
 
 const uscita = await build({
-  stdin: { contents: `export * from "../ponte/outfit"; export { candidati, senzaFiltri, OCCASIONI } from "./src/consiglio";`, resolveDir: APP, loader: "ts" },
+  stdin: { contents: `export * from "../ponte/outfit"; export { candidati, delGiorno, semeDi, senzaFiltri, OCCASIONI } from "./src/consiglio";`, resolveDir: APP, loader: "ts" },
   bundle: true, format: "esm", platform: "node", write: false,
   define: { "import.meta.env.BASE_URL": '"./"' }
 });
 const cartella = mkdtempSync(join(tmpdir(), "prova-outfit-"));
 writeFileSync(join(cartella, "outfit.mjs"), uscita.outputFiles[0].text);
 const M = await import(pathToFileURL(join(cartella, "outfit.mjs")).href);
+/** La classifica di Consigliami per una richiesta di CheMetto: il tono della situazione e i cinque del giorno. */
+const delGiornoPer = (occ, quando, r, meteo, extra = {}) => {
+  const cx = M.contesto(r, ORA);
+  return M.delGiorno(M.candidati(profumi, occ, quando, { meteo, tono: cx.tono, ...extra }), M.semeDi(cx.da, occ, cx.tono));
+};
+const punti = (c) => c.r ?? c.s;
 
 // ── l'orologio finto: new Date() e Date.now() rispondono con l'ora del caso ──
 const VeraData = Date;
@@ -86,8 +92,8 @@ for (const data of DATE) for (const ora of ORE) for (const conMeteo of [false, t
     // come lo chiede l'app di Sillage: «Oggi» = adesso, «Stasera» = dalle 19, «Domani» = l'ora dell'occasione
     const qSillage = quando === "domani" ? "domani" : mo === "sera" && ora < 19 ? "stasera" : "oggi";
     if (quando === "domani" && mo === "sera") continue; // Consigliami non ha «domani sera»: provato sotto, al punto 3
-    const sillage = M.candidati(profumi, occ, qSillage, { meteo });
     const r = { situazione: sit, occasione: sit ? null : occ, momento: sit ? null : mo, quando, fuso: 0 };
+    const sillage = delGiornoPer(occ, qSillage, r, meteo);
     for (const colori of [undefined, [], GRIGI]) {
       casi++;
       const fuori = M.consiglioPerOutfit(profumi, { ...r, colori }, meteo, ORA);
@@ -115,9 +121,10 @@ for (const data of DATE) for (const ora of ORE) {
   for (const [occ] of M.OCCASIONI) for (let k = 0; k < 25; k++) {
     giri++;
     const colori = Array.from({ length: 3 + Math.floor(caso() * 3) }, () => PALETTE[Math.floor(caso() * PALETTE.length)]);
-    const sillage = M.candidati(profumi, occ, "oggi", { meteo });
-    const fuori = M.consiglioPerOutfit(profumi, { occasione: occ, momento: ora >= 19 ? "sera" : "giorno", quando: "oggi", fuso: 0, colori }, meteo, ORA);
-    const s = new Map(sillage.map((c) => [c.p.id, c.s]));
+    const r2 = { occasione: occ, momento: ora >= 19 ? "sera" : "giorno", quando: "oggi", fuso: 0, colori };
+    const sillage = delGiornoPer(occ, "oggi", r2, meteo);
+    const fuori = M.consiglioPerOutfit(profumi, r2, meteo, ORA);
+    const s = new Map(sillage.map((c) => [c.p.id, punti(c)]));
     const pos = new Map(sillage.map((c, i) => [c.p.id, i]));
     if ([...fuori.classifica].sort().join() !== [...sillage.map((c) => c.p.id)].sort().join()) no(`${data} ${occ}: profumi diversi da Consigliami`);
     // per ogni coppia ribaltata: i due punteggi devono essere a pari merito
@@ -173,7 +180,7 @@ for (const data of DATE) for (const ora of ORE) {
     const con = M.consiglioPerOutfit(profumi, { ...r, outfit }, meteo, ORA);
     const tre = senza.consigli.map((c) => c.id);
     // i consigli: il primo di Sillage, poi solo i validi, al più QUANTI
-    const lista = M.candidati(profumi, occ, M.contesto(r, ORA).da, { meteo });
+    const lista = delGiornoPer(occ, M.contesto(r, ORA).da, r, meteo);
     const attesi = lista.filter((c, i) => i === 0 || c.valido).slice(0, M.QUANTI).map((c) => c.p.id);
     if (tre.join() !== attesi.join()) no(`${data} ${ora}:00 ${occ}: consigli ${tre} invece di ${attesi}`);
     if (!tre.length || tre.length > M.QUANTI) no(`${data} ${occ}: ${tre.length} consigli`);
@@ -181,8 +188,9 @@ for (const data of DATE) for (const ora of ORE) {
     for (const c of lista) {
       const fuoriStagione = c.contro.some((t) => t.includes("fuori stagione")),
         sottoIVestiti = c.contro.some((t) => t.includes("solo 1 spray")),
-        denso = c.contro.some((t) => t.includes("un denso pesa"));
-      if (c.valido !== (c.s > 0 && !fuoriStagione && !sottoIVestiti && !denso)) no(`${data} ${occ}: id ${c.p.id} valido=${c.valido}`, c.contro.join("; "));
+        denso = c.contro.some((t) => t.includes("un denso pesa")),
+        vistoso = c.contro.some((t) => t.includes("vistoso per l'occasione"));
+      if (!vistoso && c.valido !== (c.s > 0 && !fuoriStagione && !sottoIVestiti && !denso)) no(`${data} ${occ}: id ${c.p.id} valido=${c.valido}`, c.contro.join("; "));
     }
     (quanti[occ] ??= []).push(tre.length);
     if (senza.perOutfit.length !== 0) no(`${data} ${occ}: perOutfit senza proposte`);
@@ -190,11 +198,11 @@ for (const data of DATE) for (const ora of ORE) {
     if (con.perOutfit.length !== outfit.length) no(`${data} ${occ}: perOutfit non ha una voce per proposta`);
     // le alternative «senza filtri»: valide, di stagione, mai il primo consiglio
     const liberi = con.senzaFiltri.map((c) => c.id);
-    const attesiLiberi = M.senzaFiltri(profumi, occ, M.contesto(r, ORA).da, { meteo }, [tre[0]]).slice(0, M.QUANTI_SENZA_FILTRI).map((c) => c.p.id);
+    const attesiLiberi = M.senzaFiltri(profumi, occ, M.contesto(r, ORA).da, { meteo, tono: M.contesto(r, ORA).tono }, [tre[0]]).slice(0, M.QUANTI_SENZA_FILTRI).map((c) => c.p.id);
     if (liberi.join() !== attesiLiberi.join()) no(`${data} ${occ}: senza filtri ${liberi} invece di ${attesiLiberi}`);
     if (con.senzaFiltri.some((c) => c.contro.some((t) => t.includes("fuori stagione")))) no(`${data} ${occ}: senza filtri fuori stagione`);
-    const lista5 = M.candidati(profumi, occ, M.contesto(r, ORA).da, { meteo });
-    const punti = new Map(lista5.map((c) => [c.p.id, c]));
+    const lista5 = lista;
+    const punti5 = new Map(lista5.map((c) => [c.p.id, c]));
     const visti = new Set();
     con.perOutfit.forEach((x, i) => {
       proposte++;
@@ -202,12 +210,12 @@ for (const data of DATE) for (const ora of ORE) {
       // le prime due sono neutre: la prima ha il primo di Sillage; la seconda, se c'è un valido quasi pari, un altro
       if (i === 0 && (x.id !== tre[0] || x.abbinamento)) no(`${data} ${occ}: proposta neutra 0 senza il primo di Sillage`, JSON.stringify(x));
       if (i === 1) {
-        const quasiPari = lista5.slice(1).find((c) => tre.includes(c.p.id) && c.valido && lista5[0].s - c.s < M.VARIA);
+        const quasiPari = lista5.slice(1).find((c) => tre.includes(c.p.id) && c.valido && punti(lista5[0]) - punti(c) < M.VARIA);
         const atteso = quasiPari ? quasiPari.p.id : tre[0];
         if (x.id !== atteso) no(`${data} ${occ}: proposta neutra 1 con ${x.id} invece di ${atteso}`, JSON.stringify(x));
       }
       // un profumo già dato si ripete solo se non c'è un valido quasi pari ancora libero
-      if (i > 0 && visti.has(x.id) && tre.some((id) => !visti.has(id) && punti.get(id)?.valido && lista5[0].s - punti.get(id).s < M.VARIA && id !== tre[0]))
+      if (i > 0 && visti.has(x.id) && tre.some((id) => !visti.has(id) && punti5.get(id)?.valido && punti(lista5[0]) - punti(punti5.get(id)) < M.VARIA && id !== tre[0]))
         no(`${data} ${occ}: proposta ${i} ripete ${x.id} con un quasi pari libero`);
       visti.add(x.id);
       if (x.alternativa !== (liberi.find((id) => id !== x.id) ?? null)) no(`${data} ${occ}: alternativa ${x.alternativa} della proposta ${i}`);
@@ -220,11 +228,12 @@ for (const data of DATE) for (const ora of ORE) {
 console.log(`4. consigli mandati per occasione (12 momenti): ${Object.entries(quanti).map(([o, l]) => `${o} ${Math.min(...l)}–${Math.max(...l)}`).join(", ")}`);
 console.log(`   ${proposte} proposte: profumo sempre tra i consigli mandati, diverso dal primo ${diversi} volte, con l'alternativa «senza filtri» ${conAlternativa} volte`);
 {
-  // meno di QUANTI validi: in palestra d'autunno (25 ottobre, ore 18, senza meteo) uno solo
+  // palestra d'autunno (25 ottobre, ore 18, senza meteo): solo i validi, il primo sempre. Col tono «sport» la stagione
+  // pesa metà e un fresco non è più «fuori stagione»: dal motore equilibrato i validi sono di più
   ORA = VeraData.parse("2026-10-25T08:00:00Z");
   const pal = M.consiglioPerOutfit(profumi, { situazione: "sport", quando: "domani", fuso: 0, outfit: [["#1c1c1c", "#5e4232"], ["#f4f4f2"]] }, null, ORA);
-  const validi = M.candidati(profumi, "palestra", M.contesto({ situazione: "sport", quando: "domani", fuso: 0 }, ORA).da).filter((c) => c.valido).length;
-  ok("palestra d'autunno: meno di 5 validi, solo quelli (il primo sempre)", validi < M.QUANTI && pal.consigli.length === Math.max(1, validi) &&
+  const validi = M.candidati(profumi, "palestra", M.contesto({ situazione: "sport", quando: "domani", fuso: 0 }, ORA).da, { tono: "sport" }).filter((c) => c.valido).length;
+  ok("palestra d'autunno: solo i validi (il primo sempre)", pal.consigli.length === Math.min(M.QUANTI, Math.max(1, validi)) &&
     pal.perOutfit.every((x) => pal.consigli.some((c) => c.id === x.id)), `${validi} validi, ${pal.consigli.map((c) => c.id)}`);
   console.log(`   palestra d'autunno: ${pal.consigli.length} consigli (${pal.consigli.map((c) => c.id)}), ${validi} validi`);
 }

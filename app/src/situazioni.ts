@@ -1,4 +1,4 @@
-import type { Occasione } from "./consiglio";
+import type { Occasione, Tono } from "./consiglio";
 
 /* Le situazioni («Dove vai?»), le stesse di CheMetto (src/lib/situazioni.ts di CheMetto, 29 voci, con gli stessi valori,
    nomi e gruppi) più le due che ha solo Sillage («In casa», «Festività»). Un solo elenco per Consigliami e per il ponte
@@ -22,6 +22,8 @@ export interface Situazione {
   gruppo: Gruppo;
   occasione: Occasione;
   momento: MomentoSit;
+  /** il tono (motore equilibrato di consiglio.ts): sobrio, energico o sport; nessuno per le altre */
+  tono?: Tono;
 }
 
 const s = (value: string, label: string, gruppo: Gruppo, occasione: Occasione, momento: MomentoSit = "giorno"): Situazione => ({
@@ -29,8 +31,16 @@ const s = (value: string, label: string, gruppo: Gruppo, occasione: Occasione, m
   label,
   gruppo,
   occasione,
-  momento
+  momento,
+  ...(TONI[value] ? { tono: TONI[value] } : {})
 });
+/* Il tono delle situazioni (scelta dell'utente del 18/12, motore equilibrato): dove serve discrezione, dove si balla,
+   dove si fa sport. Le altre non ne hanno. */
+const TONI: Record<string, Tono> = {
+  funerale: "sobrio", colloquio: "sobrio", riunione: "sobrio", conferenza: "sobrio", battesimo: "sobrio",
+  discoteca: "energico", festa: "energico", concerto: "energico",
+  sport: "sport", trekking: "sport"
+};
 
 export const SITUAZIONI: Situazione[] = [
   s("casual", "Casual", "tempo-libero", "quotidiano"),

@@ -48,6 +48,7 @@ public/img/              41 boccette scontornate (webp con trasparenza) e le ico
 public/img/avvio/        le schermate d'avvio dell'iPhone, chiare e scure (fuori dalla cache del service worker)
 strumenti/scontorna.py   rifà le foto scontornate (vedi «Le foto delle boccette»)
 strumenti/prima-dopo.mjs confronta la classifica di Consigliami tra l'app di oggi e la nuova (vedi «Prove»)
+strumenti/motore-equilibrato.mjs prima/dopo del motore equilibrato di Consigliami: quante volte ogni profumo entra nei cinque (vedi «Prove»)
 strumenti/prova-coda.mjs prove della coda del diario (vedi «Prove»)
 strumenti/foglio-finto.mjs un Web App del foglio finto, per il ponte locale (vedi «Provarla col ponte locale»)
 strumenti/supabase-finto.mjs un Supabase Auth finto, per provare gli account (vedi «Provare gli account»)
@@ -279,6 +280,24 @@ stagione di Fragrantica contro calendario e temperatura percepita nelle ore sull
 (l'ufficio dosa e non esclude), poi giorno o sera; caldo umido e pioggia spostano poco; a parità decide il
 rating. Diario e voti personali non entrano. Boccette e campioni insieme.
 
+**Il motore equilibrato** (18/12, scelta dell'utente dopo l'analisi «perché alcuni non me li consiglia»: 13 profumi
+entravano nei primi cinque meno di 3 volte su 100, 5 mai). Le regole sopra restano; cambiano quattro cose:
+
+- **La stagione a due facce**: metà del punto premia lo specialista della stagione (come prima, 12 invece di 24), metà
+  guarda quanto oggi è vicino al picco *di quel profumo* (5 × (vicino − 0,6)). Un profumo coi voti alla pari prende
+  un punteggio medio in ogni mese invece di zero («lo portano in tutte le stagioni»); uno fuori stagione resta in fondo.
+- **Giorno o sera conta il doppio** (6 invece di 3): i profumi stanno tutti tra il 28% e il 72% di giorno.
+- **Il tono della situazione** (`tono` in `src/situazioni.ts`): *sobrio* (funerale, colloquio, riunione, conferenza,
+  battesimo) toglie punti a dolci, fumosi, speziati e scie enormi e ne dà a iris e legni, e un profumo molto vistoso
+  non è «valido» per CheMetto; *energico* (discoteca, festa, concerto) ne dà a scie forti, dolci e agrumi; *sport*
+  (palestra, trekking) fa pesare metà la stagione e premia i freschi, e un fresco non è più «fuori stagione».
+- **I cinque del giorno** (`delGiorno`): chi sta entro 0,8 punti dal quinto riceve un piccolo giro che dipende solo
+  dalla data, dall'occasione e dal tono (`semeDi`), e chi somiglia a uno già scelto (la `somiglianza` di «Simili»)
+  perde fino a 1,2 punti. Stesso giorno, stessa classifica; il giorno dopo un altro giro. Niente memoria. Lo usano
+  Consigliami, il piano della settimana nel Diario e CheMetto (con lo stesso seme). «Quando te lo consiglierei»
+  guarda il punteggio del motore senza la rotazione.
+- `classico: true` rifà il punteggio di prima: serve al prima/dopo con l'app di prima ed è la via di ritorno.
+
 - **Stasera** è nuovo: lo stesso punteggio con l'inizio alle 19 di oggi (o adesso, se è più tardi).
 - **Senza meteo** (posizione mai data o niente rete) conta il calendario, come nell'app di oggi.
 - La posizione si chiede solo dal pulsante; resta sul telefono arrotondata a una decina di chilometri
@@ -487,7 +506,12 @@ link, `leggi-cartolina` che non c'è più). Se sulla 8787 gira già un altro pon
 `PONTE_LOCALE=http://127.0.0.1:8788/api` davanti alle prove (vale anche per `prova-accesso` e `prova-persone`).
 Il lettore vero si prova solo a mano: `tara-scritte.mjs`, o una build senza `VITE_LETTORE` (sempre col ponte finto).
 
-**Prima/dopo di Consigliami** (obbligatorio a ogni modifica del punteggio, regola dell'utente):
+**Prima/dopo di Consigliami** (obbligatorio a ogni modifica del punteggio, regola dell'utente). Il motore
+equilibrato (18/12) ha il suo: `node strumenti/motore-equilibrato.mjs [--meteo]` conta, profumo per profumo, quante
+volte entra nei primi cinque e quante è il primo, col punteggio classico e col nuovo, su un anno (un giorno ogni tre,
+7 occasioni, giorno e sera), e stampa i casi limite (funerale, colloquio, palestra, discoteca, serata tra amici,
+appuntamento). Al 18/12: sotto l'1% da 7 a 2 profumi, sotto il 3% da 13 a 5, il più presente dal 42% al 28%.
+Quello qui sotto confronta il punteggio **classico** (`classico: true`) con l'app di prima:
 
 ```bash
 cd app
@@ -503,8 +527,8 @@ in 224 casi: 4 date × mattina e sera × 7 occasioni × oggi/domani × con e sen
 
 **Il profumo per l'outfit di CheMetto** usa lo stesso `src/consiglio.ts` dal ponte (`ponte/outfit.ts`): una
 modifica al punteggio cambia anche quello. `node strumenti/prova-outfit.mjs` (gira anche su GitHub) controlla che
-con un outfit neutro la classifica sia identica a Consigliami (1656 casi, tutte le situazioni di CheMetto), che i
-colori dell'outfit spostino un profumo solo a pari merito (meno di 0,25 punti), che il profumo di ogni proposta
+con un outfit neutro la classifica sia identica a Consigliami (col tono e i cinque del giorno, tutte le situazioni di
+CheMetto), che i colori dell'outfit spostino un profumo solo a pari merito (meno di 0,25 punti del giorno), che il profumo di ogni proposta
 (campo `outfit`) sia sempre uno dei consigli mandati (il primo per le proposte neutre), che partano il primo e poi
-solo i validi, al più cinque (`valido` di `candidati`; la palestra d'autunno con un solo valido), e le ore col fuso
+solo i validi, al più cinque (`valido` di `candidati`; la palestra d'autunno), e le ore col fuso
 del telefono.
