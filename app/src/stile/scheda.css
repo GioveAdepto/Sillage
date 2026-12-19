@@ -571,6 +571,59 @@
   color: var(--cenere);
 }
 
+/* finito e «Ora ce l'ho in boccetta» */
+.finito-nota {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--cenere);
+  font: 400 13px/1.45 var(--f-dati);
+  color: var(--cenere);
+}
+.btn-filo.scheda-finito {
+  display: flex;
+  width: 100%;
+  margin-top: 14px;
+}
+.btn-filo:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.passa-boccetta {
+  margin-top: 18px;
+}
+.passa-capienze {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.passa-altro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font: 400 13px/1 var(--f-dati);
+  color: var(--cenere);
+}
+.passa-altro input {
+  width: 90px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--filo);
+  background: var(--chip);
+  font: 400 16px/1 var(--f-dati);
+  color: var(--inchiostro);
+}
+.passa-azioni {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.passa-azioni .btn-filo {
+  margin-top: 14px;
+  padding: 0 10px;
+}
+
 .btn-filo.esterno {
   display: flex;
   width: 100%;

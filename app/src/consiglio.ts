@@ -1,5 +1,5 @@
 import type { Profumo } from "./tipi";
-import { STAGIONI, adesso, eCampione, oggiISO, pesoAccordo, somiglianza, voto, type NomeStagione } from "./profumo";
+import { STAGIONI, adesso, eCampione, eFinito, oggiISO, pesoAccordo, somiglianza, voto, type NomeStagione } from "./profumo";
 import { finestraMeteo, piove, type Finestra, type Meteo } from "./meteo";
 
 /* Consigliami: il punteggio di js/consigliami.js (candidatiOggi e i suoi aiutanti), riscritto riga per riga, e dal
@@ -245,6 +245,8 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
   const da = inizioPer(quando, occ),
     mo = adesso(da, meteo).momento;
   return profumi
+    // un profumo finito (residuo «Finita») è fuori dalla rotazione: qui e, con lo stesso codice, in CheMetto
+    .filter((p) => !eFinito(p))
     // un profumo aggiunto senza i voti di stagione (cartolina non letta) aspetta: senza, il punteggio non ha senso
     .filter(haStagioni)
     .filter((p) => opz.senzaFiltri || occ === "ufficio" || p[occ] === "si" || p[occ] === "si-mod")

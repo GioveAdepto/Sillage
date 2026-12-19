@@ -150,6 +150,25 @@ try {
   await p2.waitForSelector(".scaffale .voce", { timeout: 20000 });
   controlla((await p2.textContent(".conta")).includes(String(TUTTI)), `avvio a freddo col ponte giù: ${TUTTI} profumi da data/*.json`);
   await ctx2.close();
+
+  // un campione finito (Black Afgano, 37): «L'ho finito» lo spegne in Collezione e lo toglie da Consigliami;
+  // «Ora ce l'ho in boccetta» con 50 ml lo porta tra le boccette
+  const ctx3 = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await ctx3.addInitScript(() => localStorage.setItem("sillage-app:chiave", "prova"));
+  const p3 = await ctx3.newPage();
+  seguiErrori(p3);
+  await p3.goto(srv.url + "#/profumo/37");
+  await p3.waitForSelector(".scheda-finito", { timeout: 20000 });
+  await p3.click("text=L'ho finito");
+  await p3.waitForSelector(".finito-nota", { timeout: 10000 });
+  controlla(srv.stato.residui.some((r) => r.id === 37 && r.valore === 0), "«L'ho finito» manda il residuo 0 al ponte");
+  await p3.click("text=Ora ce l'ho in boccetta");
+  await p3.click(".passa-capienze >> text=50 ml");
+  await p3.click("text=Passa a boccetta");
+  await p3.waitForFunction(() => [...document.querySelectorAll(".sez h3")].some((h) => /La boccetta/.test(h.textContent || "")), null, { timeout: 10000 });
+  controlla((srv.stato.boccette || []).some((b) => b.id === 37 && b.ml === 50), "«Passa a boccetta» manda 50 ml al ponte");
+  controlla(!(await p3.$(".finito-nota")), "passata a boccetta è piena, non più finita");
+  await ctx3.close();
 } catch (e) {
   errori.push("interrotta: " + (e.stack || e.message));
 } finally {

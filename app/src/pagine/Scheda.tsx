@@ -12,7 +12,9 @@ import {
   copieDi,
   dataAggiunta,
   eCampione,
+  eFinito,
   eNovita,
+  oggiISO,
   livelloResiduo,
   migliaia,
   momLbl,
@@ -228,6 +230,7 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
             </div>
           </dl>
           <Residuo p={p} />
+          {campione ? <PassaABoccetta p={p} /> : null}
         </Sezione>
 
         <RicetteDi p={p} />
@@ -335,6 +338,7 @@ function Residuo({ p }: { p: Profumo }) {
   const avvisa = useAvviso();
   const [invio, setInvio] = useState(false);
   const r = livelloResiduo(p);
+  const campione = eCampione(p);
   const segna = async (v: number) => {
     if (invio || (r && r.v === v)) return;
     const prima = p.residuoPct ?? null;
@@ -358,8 +362,15 @@ function Residuo({ p }: { p: Profumo }) {
       setInvio(false);
     }
   };
+  const finito = eFinito(p);
   return (
     <>
+      {finito ? (
+        <p className="finito-nota">
+          {campione ? "Finito" : "Finita"}: è fuori da Consigliami e dai consigli di CheMetto, e gli altri non lo vedono nella tua vetrina. Resta qui e nel diario.
+          Tocca un'altra tacca se ce n'è ancora.
+        </p>
+      ) : null}
       <div className="livello" role="radiogroup" aria-label="Quanto ne resta" aria-busy={invio}>
         {[...LIVELLI].reverse().map(([v, l]) => (
           <button
@@ -380,7 +391,101 @@ function Residuo({ p }: { p: Profumo }) {
         <span>Piena</span>
       </div>
       <p className="nota-piccola">Tocca una tacca per dire quanto ne resta: si salva nel database, con la chiave.</p>
+      {!finito ? (
+        <button type="button" className="btn-filo scheda-finito" disabled={invio} onClick={() => segna(0)}>
+          {campione ? "L'ho finito" : "L'ho finita"}
+        </button>
+      ) : null}
     </>
+  );
+}
+
+/* «Ora ce l'ho in boccetta» (scelta dell'utente del 19/12): il campione diventa una boccetta della stessa scheda, con la
+   capienza scelta, piena e «aggiunta» oggi (in cima alla Collezione). Il diario resta com'è: è lo stesso profumo.
+   Va subito al database come il residuo; senza rete non cambia niente e lo dice. */
+const CAPIENZE = [30, 50, 75, 100, 125, 150, 200];
+function PassaABoccetta({ p }: { p: Profumo }) {
+  const { aggiornaProfumo } = useDati();
+  const avvisa = useAvviso();
+  const [aperto, setAperto] = useState(false);
+  const [ml, setMl] = useState<number | null>(null);
+  const [altro, setAltro] = useState("");
+  const [invio, setInvio] = useState(false);
+  const scelto = ml ?? (Number(altro.replace(",", ".")) || null);
+  const valido = !!scelto && scelto > 0 && scelto <= 1000;
+  const passa = async () => {
+    if (!valido || invio) return;
+    setInvio(true);
+    try {
+      const { stato, corpo } = await scriviAlPonte({ azione: "possesso", op: "boccetta", id: String(p.id), ml: String(scelto) });
+      if (rifiutoChiave(corpo)) throw new Error("chiave");
+      if (stato >= 400 || !corpo || !corpo.ok) throw new Error(String(corpo?.errore || "rifiutato"));
+      aggiornaProfumo(p.id, { tipoPossesso: "full", formatoMl: scelto, residuoPct: 100, aggiunto: oggiISO() });
+      avvisa(`${p.name} ora è una boccetta da ${String(scelto).replace(".", ",")} ml`);
+      setAperto(false);
+    } catch (e) {
+      const m = String((e as Error).message);
+      avvisa(
+        m === "chiave"
+          ? "Non salvato: entra con il tuo account in Altro ▸ Impostazioni"
+          : /fetch|network|load failed/i.test(m)
+            ? "Non salvato: riprova con la rete"
+            : "Non salvato: " + m
+      );
+    } finally {
+      setInvio(false);
+    }
+  };
+  if (!aperto)
+    return (
+      <button type="button" className="btn-filo scheda-finito" onClick={() => setAperto(true)}>
+        Ora ce l'ho in boccetta
+      </button>
+    );
+  return (
+    <div className="passa-boccetta" aria-busy={invio}>
+      <p className="incisa">Che boccetta hai preso?</p>
+      <div className="passa-capienze" role="radiogroup" aria-label="Capienza">
+        {CAPIENZE.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className="chip"
+            role="radio"
+            aria-checked={ml === c}
+            aria-pressed={ml === c}
+            onClick={() => {
+              setMl(c);
+              setAltro("");
+            }}
+          >
+            {c} ml
+          </button>
+        ))}
+      </div>
+      <label className="passa-altro">
+        <span>Altra capienza</span>
+        <input
+          type="text"
+          inputMode="decimal"
+          placeholder="ml"
+          value={altro}
+          onChange={(e) => {
+            setAltro(e.target.value);
+            setMl(null);
+          }}
+        />
+      </label>
+      <p className="nota-piccola">Diventa una boccetta piena, tra quelle aggiunte di recente; il diario resta com'è.</p>
+      <div className="passa-azioni">
+        <button type="button" className="btn-filo" onClick={() => setAperto(false)} disabled={invio}>
+          Annulla
+        </button>
+        <button type="button" className="btn-filo pieno" onClick={passa} disabled={!valido || invio}>
+          {invio ? "Un momento…" : "Passa a boccetta"}
+        </button>
+      </div>
+    </div>
   );
 }
 

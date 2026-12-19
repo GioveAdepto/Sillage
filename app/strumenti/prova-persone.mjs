@@ -283,6 +283,36 @@ const contoD = accountDi("danilo@esempio.it");
   await post("azione=correggi&id=3", { ...L, dati: JSON.stringify({ possesso: { tipo: lei3.tipoPossesso, ml: lei3.formatoMl, note: lei3.notePersonali } }) });
 }
 
+// Finito (residuo 0, 19/12): fuori dai consigli e dalla vetrina per CheMetto e per gli altri, resta nella sua vista;
+// «Ora ce l'ho in boccetta» (possesso&op=boccetta) lo rimette in giro come boccetta piena, aggiunta oggi
+{
+  verifica("lei segna finito il suo 24", (await post("azione=residuo&id=24&valore=0", L)).ok === true);
+  let x = (await post("azione=leggi", L)).profumi.find((q) => q.id === 24);
+  verifica("…resta nella sua vetrina, con il residuo 0", x?.residuoPct === 0, J(x));
+  r = await post("azione=consiglio", { situazione: "lavoro", fuso: "60", ...L });
+  verifica("…fuori dai consigli e dalla vetrina per CheMetto", r.ok === true && !r.vetrina.some((q) => q.id === 24) && !r.consigli.some((q) => q.id === 24) &&
+    !r.senzaFiltri.some((q) => q.id === 24), J(r).slice(0, 200));
+  r = await post("azione=vetrina&di=" + P, D);
+  verifica("…Danilo non lo vede nella vetrina di lei", r.profumi?.length === 1 && r.profumi[0].id === 3, J(r).slice(0, 150));
+  r = await post("azione=vetrine", D);
+  verifica("…e nell'elenco delle vetrine lei ha un profumo", r.persone?.some((q) => q.id === P && q.profumi === 1), J(r));
+  r = await post("azione=profumi", { account: accountDi("lei@esempio.it"), accesso: lei });
+  verifica("…né nel suo profilo di CheMetto", r.ok === true && !r.profumi.some((q) => q.id === 24), J(r).slice(0, 150));
+  verifica("boccetta senza capienza: no", /capienza/.test((await post("azione=possesso&op=boccetta&id=24", L)).errore || ""));
+  verifica("boccetta di un profumo che non ha: no", /non è nella tua vetrina/.test((await post("azione=possesso&op=boccetta&id=7&ml=50", L)).errore || ""));
+  r = await post("azione=possesso&op=boccetta&id=24&ml=50", L);
+  verifica("«Ora ce l'ho in boccetta» da 50 ml", r.ok === true && r.boccetta === true, J(r));
+  x = (await post("azione=leggi", L)).profumi.find((q) => q.id === 24);
+  verifica("…è una boccetta da 50 ml, piena, aggiunta oggi", x?.tipoPossesso === "full" && x.formatoMl === 50 && x.residuoPct === 100 &&
+    x.aggiunto === new Date().toISOString().slice(0, 10), J(x));
+  r = await post("azione=consiglio", { situazione: "lavoro", fuso: "60", ...L });
+  verifica("…ed è di nuovo nella vetrina per CheMetto", r.vetrina.some((q) => q.id === 24), J(r.vetrina));
+  verifica("il 24 di Danilo non è cambiato", JSON.stringify((await post("azione=leggi", D)).profumi.find((q) => q.id === 24)) === JSON.stringify(danDopo.profumi.find((q) => q.id === 24)));
+  // com'era prima
+  await post("azione=correggi&id=24", { ...L, dati: JSON.stringify({ possesso: { tipo: "campione", ml: 2 } }) });
+  await post("azione=residuo&id=24&valore=50", L);
+}
+
 // Danilo e le copie non sono cambiati
 const pubblicoDopo = JSON.stringify({ ...(await (await fetch(U)).json()), aggiornato: 0 });
 verifica("la vetrina pubblica (di Danilo) è identica a prima", pubblicoDopo === pubblicoPrima);
