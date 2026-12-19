@@ -2,7 +2,7 @@
    sotto un prefisso come /Sillage/ (GitHub Pages), e finge il ponte su /api con le stesse risposte di
    ponte/ponte.js, in memoria. Nessuna richiesta esce verso il ponte pubblicato.
    - GET /api: catalogo da data/*.json, diario chiuso;
-   - POST /api azione=leggi | diario | residuo: chiave «prova», altrimenti «chiave sconosciuta» come il ponte;
+   - POST /api azione=leggi | diario | residuo | possesso&op=boccetta: chiave «prova», altrimenti «chiave sconosciuta» come il ponte;
      azione=leggi dice chi ha riconosciuto (`chi`): con la chiave giusta Danilo, altrimenti nessuno;
    - riscriviPonte: nei .js serviti l'indirizzo del ponte pubblicato diventa questo server (per l'app di prima);
    - cambiaCartella(): la stessa porta passa a servire un'altra cartella (il passaggio tra le due app);
@@ -101,6 +101,10 @@ export function avvia({ porta = 8800, cartella, prefisso = "/", riscriviPonte = 
     if (azione === "residuo") {
       stato.residui.push({ id: +p.get("id"), valore: +p.get("valore") });
       return json(res, { ok: true });
+    }
+    if (azione === "possesso" && p.get("op") === "boccetta") {
+      stato.boccette = [...(stato.boccette || []), { id: +p.get("id"), ml: +p.get("ml") }];
+      return json(res, { ok: true, boccetta: true });
     }
     if (azione !== "diario") return json(res, { errore: "azione sconosciuta: " + azione });
     const t = String(p.get("t")),

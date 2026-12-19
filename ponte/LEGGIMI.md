@@ -103,6 +103,12 @@ Registrazione libera, come CheMetto (scelta dell'utente).
   voci del diario che la nominano restano leggibili; aggiungerla di nuovo la riaccende). Nell'app «Togli dalla
   vetrina» sta in fondo alla scheda; per aggiungere l'app usa `azione=aggiungi` (sotto), che per una scheda già in
   Sillage fa lo stesso. La vista della persona si ricalcola subito.
+- **Campione → boccetta** (19/12): `azione=possesso&op=boccetta&id=…&ml=…` (accesso o chiave) cambia il proprio possesso
+  in `tipo_possesso=full`, `formato_ml` scelto, `residuo_pct=100`, `aggiunto` = oggi. Il diario non cambia.
+- **Finito** (19/12): `residuo_pct = 0` («Finita»). Il ponte lo toglie dai consigli e dalla `vetrina` di
+  `azione=consiglio` (CheMetto non lo propone e non lo mostra nel foglio dei profumi), da `azione=profumi` e dalle
+  vetrine viste dagli altri (anche dal conto di `azione=vetrine`); resta nella vista della persona e nel diario, e
+  «Oggi ho messo» lo nomina ancora. CheMetto non ha codice da cambiare.
 - **Le vetrine degli altri** (decisione dell'utente: agli altri si mostra solo la collezione):
   `azione=vetrine` (chi c'è e quanti profumi ha) e `azione=vetrina&di=<persona>` (i suoi profumi, **senza**
   note personali e residuo; niente diario, layering né consigli; i dati comuni, mai i ritocchi di «Correggi»). Le
@@ -271,7 +277,7 @@ merito con l'outfit e `VARIA` guardano il punteggio del giorno (`r`). Con tono s
 | `POST /api?azione=collega` (`scollega=si` per togliere) | collega l'account dell'accesso a Danilo, con la chiave |
 | `POST /api?azione=registrati&nome=…` | un account nuovo diventa una persona con la vetrina vuota, con l'accesso |
 | `POST /api?azione=catalogo` | tutte le schede (per «Aggiungi profumo»), con l'accesso o la chiave |
-| `POST /api?azione=possesso&op=aggiungi\|togli&id=…` (`tipo`, `ml`) | aggiunge una scheda già in Sillage o la toglie («Togli dalla vetrina») dalla propria vetrina |
+| `POST /api?azione=possesso&op=aggiungi\|togli\|boccetta&id=…` (`tipo`, `ml`) | aggiunge una scheda già in Sillage, la toglie («Togli dalla vetrina») dalla propria vetrina, o fa di un campione una boccetta (`ml`) |
 | `POST /api?azione=aggiungi` (`dati` = JSON) | un profumo: scheda comune (nuova o già in Sillage) + nella propria vetrina; con la chiave e `per=<persona>`, nella vetrina di quella persona |
 | `GET /api/foto/<id>.<ext>` | la foto di un profumo aggiunto dall'app (`/api/foto/<persona>/<id>.<ext>`: la foto di «Correggi») |
 | `POST /api?azione=correggi&id=…` (`dati` = JSON) | «Correggi»: le correzioni di un proprio profumo, solo per sé |

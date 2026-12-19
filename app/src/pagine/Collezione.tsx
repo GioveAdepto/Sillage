@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate, useSearchParams, useViewTransitionState
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Profumo } from "../tipi";
 import { useDati } from "../dati";
-import { COLORI, FAMIGLIE, adesso, eCampione, eNovita, immagineAssoluta, migliaia, nr, voto, type Vetrina } from "../profumo";
+import { COLORI, FAMIGLIE, adesso, eCampione, eFinito, eNovita, immagineAssoluta, migliaia, nr, voto, type Vetrina } from "../profumo";
 import { ETICHETTE_FILTRO, FILTRI_VALIDI, GRUPPI_FILTRO, ORDINAMENTI, ORDINE_DI_PARTENZA, quantiCon, selezione, type Scelte } from "../viste/filtri";
 import { Boccetta, Mini, useMenoMovimento, useTitolo } from "../componenti/comuni";
 import { useAvviso } from "../componenti/Avvisi";
@@ -560,7 +560,7 @@ function Teca({
       viewTransition={!riduci}
       state={{ volo: !riduci, da: "collezione" }}
       id={"teca-" + p.id}
-      className={`voce ${p.colore}${illuminata ? " ancorata" : ""}${scelta ? " nel-vassoio" : ""}`}
+      className={`voce ${p.colore}${illuminata ? " ancorata" : ""}${eFinito(p) ? " finita" : ""}${scelta ? " nel-vassoio" : ""}`}
       aria-pressed={onScegli ? !!scelta : undefined}
       onClick={
         onScegli
@@ -584,7 +584,7 @@ function Teca({
         <p className="c-nr">
           <i aria-hidden="true" />
           {nr(n)}
-          {eNovita(p) ? <span className="novita">Nuovo</span> : null}
+          {eFinito(p) ? <span className="novita finito">{eCampione(p) ? "Finito" : "Finita"}</span> : eNovita(p) ? <span className="novita">Nuovo</span> : null}
         </p>
         <p className="marca">{p.brand}</p>
         <h2 className="nome">{p.name}</h2>

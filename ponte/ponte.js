@@ -8,11 +8,11 @@
      POST /api?azione=leggi            tutto, diario compreso, con la chiave o con l'accesso
      POST /api?azione=diario&op=...    metti, togli o nota, con la chiave o con l'accesso (con l'accesso e senza
                                        da=chemetto, il profumo del giorno va anche nella Bacheca di CheMetto)
-     POST /api?azione=residuo&id&valore  quanto resta in una boccetta, con la chiave o con l'accesso
+     POST /api?azione=residuo&id&valore  quanto resta in una boccetta, con la chiave o con l'accesso (0 = finito)
      POST /api?azione=collega          collega l'account (accesso) a Danilo, con la chiave; scollega=si lo toglie
      POST /api?azione=registrati&nome  un account nuovo diventa una persona, con la vetrina vuota (accesso)
      POST /api?azione=catalogo         tutte le schede, per «Aggiungi profumo» (accesso o chiave)
-     POST /api?azione=possesso&op=aggiungi|togli&id[&tipo&ml]  aggiungi una scheda già in Sillage / «Togli dalla vetrina» (accesso o chiave)
+     POST /api?azione=possesso&op=aggiungi|togli|boccetta&id[&tipo&ml]  aggiungi una scheda già in Sillage / «Togli dalla vetrina» / campione → boccetta (accesso o chiave)
      POST /api?azione=vetrine          chi c'è in Sillage; azione=vetrina&di=… la sua collezione, senza privati
      POST /api?azione=aggiungi         un profumo nuovo (dati=JSON): scheda comune + nella propria vetrina (accesso o chiave);
                                        con la chiave e per=<persona>, nella vetrina di quella persona (lo fa Claude, su richiesta)
@@ -263,7 +263,7 @@ async function schedaPubblica(db, id) {
 const oggi = () => new Date().toISOString().slice(0, 10);
 async function possesso(db, persona, p) {
   const id = Number(p.get("id")), op = p.get("op");
-  if (!Number.isInteger(id) || id <= 0 || !["aggiungi", "togli"].includes(op)) return { errore: "richiesta non valida" };
+  if (!Number.isInteger(id) || id <= 0 || !["aggiungi", "togli", "boccetta"].includes(op)) return { errore: "richiesta non valida" };
   const [scheda, mio] = await db.batch([
     db.prepare("SELECT id FROM schede WHERE id = ?").bind(id),
     db.prepare("SELECT attivo FROM possessi WHERE persona = ? AND scheda = ?").bind(persona, id)
@@ -282,6 +282,14 @@ async function possesso(db, persona, p) {
            aggiunto, attivo, nuovo, aggiornato)
          SELECT ?, ?, COALESCE((SELECT MAX(posto) FROM possessi WHERE persona = ?), -1) + 1, ?, ?, '1', '', '', ?, 'si', '', ?`)
           .bind(persona, id, persona, tipo, formato, oggi(), ora);
+  } else if (op === "boccetta") {
+    /* «Ora ce l'ho in boccetta» (19/12): il campione diventa una boccetta della stessa scheda, con la capienza scelta,
+       piena e aggiunta oggi. Rifarla dà lo stesso risultato. */
+    const ml = Number(p.get("ml"));
+    if (!(ml > 0 && ml <= 1000)) return { errore: "capienza non valida" };
+    if (!ce || String(ce.attivo).toLowerCase() === "no") return { errore: "non è nella tua vetrina: " + id };
+    passo = db.prepare("UPDATE possessi SET tipo_possesso = 'full', formato_ml = ?, residuo_pct = '100', aggiunto = ?, aggiornato = ? WHERE persona = ? AND scheda = ?")
+      .bind(String(Math.round(ml * 10) / 10), oggi(), ora, persona, id);
   } else {
     if (!ce || String(ce.attivo).toLowerCase() === "no") return { ok: true, assente: true };
     passo = db.prepare("UPDATE possessi SET attivo = 'no', aggiornato = ? WHERE persona = ? AND scheda = ?").bind(ora, persona, id);
@@ -289,19 +297,22 @@ async function possesso(db, persona, p) {
   await passo.run();
   const t = await leggiTabsPersona(db, persona);
   await db.batch(passiVista(db, persona, t, ora));
-  return { ok: true, [op === "aggiungi" ? "aggiunto" : "tolto"]: true };
+  return { ok: true, [op === "aggiungi" ? "aggiunto" : op === "boccetta" ? "boccetta" : "tolto"]: true };
 }
 
 /* Le vetrine degli altri (decisione dell'utente: agli altri si mostra solo la collezione). Le vede solo chi è
    entrato. Mai il diario, le note personali, il residuo, le ricette di layering o i consigli. */
 const PRIVATI = ["notePersonali", "residuoPct"];
+/* Finito (residuo «Finita», 19/12): fuori dalla rotazione. Il ponte lo toglie dai consigli e dalla vetrina per CheMetto
+   e dalle vetrine viste dagli altri; resta nella vista della persona (Collezione, diario). Come eFinito dell'app. */
+const finito = x => x.residuoPct === 0;
 async function vetrine(db) {
-  const r = await db.prepare(`SELECT p.id, p.nome, (SELECT COUNT(*) FROM possessi x WHERE x.persona = p.id AND x.attivo <> 'no') AS profumi
+  const r = await db.prepare(`SELECT p.id, p.nome, (SELECT COUNT(*) FROM possessi x WHERE x.persona = p.id AND x.attivo <> 'no' AND COALESCE(x.residuo_pct, '') <> '0') AS profumi
     FROM persone p ORDER BY p.creata`).all();
   return { ok: true, persone: r.results };
 }
 /* Agli altri i profumi si mostrano con i dati comuni, come li ha l'anagrafica: i ritocchi di «Correggi» restano di chi li ha fatti. */
-const perGliAltri = t => profumiPerApp(t.Profumi.righe).map(x => Object.fromEntries(Object.entries(x).filter(([k]) => !PRIVATI.includes(k))));
+const perGliAltri = t => profumiPerApp(t.Profumi.righe).filter(x => !finito(x)).map(x => Object.fromEntries(Object.entries(x).filter(([k]) => !PRIVATI.includes(k))));
 async function vetrina(db, di) {
   const persona = await db.prepare("SELECT id, nome FROM persone WHERE id = ?").bind(String(di || "")).first();
   if (!persona) return { errore: "vetrina sconosciuta" };
@@ -1044,7 +1055,7 @@ async function consiglioOutfit(env, db, p, url) {
   if (!chi.persona) return { nessuno: true, motivo: motivoNessuno(chi) };
   const pezzo = await leggiStato(db, "vista:" + chi.persona);
   const tutti = pezzo ? (JSON.parse("{" + pezzo + "}").profumi || []) : [];
-  const profumi = tutti.filter(x => x && typeof x.id === "number" && String(x.attivo ?? "si") !== "no")
+  const profumi = tutti.filter(x => x && typeof x.id === "number" && String(x.attivo ?? "si") !== "no" && !finito(x))
     .map(x => ({ ...x, accordi: Array.isArray(x.accordi) ? x.accordi : [], note: x.note ?? "" }));
   const numero = k => (p.get(k) === null || p.get(k) === "" ? NaN : Number(p.get(k)));
   const fuso = Math.max(-840, Math.min(840, Math.round(numero("fuso")) || 0));

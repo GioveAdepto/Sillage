@@ -240,5 +240,20 @@ console.log(`   ${proposte} proposte: profumo sempre tra i consigli mandati, div
 const nessunProfumo = M.consiglioPerOutfit([], { situazione: "lavoro", fuso: 60, outfit: [["#1c1c1c"]] }, null, ORA);
 ok("nessun profumo: nessuna proposta con profumo", nessunProfumo.perOutfit.length === 0);
 
+// 5. FINITO (19/12): un profumo col residuo «Finita» (0) non è mai tra i candidati, né in Sillage né in CheMetto
+{
+  let n = 0;
+  for (const p of profumi.slice(0, 12)) {
+    const finiti = profumi.map((q) => (q.id === p.id ? { ...q, residuoPct: 0 } : q));
+    for (const occ of ["quotidiano", "ufficio", "serata"]) {
+      n++;
+      if (M.candidati(finiti, occ, "oggi", { senzaFiltri: occ === "serata" }).some((c) => c.p.id === p.id)) no("finito tra i candidati", p.name + " " + occ);
+    }
+  }
+  const conVuoto = profumi.map((q) => ({ ...q, residuoPct: q.residuoPct ?? "" }));
+  if (M.candidati(conVuoto, "quotidiano", "oggi").length !== M.candidati(profumi, "quotidiano", "oggi").length) no("residuo vuoto preso per finito");
+  console.log(`5. finiti fuori dalla rotazione: ${n} casi`);
+}
+
 console.log(errori ? `ERRORI: ${errori}` : "prova del profumo per l'outfit: tutto ok");
 process.exitCode = errori ? 1 : 0;

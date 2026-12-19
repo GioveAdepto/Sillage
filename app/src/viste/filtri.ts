@@ -1,5 +1,5 @@
 import type { Profumo } from "../tipi";
-import { aggiuntoIl, eCampione, eNovita, piega, type Adesso } from "../profumo";
+import { aggiuntoIl, eCampione, eFinito, eNovita, piega, type Adesso } from "../profumo";
 
 /* Filtri, scelte rapide e ordinamenti della Collezione, portati da js/collezione.js (passa, selezione, quanti),
    js/consigliami.js (gruppiFiltro) e js/dati.js (ordinamenti, etichetteFiltro). Niente React: li usa anche
@@ -83,6 +83,9 @@ export function passa(p: Profumo, s: Scelte, a: Pick<Adesso, "stagione" | "momen
 export function ordina(lista: Profumo[], ordine: string) {
   const fn = (ORDINAMENTI.find((o) => o.k === ordine) ?? ORDINAMENTI.find((o) => o.k === ORDINE_DI_PARTENZA)!).fn;
   return lista.sort((x, y) => {
+    // i finiti in fondo, in qualunque ordine: restano in Collezione ma non in prima fila
+    const f = Number(eFinito(x)) - Number(eFinito(y));
+    if (f) return f;
     const va = fn(x),
       vb = fn(y);
     return typeof va === "number" ? va - (vb as number) : va < vb ? -1 : va > vb ? 1 : 0;

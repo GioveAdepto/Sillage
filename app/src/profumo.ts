@@ -163,6 +163,11 @@ export const LIVELLI: [number, string][] = [
   [10, "In fine"],
   [0, "Finita"]
 ];
+/** Finito (residuo «Finita», scelta dell'utente del 19/12): resta in Collezione e nel diario, ma esce dalla rotazione,
+    cioè da Consigliami, dai consigli per CheMetto e dalle vetrine viste dagli altri. Basta segnare un'altra tacca
+    (o passare a boccetta) per rimetterlo in giro. Niente campo «stato»: è il residuo che c'era già. */
+export const eFinito = (p: Profumo) =>
+  p.residuoPct != null && String(p.residuoPct).trim() !== "" && Number(p.residuoPct) === 0;
 export function livelloResiduo(p: Profumo): { v: number; l: string } | null {
   if (p.residuoPct == null || (p.residuoPct as unknown) === "") return null;
   const x = +p.residuoPct;

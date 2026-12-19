@@ -366,6 +366,14 @@ entravano nei primi cinque meno di 3 volte su 100, 5 mai). Le regole sopra resta
   Consigliami; il piano della settimana evita solo di riproporre lo stesso profumo due volte.
 - **Il residuo** si tocca nella scheda (sette tacche) e va subito al database con la chiave, come nell'app di
   oggi: niente coda. Se non riesce torna com'era e lo dice.
+- **Finito** (19/12, scelta dell'utente): è il residuo «Finita» (0), niente campo «stato». Si segna con l'ultima tacca o
+  con «L'ho finito» nella scheda. Un profumo finito resta in Collezione (spento, in fondo, col cartellino «Finito») e
+  nel diario, ma esce dalla rotazione: `candidati` di `consiglio.ts` lo salta (quindi Consigliami, «Quando te lo
+  consiglierei», il piano del Diario e, con lo stesso codice, i consigli per CheMetto). Un'altra tacca lo rimette in giro.
+  `eFinito` in `profumo.ts`.
+- **«Ora ce l'ho in boccetta»** (19/12): nella scheda di un campione, si sceglie la capienza (30–200 ml o un'altra) e il
+  campione diventa una boccetta della stessa scheda, piena e aggiunta oggi (`azione=possesso&op=boccetta`). Il diario
+  resta com'è. Va subito al ponte come il residuo: senza rete non cambia e lo dice.
 
 ## Regole portate dall'app di oggi
 

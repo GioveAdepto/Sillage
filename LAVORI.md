@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 18 dicembre 2026.
+Ultimo aggiornamento: 19 dicembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -57,6 +57,11 @@ resta anche in Altro; il permesso del giroscopio su iOS si chiede al primo tocco
 per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 17/12, `28bf586`).
 
 ## Da provare dall'iPhone (l'utente)
+
+- **Finito e «Ora ce l'ho in boccetta»** (19/12, branch `profumi-finiti`, da unire col via libera): nella scheda di
+  Black Afgano ▸ «L'ho finito»: in Collezione resta spento in fondo con «Finito», non compare più in Consigliami né nei
+  consigli e nel foglio dei profumi di CheMetto. Poi, comprata la boccetta, «Ora ce l'ho in boccetta» ▸ 50 ml: passa tra
+  le boccette, in cima («aggiunti di recente»), piena. Tocca il ponte: dopo l'unione `sincronizza` deve dare `ok`.
 
 - **Apertura, il vetro si schiarisce** (18/12, al posto delle ante): aprendo l'app dalla schermata Home l'immagine
   d'avvio (lastra con la S incisa) deve passare senza scatti alla lastra smerigliata, che si schiarisce dal centro su
