@@ -58,7 +58,7 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
-- **Finito e «Ora ce l'ho in boccetta»** (19/12, branch `profumi-finiti`, da unire col via libera): nella scheda di
+- **Finito e «Ora ce l'ho in boccetta»** (19/12, pubblicato, unione `ef7c81c`): nella scheda di
   Black Afgano ▸ «L'ho finito»: in Collezione resta spento in fondo con «Finito», non compare più in Consigliami né nei
   consigli e nel foglio dei profumi di CheMetto. Poi, comprata la boccetta, «Ora ce l'ho in boccetta» ▸ 50 ml: passa tra
   le boccette, in cima («aggiunti di recente»), piena. Tocca il ponte: dopo l'unione `sincronizza` deve dare `ok`.
