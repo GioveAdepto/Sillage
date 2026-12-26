@@ -33,6 +33,9 @@ if (process.argv.includes("--ponte")) {
   layering = JSON.parse(readFileSync(join(REPO, "data", "layering.json"), "utf8"));
 }
 
+// l'app di prima non sa cos'è un profumo «finito» (residuo 0, dal 19/12): nel confronto contano tutti come in rotazione
+profumi = profumi.map((p) => (p.residuoPct === 0 ? { ...p, residuoPct: null } : p));
+
 // ── l'orologio finto: new Date() e Date.now() rispondono con l'ora del caso ──
 const VeraData = Date;
 let ORA = VeraData.now();

@@ -21,6 +21,8 @@ const REPO = join(APP, "..");
 let dati;
 if (process.argv.includes("--ponte")) dati = await (await fetch("https://sillage.danilo-moro96.workers.dev/api")).json();
 else dati = Object.fromEntries(["profumi", "layering", "consigli", "note"].map((n) => [n, JSON.parse(readFileSync(join(REPO, "data", n + ".json"), "utf8"))]));
+// l'app di prima non sa cos'è un profumo «finito» (residuo 0, dal 19/12): nel confronto contano tutti come in rotazione
+dati.profumi = dati.profumi.map((p) => (p.residuoPct === 0 ? { ...p, residuoPct: null } : p));
 const { profumi } = dati;
 
 const VeraData = Date;
