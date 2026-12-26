@@ -107,7 +107,7 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
   profilo di chi non è partner né ti segue, o non usa Sillage, la sezione non c'è.
 - **Le vetrine degli altri** (24/11): toccando una riga si apre la scheda del profumo; «indietro» torna alla vetrina.
 
-- **Aggiungi profumo con la cartolina nuova di Fragrantica** (26/12, branch `narciso-per-andreea`, dopo l'unione): accordi,
+- **Aggiungi profumo con la cartolina nuova di Fragrantica** (26/12, pubblicato): accordi,
   stagioni, giorno, voto e note escono giusti, la boccetta è intera. Tarato su una sola cartolina: provarne altre, meglio
   una col nome lungo su due righe.
 - **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate): ora
