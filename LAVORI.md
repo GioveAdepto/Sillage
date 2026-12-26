@@ -28,7 +28,7 @@ Ultimo aggiornamento: 26 dicembre 2026.
 | 30/11 | Come un'app vera: niente zoom (pinch e doppio tocco), niente testo selezionabile fuori dai campi, niente menu del tocco lungo su immagini e link, niente rimbalzo della pagina; i campi sul telefono ad almeno 16px. Le prove contano i profumi da `data/profumi.json` invece di 41 fissi | unione di `come-un-app` |
 | 01/12 | Valentino Uomo (n. 41) è il 2021 EDT: dati, piramide e foto della versione giusta; in Acquisti la lacuna «iris da ufficio» passa tra i gap chiusi (Valentino Uomo 2021 e Muse), Herod corretto sul tabacco; skill `profumo-nuovo` per i prossimi profumi | `8cde815`, database, branch `skill-profumo-nuovo` |
 | 01/12 | Layering: 7 ricette nuove (Encre Noire → Valentino Uomo 2021, Leo → ANGELSEAR, Muse → Ginepro Nero, Uomo Signature → Valentino Uomo 2021, Leo → The One, Luna Rossa Ocean LP → Eau Givrée, Leo → Amber Oud Gold); in Acquisti Ombre Noire non è più l'unico con incenso | database, branch `ricette-nuove` |
-| 26/12 | Narciso Rodriguez For Her Intense (n. 51, 2025, EDP) nella vetrina di Andreea, boccetta da 100 ml: dati dalla cartolina (barre misurate al pixel a parte, vedi «Lettore della cartolina» in «Da fare»), piramide dalla schermata, foto ritagliata dalla cartolina | database (`azione=aggiungi` con `per=`) |
+| 26/12 | Narciso Rodriguez For Her Intense (n. 51, 2025, EDP) nella vetrina di Andreea, boccetta da 100 ml: dati dalla cartolina (grafica nuova di Fragrantica), piramide dalla schermata, foto ritagliata dalla cartolina | database (`azione=aggiungi` con `per=`) |
 
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 
@@ -107,6 +107,9 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
   profilo di chi non è partner né ti segue, o non usa Sillage, la sezione non c'è.
 - **Le vetrine degli altri** (24/11): toccando una riga si apre la scheda del profumo; «indietro» torna alla vetrina.
 
+- **Aggiungi profumo con la cartolina nuova di Fragrantica** (26/12, branch `narciso-per-andreea`, dopo l'unione): accordi,
+  stagioni, giorno, voto e note escono giusti, la boccetta è intera. Tarato su una sola cartolina: provarne altre, meglio
+  una col nome lungo su due righe.
 - **Vetrina di Andreea** (24/11): i 6 profumi con le foto. Fatenah ha dati fragili (5 voti, stagioni stimate): ora
   Andreea li può sistemare da sé con «Correggi», appena pubblicato.
 - **CheMetto ▸ Oggi**: con il proprio account compare un profumo per ogni proposta; scegliendolo, «Oggi ho messo»
@@ -119,13 +122,6 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 - **Da CheMetto a Sillage** (20/11): nella Bacheca, sotto un outfit condiviso da oggi in poi, «Sillage ›» apre la
   scheda del profumo in Safari; senza accesso a Sillage in Safari si vede la scheda pubblica con «Entra», con l'accesso
   la propria scheda. Anche la «i» nel foglio dei profumi di Oggi. I profumi già in Bacheca prima restano senza link.
-
-## Da fare (trovati da Claude)
-
-- **Lettore della cartolina** (26/12): Fragrantica ha cambiato la grafica della cartolina (barre degli accordi attaccate,
-  percentuali scritte, niente QR, boccetta più in basso). `misuraCartolina` su quella nuova non trova accordi, stagioni
-  né giorno/notte, e il riquadro della boccetta ne taglia il fondo: in «Aggiungi profumo» i numeri vanno scritti a mano.
-  Visto su una sola cartolina (For Her Intense). Da adattare, se l'utente vuole.
 
 ## Da fare (chiesti dall'utente il 17/11)
 

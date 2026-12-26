@@ -62,6 +62,44 @@ export function disegna({ lato = 1092, accordi, stagioni, giorno, seme = 7 }) {
   return { width: W, height: H, data };
 }
 
+/** La grafica nuova (dal 26/12/2026): barre attaccate, giorno/notte e stagioni sottili su una riga. `giu`: di quanto
+    scende tutto (un titolo su due righe). Misure in pixel di una cartolina da 1200. */
+export function disegnaNuova({ lato = 1200, accordi, stagioni, giorno, giu = 0, seme = 7 }) {
+  const k = lato / 1200, W = lato, H = lato;
+  const data = new Uint8ClampedArray(W * H * 4);
+  let s = seme;
+  const caso = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, g = Math.round((caso() - 0.5) * 6);
+    data[i] = 250 + g; data[i + 1] = 251 + g; data[i + 2] = 249 + g - Math.round(12 * Math.max(0, 1 - x / (300 * k))); data[i + 3] = 255;
+  }
+  const riempi = (x0, y0, x1, y1, c) => {
+    for (let y = Math.round((y0 + giu) * k); y < Math.round((y1 + giu) * k); y++)
+      for (let x = Math.round(x0 * k); x < Math.round(x1 * k); x++) {
+        const i = (y * W + x) * 4;
+        data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2];
+      }
+  };
+  riempi(180, 243, 345, 305, [150, 20, 50]); riempi(230, 300, 296, 340, [90, 10, 30]); riempi(156, 335, 365, 690, [160, 20, 50]); // la boccetta
+  const colori = [[232, 218, 235], [240, 222, 207], [255, 253, 200], [239, 243, 251], [252, 116, 88]];
+  accordi.forEach((f, i) => {
+    const w = 592 * f / 100;
+    riempi(542, 321 + 69 * i, 542 + w, 390 + 69 * i, colori[i]);
+    riempi(542 + w / 2 - 60, 343 + 69 * i, 542 + w / 2 + 60, 370 + 69 * i, [30, 30, 30]); // la scritta
+  });
+  riempi(225, 735, 290, 768, [20, 35, 40]); riempi(160, 752, 200, 790, [235, 150, 25]); // voto e stella
+  riempi(56, 841, 1144, 843, [215, 215, 215]);
+  const confine = 56 + 389 * giorno / 100;
+  riempi(56, 914, confine, 930, [245, 173, 66]); riempi(confine, 914, 445, 930, [62, 84, 130]);
+  const tinte = [[80, 155, 218], [134, 184, 82], [243, 179, 58], [224, 116, 56]];
+  ["inverno", "primavera", "estate", "autunno"].forEach((n, i) => {
+    const x = 494 + 168.3 * i;
+    riempi(x, 914, x + 145, 930, [226, 228, 228]); riempi(x, 914, x + 145 * stagioni[n] / 100, 930, tinte[i]);
+  });
+  riempi(273, 1016, 364, 1113, [240, 120, 60]); // un'icona delle note
+  return { width: W, height: H, data };
+}
+
 /** Le cartoline delle prove, con i valori che la misura deve trovare. */
 export const ESEMPI = [
   { nome: "sintetica-1092.png", lato: 1092, accordi: [100, 82, 60, 58, 51], stagioni: { inverno: 33, primavera: 18, estate: 11, autunno: 38 }, giorno: 47 },

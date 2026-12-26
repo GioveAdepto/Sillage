@@ -182,7 +182,15 @@ export default function Aggiungi() {
       return setLettura(navigator.onLine === false ? "senza-rete" : "errore");
     }
     const daFragella = fonte === "fragella";
-    setM((x) => {
+    setM((x0) => {
+      // la grafica nuova scrive le percentuali in cifre: se lette bene, sono più esatte della barra
+      const x = {
+        ...x0,
+        stagioni: d.stagioni
+          ? { inverno: String(d.stagioni.inverno), primavera: String(d.stagioni.primavera), estate: String(d.stagioni.estate), autunno: String(d.stagioni.autunno) }
+          : x0.stagioni,
+        giorno: typeof d.giorno === "number" ? String(d.giorno) : x0.giorno
+      };
       // un nome di accordo letto riempie la riga; se non si legge resta vuoto (lo scrive chi aggiunge)
       const accordi = x.accordi.map((a, i) => ({ ...a, nome: d.accordi[i] || a.nome }));
       if (daFragella) {

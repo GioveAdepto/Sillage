@@ -7,9 +7,9 @@ import { existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { carica, leggiImmagine } from "./cartolina-node.mjs";
-import { disegna, ESEMPI } from "./cartolina-finta.mjs";
+import { disegna, disegnaNuova, ESEMPI } from "./cartolina-finta.mjs";
 
-const { misuraCartolina, ritagliaBoccetta, aCento, capisciTestata, capisciVoto, capisciProfilo, capisciAccordo, capisciNote, capisciPiramide } = await carica();
+const { misuraCartolina, ritagliaBoccetta, aCento, capisciTestata, capisciVoto, capisciProfilo, capisciAccordo, capisciNote, capisciPiramide, capisciTestataNuova, capisciVotoNuovo, capisciPercento, capisciNoteNuove } = await carica();
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "prove", "cartoline");
 let errori = 0, controlli = 0;
 const verifica = (cosa, ok, d = "") => {
@@ -37,6 +37,30 @@ for (const c of casi) {
   const k = img.width / 1092;
   verifica(`${c.da}: boccetta ritagliata`, b && Math.abs(b.width - 265 * k) < 20 * k && Math.abs(b.height - 410 * k) < 20 * k, b ? `${b.width}×${b.height}` : "niente");
 }
+// ── la grafica nuova (misura-nuova.ts) ──
+for (const c of [
+  { da: "nuova 1", accordi: [100, 96, 86, 78, 74], stagioni: { inverno: 25, primavera: 28, estate: 14, autunno: 32 }, giorno: 54 },
+  { da: "nuova 2 (titolo su due righe)", giu: 60, accordi: [100, 70, 66, 65, 50], stagioni: { inverno: 3, primavera: 37, estate: 58, autunno: 2 }, giorno: 90 },
+  { da: "nuova 3 (tre accordi, 1080)", lato: 1080, accordi: [100, 88, 61], stagioni: { inverno: 45, primavera: 11, estate: 4, autunno: 40 }, giorno: 100 },
+  { da: "nuova 4 (tutta notte)", accordi: [100, 99, 98, 97, 96], stagioni: { inverno: 50, primavera: 0, estate: 0, autunno: 50 }, giorno: 0 }
+]) {
+  const img = disegnaNuova(c), m = misuraCartolina(img), k = img.width / 1200;
+  verifica(`${c.da}: riconosciuta`, !!m.nuova && !m.dubbi.length, JSON.stringify(m.dubbi));
+  verifica(`${c.da}: accordi`, m.accordi.length === c.accordi.length && c.accordi.every((v, i) => Math.abs(m.accordi[i] - v) <= 1), JSON.stringify(m.accordi));
+  verifica(`${c.da}: stagioni`, m.stagioni && Object.keys(c.stagioni).every((n) => Math.abs(m.stagioni[n] - c.stagioni[n]) <= 1), JSON.stringify(m.stagioni));
+  verifica(`${c.da}: giorno`, Math.abs(m.giornoPct - c.giorno) <= 1, `${m.giornoPct}`);
+  const b = ritagliaBoccetta(img, m.boccetta);
+  verifica(`${c.da}: boccetta intera`, b && Math.abs(b.width - 217 * k) < 8 && Math.abs(b.height - 455 * k) < 8, b ? `${b.width}×${b.height}` : "niente");
+}
+verifica("la grafica di prima non passa per nuova", !misuraCartolina(disegna(ESEMPI[0])).nuova);
+const tn = capisciTestataNuova([{ testo: "NARCISO RODRIGUEZ • DA DONNA", alta: 24 }, { testo: "Narciso Rodriguez For Her Intense", alta: 60 }]);
+verifica("testata nuova: marchio, genere, nome", tn.marchio === "Narciso Rodriguez" && tn.genere === "donna" && tn.nome === "For Her Intense", JSON.stringify(tn));
+const tn2 = capisciTestataNuova([{ testo: "KHADLAJ PERFUMES UNISEX", alta: 24 }, { testo: "Island", alta: 60 }], ["Khadlaj"]);
+verifica("testata nuova: marchio del catalogo", tn2.marchio === "Khadlaj" && tn2.genere === "unisex" && tn2.nome === "Island", JSON.stringify(tn2));
+const vn = capisciVotoNuovo({ testo: "3.8 /5\n1,612 voti", parole: [] });
+verifica("voto e voti nuovi", vn.voto === 3.8 && vn.voti === 1612, JSON.stringify(vn));
+verifica("percentuale letta: vale solo vicino alla misura", capisciPercento({ testo: "25%", parole: [] }, 24.8) === 25 && capisciPercento({ testo: "85%", parole: [] }, 24.8) === null);
+
 // un'immagine qualunque (non una cartolina) non deve rompere niente
 const vuota = { width: 600, height: 400, data: new Uint8ClampedArray(600 * 400 * 4).fill(255) };
 const mv = misuraCartolina(vuota);
@@ -66,6 +90,11 @@ const note = capisciNote(parole([
   [["Legnose", 48, 615, 170, 655], ["Agar...", 485, 615, 590, 650, 34]]
 ]), 690, ["Legno di Agar"]);
 verifica("le note: tre colonne, nomi a capo, troncati completati", note.join("|") === "Cedro|Bacche di Ginepro|Note Minerali|Legno Legnose|Frutto|Legno di Agar", note.join("|"));
+const nn = capisciNoteNuove(parole([
+  [["Muschio", 82, 0, 184, 26], ["Fiori", 621, 0, 680, 26], ["Bianchi", 688, 0, 766, 26], ["Pepe", 838, 0, 890, 26], ["Bergamotto", 995, 0, 1138, 26]],
+  [["Rosa", 838, 32, 890, 58]]
+]));
+verifica("note nuove: in fila, nomi vicini uniti, a capo sotto", nn.join("|") === "Muschio|Fiori Bianchi|Pepe Rosa|Bergamotto", nn.join("|"));
 const pir = capisciPiramide(parole([
   [["Piramide", 100, 10, 300, 50], ["olfattiva", 320, 10, 500, 50]],
   [["Note", 100, 100, 180, 130], ["di", 190, 100, 220, 130], ["testa", 230, 100, 320, 130]],
