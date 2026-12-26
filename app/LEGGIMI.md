@@ -85,7 +85,7 @@ src/diario/uso.tsx       useDiario, l'invio al ritorno della rete, useSegna
 src/diario/pezzi.tsx     «Lo metto oggi», occasione e momento di una voce, «Su di te»
 src/aggiunte.ts          «Aggiungi profumo»: le chiamate al ponte e la coda delle aggiunte senza rete
 src/correzioni.ts        «Correggi»: la correzione di un proprio profumo e la sua coda senza rete
-src/cartolina/           fragella.ts (dal profumo di Fragella al modulo: accordi e note in italiano, stime), misura.ts (le barre della cartolina), boccetta.ts (il ritaglio scontornato), immagini.ts
+src/cartolina/           fragella.ts (dal profumo di Fragella al modulo: accordi e note in italiano, stime), misura.ts (le barre della cartolina), misura-nuova.ts (la grafica nuova, dal 26/12), boccetta.ts (il ritaglio scontornato), immagini.ts
                          (aprire e rimpicciolire nel telefono), scontorna.ts (una foto propria, @imgly), proposte.ts
                          (dal modulo alle colonne del catalogo, stagione/momento/colore/occasioni proposti; per
                          «Correggi» moduloDa, colonneCambiate e i riquadri corretti),
@@ -233,6 +233,12 @@ dall'utente il 2026-11-16 (tela «Aggiungi profumo · anteprima»).
    il pezzo `assets/lettore-*.js` è fuori dalla cache dell'installazione, il service worker tiene i file scaricati
    in `sillage-lettore`): dopo legge anche senza rete. Se non riesce (al primo uso senza rete) la pagina lo dice, si
    scrive a mano e c'è «Riprova». Nessuna AI a pagamento, nessuna chiave. «Non ho la cartolina» porta ai campi vuoti.
+   **Due grafiche della cartolina**: Fragrantica l'ha rifatta (vista il 26/12: barre degli accordi attaccate, giorno/notte
+   e stagioni sottili su una riga con le percentuali scritte, note in fila, niente QR). `misuraCartolina` prova prima la
+   nuova (`misura-nuova.ts`; la riconosce dalla riga di giorno/notte con i quattro binari) e se no quella di prima. Della
+   nuova si leggono anche le percentuali in cifre: valgono al posto della misura se le vanno vicino (entro 2 punti) e le
+   stagioni fanno 100 (più o meno 2, senza riportarle a 100). Tarata su **una sola** cartolina vera (For Her Intense: tutto
+   giusto, anche nel browser col lettore vero); un titolo su due righe è provato solo con una cartolina sintetica.
 3. **Dati da controllare**, tutti modificabili. In ambra: la concentrazione (non è nella cartolina), le stagioni che
    non fanno 100, il voto fuori da 1-5, accordi misurati e nomi letti in numero diverso, e i dubbi della misura (una
    stagione sotto il 10%: la cartolina la disegna sempre al minimo, «potrebbe essere meno»). Proposti e da cambiare:
@@ -503,7 +509,7 @@ di ogni email nel Supabase finto: `prova1234`), vetrina vuota, Altro ▸ Le vetr
 (Per riempire la vetrina della persona di prova: Altro ▸ Aggiungi profumo.) Le pagine con la vetrina vuota (Consigliami, Diario, Numeri, Guida, Layering, Acquisti, Confronta)
 devono aprirsi senza errori.
 
-**Aggiungi profumo**: `node strumenti/prova-cartolina.mjs` (83 controlli sulla misura, sul ritaglio e su come si
+**Aggiungi profumo**: `node strumenti/prova-cartolina.mjs` (109 controlli sulla misura, sul ritaglio e su come si
 capiscono le scritte lette; cartoline sintetiche disegnate da `strumenti/cartolina-finta.mjs`: nessuna immagine di
 Fragrantica nel repo) e `node prove/prova-aggiunta.mjs` dalla radice (nel browser, col ponte finto e l'app costruita
 con **`VITE_LETTORE=finto`**, che risponde scritte fisse senza scaricare niente: ricerca, cartolina, ambra, foto,

@@ -8,6 +8,8 @@
    Tarata sulle 38 cartoline di Danilo contro i valori del database (app/strumenti/tara-cartoline.mjs).
    Solo sintassi «cancellabile» (niente enum): Node la usa così com'è nelle prove. */
 
+import { misuraNuova } from "./misura-nuova";
+
 export interface Immagine {
   width: number;
   height: number;
@@ -39,6 +41,8 @@ export interface Misura {
   dubbi: string[];
   /** dove ha trovato le barre degli accordi (per la taratura) */
   traccia?: { su: number; giu: number; sx: number; dx: number }[];
+  /** solo per la grafica nuova (misura-nuova.ts): la riga di giorno/notte e stagioni, e i quattro binari */
+  nuova?: { riga: number; binari: { x0: number; x1: number }[] };
 }
 
 const SOGLIA = 18; // differenza minima (somma dei tre canali) fra il bordo di una barra e lo sfondo
@@ -49,6 +53,8 @@ type Rgb = [number, number, number];
 const NOMI_STAGIONI: Record<string, string> = { inverno: "l'inverno", primavera: "la primavera", estate: "l'estate", autunno: "l'autunno" };
 
 export function misuraCartolina(img: Immagine): Misura {
+  const nuova = misuraNuova(img);
+  if (nuova) return nuova;
   const W = img.width,
     H = img.height,
     d = img.data;

@@ -5,7 +5,7 @@
    capire il testo letto, correggendolo con le parole già note (accordi e note del catalogo, scie di Fragrantica).
    Il lettore si passa da fuori: nelle prove ce n'è uno finto (app/LEGGIMI.md, «Prove»).
    Tarata sulle 38 cartoline di Danilo (app/strumenti/tara-scritte.mjs). */
-import type { Immagine, Misura } from "./misura";
+import type { Immagine, Misura, Stagioni } from "./misura";
 
 export interface Parola {
   testo: string;
@@ -35,6 +35,9 @@ export interface Scritte {
   scia: string;
   accordi: string[];
   note: string[];
+  /** solo dalla grafica nuova, che le scrive in cifre: le stagioni e il giorno in % (null se non lette bene) */
+  stagioni?: Stagioni | null;
+  giorno?: number | null;
 }
 export interface Note {
   testa: string[];
@@ -402,8 +405,131 @@ export function capisciNote(l: Letto, larghezza: number, noti: readonly string[]
     .filter((t) => t.length >= 3);
 }
 
+// ── la grafica nuova (misura-nuova.ts): stesse scritte, altri posti ──
+
+/** Il titolo nuovo: sopra, in piccolo, «NARCISO RODRIGUEZ • DA DONNA»; sotto, il nome in grande. */
+export function capisciTestataNuova(rs: { testo: string; alta: number }[], marchiNoti: readonly string[] = []) {
+  const separa = /^(.*?)[^A-Za-zÀ-ÿ0-9]*\s(da\s*uomo|da\s*donna|unisex|(?:da|per)\s*uomo\s*e\s*donna)\W*$/i;
+  const i = rs.findIndex((r) => separa.test(r.testo.trim()));
+  if (i < 0) return capisciTestata(rs, marchiNoti);
+  const [, prima, g] = separa.exec(rs[i].testo.trim())!;
+  // il marchio è tutto maiuscolo: se non è nel catalogo, si scrive con le iniziali maiuscole
+  const marchio = pulisci(prima).toLowerCase().replace(/(^|[\s\-'’&.])([a-zà-ÿ])/g, (_, a, b) => a + b.toUpperCase());
+  const alte = rs.slice(i + 1);
+  const max = Math.max(1, ...alte.map((r) => r.alta));
+  const genere = /uomo\s*e\s*donna/i.test(g) ? "unisex" : g;
+  return capisciTestata([...alte, { testo: marchio, alta: max * 0.5 }, { testo: genere, alta: max * 0.4 }], marchiNoti);
+}
+
+/** Voto («3.8 / 5») e voti («1,612 voti») della grafica nuova. */
+export function capisciVotoNuovo(l: Letto) {
+  const t = l.testo.replace(/\s+/g, " ");
+  const v = t.match(/([1-5])\s?[.,]\s?(\d{1,2})\s*\/\s*5/) || t.match(/\b([1-5])\s?[.,]\s?(\d)\b/);
+  const n = t.match(/(\d[\d.,]*)\s*vot/i);
+  const voto = v ? Number(v[1] + "." + v[2]) : null;
+  return { voto: voto && voto <= 5 ? voto : null, voti: n ? Number(n[1].replace(/\D/g, "")) || null : null };
+}
+
+/** La percentuale scritta, solo se va d'accordo con la barra misurata: una cifra letta male non passa. */
+export function capisciPercento(l: Letto, misurata: number) {
+  const m = l.testo.match(/(\d{1,3})\s*%/) || l.testo.match(/(\d{1,3})\D*$/);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) && n <= 100 && Math.abs(n - misurata) <= 2 ? n : null;
+}
+
+/** Le note della grafica nuova: nomi in fila sotto le icone, divisi dallo spazio; un nome lungo va a capo sotto. */
+export function capisciNoteNuove(l: Letto, noti: readonly string[] = []) {
+  const ps = l.parole
+    .map((p) => {
+      const t = p.testo.trim();
+      return { ...p, testo: t.replace(/(\.{2,}|…)$/, ""), tronca: /(\.{2,}|…)$/.test(t) };
+    })
+    .filter((p) => p.conf >= (p.tronca ? 30 : 45) && /^[A-Za-zÀ-ÿ'’()-]{2,}$/.test(p.testo));
+  if (!ps.length) return [];
+  const hs = ps.map((p) => p.y1 - p.y0).sort((a, b) => a - b);
+  const h = hs[Math.floor(hs.length / 2)];
+  // prima le parole di una riga, vicine; poi le righe sotto, se stanno sotto lo stesso nome
+  const righe: { x0: number; x1: number; y0: number; y1: number; parole: typeof ps }[] = [];
+  for (const p of [...ps].sort((a, b) => a.x0 - b.x0)) {
+    const r = righe.find((r) => Math.abs((r.y0 + r.y1) / 2 - (p.y0 + p.y1) / 2) < h * 0.6 && p.x0 - r.x1 < h * 0.7);
+    if (r) {
+      r.parole.push(p);
+      r.x1 = Math.max(r.x1, p.x1);
+      r.y1 = Math.max(r.y1, p.y1);
+    } else righe.push({ x0: p.x0, x1: p.x1, y0: p.y0, y1: p.y1, parole: [p] });
+  }
+  const nomi: { x0: number; x1: number; y1: number; parole: typeof ps }[] = [];
+  for (const r of righe.sort((a, b) => a.y0 - b.y0)) {
+    const centro = (r.x0 + r.x1) / 2;
+    const sopra = nomi.find((n) => Math.abs((n.x0 + n.x1) / 2 - centro) < h * 2 && r.y0 - n.y1 < h * 1.2);
+    if (sopra) {
+      sopra.parole.push(...r.parole);
+      sopra.y1 = r.y1;
+    } else nomi.push({ x0: r.x0, x1: r.x1, y1: r.y1, parole: [...r.parole] });
+  }
+  return nomi
+    .sort((a, b) => a.x0 - b.x0)
+    .map((n) => {
+      const testo = n.parole.map((p) => p.testo).join(" ").replace(/’/g, "'");
+      if (n.parole.some((p) => p.tronca)) {
+        const inizio = noti.filter((x) => norm(x).startsWith(norm(testo)));
+        if (inizio.length === 1) return inizio[0];
+      }
+      return piuVicina(testo, noti) ?? testo;
+    })
+    .filter((t) => t.length >= 3);
+}
+
+type Noti = { accordi?: readonly string[]; note?: readonly string[]; marchi?: readonly string[] };
+async function leggiNuova(img: Immagine, misura: Misura, nuova: NonNullable<Misura["nuova"]>, riconosci: Riconosci, noti: Noti): Promise<Scritte> {
+  const X = (f: number) => f * img.width;
+  const y = nuova.riga; // le zone sotto le barre si contano dalla riga di giorno/notte e stagioni
+  const primaBarra = misura.traccia?.[0]?.su ?? X(0.2675);
+  const taglia = (x0: number, y0: number, x1: number, y1: number, scala = 2) => ritaglio(img, X(x0), y0, X(x1), y1, scala);
+
+  // la riga del marchio si ferma prima del marchio di Fragrantica, a destra; il titolo è largo quanto la cartolina
+  const righe: { testo: string; alta: number }[] = [];
+  const fine = primaBarra - X(0.08);
+  const sopra = bande(img, X(0.03), 0, X(0.69), fine);
+  for (const b of sopra) {
+    const grande = b.giu - b.su > X(0.03);
+    righe.push({ testo: (await riconosci(taglia(0.03, b.su - 5, grande ? 0.985 : 0.69, b.giu + 6), "riga")).testo, alta: b.giu - b.su });
+  }
+  const testata = capisciTestataNuova(righe, noti.marchi ?? []);
+
+  const voto = capisciVotoNuovo(await riconosci(taglia(0.18, y - X(0.16), 0.365, y - X(0.08)), "blocco"));
+  const durata = capisciProfilo(await riconosci(taglia(0.48, y - X(0.16), 0.655, y - X(0.08)), "blocco")).durata;
+  const scia = capisciProfilo(await riconosci(taglia(0.78, y - X(0.16), 0.96, y - X(0.08)), "blocco")).scia;
+
+  const accordiNoti = [...new Set([...(noti.accordi ?? []), ...ACCORDI_NOTI])];
+  const accordi: string[] = [];
+  for (const a of zone(img, misura).accordi) accordi.push(capisciAccordo(await riconosci(a, "riga"), accordiNoti));
+
+  // le percentuali scritte sopra le barre: valgono se tutte vanno d'accordo con la misura
+  const g = misura.stagioniGrezze!;
+  const lette: (number | null)[] = [];
+  const attese = [g.inverno, g.primavera, g.estate, g.autunno];
+  for (const [i, b] of nuova.binari.entries())
+    lette.push(capisciPercento(await riconosci(ritaglio(img, b.x1 - X(0.045), y - X(0.047), b.x1 + X(0.004), y - X(0.013), 3), "riga"), attese[i]));
+  const buone = lette.every((v) => v !== null) && Math.abs(lette.reduce<number>((s, v) => s + v!, 0) - 100) <= 2;
+  const giorno = capisciPercento(await riconosci(taglia(0.155, y - X(0.047), 0.208, y - X(0.013), 3), "riga"), misura.giornoPct ?? -9);
+
+  const note = capisciNoteNuove(await riconosci(taglia(0.02, y + X(0.172), 0.98, img.height), "blocco"), noti.note ?? []);
+  return {
+    ...testata,
+    ...voto,
+    durata,
+    scia,
+    accordi,
+    note,
+    stagioni: buone ? { inverno: lette[0]!, primavera: lette[1]!, estate: lette[2]!, autunno: lette[3]! } : null,
+    giorno
+  };
+}
+
 /** Tutte le scritte della cartolina. */
 export async function leggiCartolina(img: Immagine, misura: Misura, riconosci: Riconosci, noti: { accordi?: readonly string[]; note?: readonly string[]; marchi?: readonly string[] } = {}): Promise<Scritte> {
+  if (misura.nuova) return leggiNuova(img, misura, misura.nuova, riconosci, noti);
   const z = zone(img, misura);
   const righeTestata: { testo: string; alta: number }[] = [];
   for (const b of z.testata) righeTestata.push({ testo: (await riconosci(b.img, "riga")).testo, alta: b.alta });
