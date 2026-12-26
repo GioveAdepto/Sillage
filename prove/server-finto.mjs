@@ -23,10 +23,12 @@ const TIPI = {
 };
 const PONTE_PUBBLICATO = "https://sillage.danilo-moro96.workers.dev/api";
 const leggiDati = (n) => JSON.parse(readFileSync(join(REPO, "data", n + ".json"), "utf8"));
+// le prove partono da profumi non finiti, qualunque sia il residuo vero di oggi: «L'ho finito» lo provano loro
+const profumiPieni = () => leggiDati("profumi").map((p) => (p.residuoPct === 0 ? { ...p, residuoPct: null } : p));
 
 export function avvia({ porta = 8800, cartella, prefisso = "/", riscriviPonte = false } = {}) {
   const stato = { cartella, riscriviPonte, diario: new Map(), invii: [], residui: [], aggiunte: [], nuovi: [], foto: new Map(), clienti: new Map() };
-  const catalogo = () => ({ profumi: [...leggiDati("profumi"), ...stato.nuovi], note: leggiDati("note"), layering: leggiDati("layering"), consigli: leggiDati("consigli") });
+  const catalogo = () => ({ profumi: [...profumiPieni(), ...stato.nuovi], note: leggiDati("note"), layering: leggiDati("layering"), consigli: leggiDati("consigli") });
   const base = `http://127.0.0.1:${porta}`;
   const json = (res, o, s = 200) => {
     res.writeHead(s, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
