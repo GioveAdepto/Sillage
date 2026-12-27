@@ -30,12 +30,12 @@ Ultimo aggiornamento: 27 dicembre 2026.
 | 01/12 | Layering: 7 ricette nuove (Encre Noire → Valentino Uomo 2021, Leo → ANGELSEAR, Muse → Ginepro Nero, Uomo Signature → Valentino Uomo 2021, Leo → The One, Luna Rossa Ocean LP → Eau Givrée, Leo → Amber Oud Gold); in Acquisti Ombre Noire non è più l'unico con incenso | database, branch `ricette-nuove` |
 | 26/12 | Narciso Rodriguez For Her Intense (n. 51, 2025, EDP) nella vetrina di Andreea, boccetta da 100 ml: dati dalla cartolina (grafica nuova di Fragrantica), piramide dalla schermata, foto ritagliata dalla cartolina | database (`azione=aggiungi` con `per=`) |
 
-## In corso: ricontrollo dei dati con Fragrantica (27/12)
+## Ricontrollo dei dati con Fragrantica (27/12)
 
 - 43 profumi riletti (ANGELSEAR non ha pagina). Per la **scia vale la barra più votata**, non l'etichetta della cartolina,
   che arrotonda in su: approvato dall'utente, 29 scie cambiate (25 da Forte a Moderato, 4 da Enorme a Forte), con i testi
   che le citavano. Le durate erano coerenti con i voti. Note: Guilty EDP (peperoncino rosso, non pimento), Black Afgano
-  (quattro note di fondo) e Luna Rossa Ocean Le Parfum (ambra). Voci in `data/correzioni.json`, branch `scia-e-durata`.
+  (quattro note di fondo) e Luna Rossa Ocean Le Parfum (ambra). Applicate al database il 27/12 (49 celle); voci in `data/correzioni.json`.
 
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 
