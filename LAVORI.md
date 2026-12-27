@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 26 dicembre 2026.
+Ultimo aggiornamento: 27 dicembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -29,6 +29,15 @@ Ultimo aggiornamento: 26 dicembre 2026.
 | 01/12 | Valentino Uomo (n. 41) è il 2021 EDT: dati, piramide e foto della versione giusta; in Acquisti la lacuna «iris da ufficio» passa tra i gap chiusi (Valentino Uomo 2021 e Muse), Herod corretto sul tabacco; skill `profumo-nuovo` per i prossimi profumi | `8cde815`, database, branch `skill-profumo-nuovo` |
 | 01/12 | Layering: 7 ricette nuove (Encre Noire → Valentino Uomo 2021, Leo → ANGELSEAR, Muse → Ginepro Nero, Uomo Signature → Valentino Uomo 2021, Leo → The One, Luna Rossa Ocean LP → Eau Givrée, Leo → Amber Oud Gold); in Acquisti Ombre Noire non è più l'unico con incenso | database, branch `ricette-nuove` |
 | 26/12 | Narciso Rodriguez For Her Intense (n. 51, 2025, EDP) nella vetrina di Andreea, boccetta da 100 ml: dati dalla cartolina (grafica nuova di Fragrantica), piramide dalla schermata, foto ritagliata dalla cartolina | database (`azione=aggiungi` con `per=`) |
+
+## In corso: ricontrollo dei dati con Fragrantica (27/12)
+
+- Note e accordi di 43 profumi riletti dalle pagine di Fragrantica (ANGELSEAR non ha pagina): tornano tutti tranne
+  Guilty EDP (peperoncino rosso, non pimento), Black Afgano (mancavano quattro note di fondo), Luna Rossa Ocean Le
+  Parfum (mancava l'ambra) e la scia di Ombre Noire (Moderato, dai voti). Voci in `data/correzioni.json`, branch
+  `scia-e-durata`: **da applicare al database** con `node ponte/applica.mjs` (la chiave è solo sul PC).
+- **Voti di durata e scia** degli altri: da leggere. La cartolina scrive «Forte» anche dove i voti dicono «moderata»
+  (Ombre Noire: 721 su 1.146). Fragrantica blocca gli accessi automatici: servono il browser sul PC o le schermate.
 
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 
