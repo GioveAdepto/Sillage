@@ -10,8 +10,9 @@ import { catalogoComune, cercaFuori, fotoFuori, manda, nuovoCliente, type Aggiun
 import { moduloDaFragella, type DaFragella } from "../cartolina/fragella";
 import { misuraCartolina, type Misura } from "../cartolina/misura";
 import { ritagliaBoccetta } from "../cartolina/boccetta";
-import { apri, fotoPerIlPonte } from "../cartolina/immagini";
-import { noteDellaSchermata, scritteDellaCartolina } from "../cartolina/lettore";
+import { apri, comePng, fotoPerIlPonte } from "../cartolina/immagini";
+import { noteDellaSchermata, paginaDellaSchermata, scritteDellaCartolina } from "../cartolina/lettore";
+import { NOMI_SCIA, VOCI_DURATA, VOCI_SCIA, oreDaVoti, sciaDaVoti, trovatoIn, type Voti } from "../cartolina/pagina";
 import type { Immagine } from "../cartolina/misura";
 import {
   CONCENTRAZIONI, NOMI_OCC, OCCASIONI, STAG, coloreDa, dubbi, moduloVuoto, occasioniDa, riquadroCorretto, scheda, type Colore, type Modulo
@@ -21,7 +22,9 @@ import {
    si sceglie solo la propria boccetta); se no, prima **Fragella** (il catalogo mondiale, dal ponte: nome, marchio,
    concentrazione, piramide e foto; accordi, stagioni, durata e scia come stime in ambra), poi, per i numeri veri, la
    «cartolina» di Fragrantica (anche da sola, se Fragella non lo conosce): le barre le misura il telefono, le
-   scritte le legge un lettore di testo nel telefono (Tesseract, gratis, scaricato al primo uso). Poi la foto, la piramide facoltativa, e Salva: la scheda va
+   scritte le legge un lettore di testo nel telefono (Tesseract, gratis, scaricato al primo uso). Al posto della
+   cartolina, o insieme, le schermate della pagina di Fragrantica: anche una sola, di tutta la pagina. La scia vale solo
+   dai voti (la barra più lunga), mai dall'etichetta della cartolina; prima di Salva si ricontrolla. Poi la foto, la piramide facoltativa, e Salva: la scheda va
    nell'anagrafica comune, il profumo nella vetrina di chi lo aggiunge. Senza rete va in coda.
    Nessuna memoria tra un'apertura e l'altra: si riparte sempre dalla ricerca. */
 
@@ -31,7 +34,7 @@ export interface Foto {
   tipo: string;
   dati: string;
   anteprima: string;
-  da: "cartolina" | "fragella" | "tua";
+  da: "cartolina" | "fragella" | "pagina" | "tua";
 }
 
 const PASSI: [Passo, string][] = [
@@ -76,6 +79,29 @@ const PASSI_CARTOLINA: PassoGuida[] = [
     testo: (
       <>
         Torna qui e <b>sceglila dal rullino</b>.
+      </>
+    )
+  }
+];
+const PASSI_PAGINA: PassoGuida[] = [
+  {
+    testo: (
+      <>
+        Apri il profumo su <b>fragrantica.it</b> e scorri fino a <b>Durata e Scia</b>: le barre si caricano solo così.
+      </>
+    )
+  },
+  {
+    testo: (
+      <>
+        Fai la schermata, tocca l'anteprima, poi <b>Pagina intera</b> e <b>salva in Foto</b>.
+      </>
+    )
+  },
+  {
+    testo: (
+      <>
+        Se «Pagina intera» non c'è, fai <b>più schermate</b> e sceglile insieme.
       </>
     )
   }
@@ -128,6 +154,21 @@ export default function Aggiungi() {
   const [cercato, setCercato] = useState("");
   const cartolina = useRef<{ img: Immagine; misura: Misura } | null>(null);
   const cliente = useRef(nuovoCliente());
+  /** i voti di durata e scia letti dalle schermate, e chi altro dice la scia (la cartolina, Fragella): non vale */
+  const [voti, setVoti] = useState<{ durata: Voti | null; scia: Voti | null }>({ durata: null, scia: null });
+  const [altraScia, setAltraScia] = useState("");
+  const [schermate, setSchermate] = useState<string[]>([]);
+  const [erroreSchermata, setErroreSchermata] = useState("");
+  /** la boccetta di una pagina scura: si scontorna solo se la si sceglie */
+  const [fotoPagina, setFotoPagina] = useState<Blob | null>(null);
+  const [controllato, setControllato] = useState(false);
+  const nuoviVoti = () => {
+    setVoti({ durata: null, scia: null });
+    setAltraScia("");
+    setSchermate([]);
+    setErroreSchermata("");
+    setFotoPagina(null);
+  };
 
   /* Da una scheda pubblica (#/p/24 ▸ «Mettilo nella mia vetrina»): #/aggiungi?id=24 apre subito quel profumo, come
      se lo si fosse trovato cercando. */
@@ -156,7 +197,10 @@ export default function Aggiungi() {
     window.scrollTo({ top: 0 });
   }, [passo]);
 
-  const cambia = (campi: Partial<Modulo>) => setM((x) => ({ ...x, ...campi }));
+  const cambia = (campi: Partial<Modulo>) => {
+    setControllato(false);
+    setM((x) => ({ ...x, ...campi }));
+  };
 
   /** Le parole che il catalogo conosce già: correggono una lettura quasi giusta. */
   const noti = () => {
@@ -169,9 +213,9 @@ export default function Aggiungi() {
   };
 
   /** Le scritte lette nel telefono vanno nei campi; le barre restano quelle misurate. */
-  async function leggiLeScritte() {
+  async function leggiLeScritte(daFragella = fonte === "fragella"): Promise<Lettura> {
     const c = cartolina.current;
-    if (!c) return;
+    if (!c) return "niente";
     setLettura("in-corso");
     setAvanza("");
     let d;
@@ -179,9 +223,12 @@ export default function Aggiungi() {
       d = await scritteDellaCartolina(c.img, c.misura, noti(), (cosa, q) => setAvanza(q !== undefined && q < 1 ? `${cosa}: ${Math.round(q * 100)}%` : cosa));
     } catch (e) {
       setErroreLettura((e as Error).message);
-      return setLettura(navigator.onLine === false ? "senza-rete" : "errore");
+      const esito = navigator.onLine === false ? "senza-rete" : "errore";
+      setLettura(esito);
+      return esito;
     }
-    const daFragella = fonte === "fragella";
+    // la cartolina arrotonda la scia in su («Forte» anche se i voti dicono moderata): si dice, ma non si prende
+    setAltraScia(d.scia ? `La cartolina dice «${d.scia}», ma arrotonda in su.` : "");
     setM((x0) => {
       // la grafica nuova scrive le percentuali in cifre: se lette bene, sono più esatte della barra
       const x = {
@@ -204,7 +251,6 @@ export default function Aggiungi() {
           voto: d.voto ? String(d.voto).replace(".", ",") : x.voto,
           voti: d.voti ? String(d.voti) : x.voti,
           durata: d.durata ? String(d.durata) : x.durata,
-          scia: d.scia || x.scia,
           accordi,
           colore,
           occasioni: occasioniDa(nomi, colore, dati?.profumi ?? [])
@@ -221,7 +267,6 @@ export default function Aggiungi() {
         voto: d.voto ? String(d.voto).replace(".", ",") : x.voto,
         voti: d.voti ? String(d.voti) : x.voti,
         durata: d.durata ? String(d.durata) : x.durata,
-        scia: d.scia || x.scia,
         accordi,
         note: d.note.length ? d.note : x.note,
         colore,
@@ -230,15 +275,133 @@ export default function Aggiungi() {
     });
     setLettura("letta");
     if (daFragella) setStime({});
+    return "letta";
+  }
+
+  /** Le immagini scelte, in qualunque ordine: la cartolina è quadrata, tutto il resto è una schermata della pagina. */
+  async function immaginiScelte(files: File[], daCapo = false) {
+    const daFragella = !daCapo && fonte === "fragella";
+    if (daCapo) {
+      // si riparte: niente deve restare di un profumo letto prima
+      nuoviVoti();
+      setM(moduloVuoto());
+      setFonte("");
+      setStime({});
+      setMisura(null);
+      setCartolinaUrl("");
+      setFoto(null);
+      setFotoCartolina(null);
+      cartolina.current = null;
+    } else setErroreSchermata("");
+    const quadrate: File[] = [],
+      altre: File[] = [];
+    for (const f of files) {
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.src = url;
+      try {
+        await new Promise((si, no) => ((img.onload = si), (img.onerror = no)));
+        (Math.abs(img.naturalWidth - img.naturalHeight) <= 4 && img.naturalWidth >= 500 ? quadrate : altre).push(f);
+      } catch {
+        setErroreSchermata("Non riesco ad aprire l'immagine «" + f.name + "»: prova a rifarla, o in due pezzi.");
+      }
+      URL.revokeObjectURL(url);
+    }
+    const esito = quadrate.length ? await cartolinaScelta(quadrate[0], daFragella) : daCapo || !cartolina.current ? "letta" : lettura;
+    if (altre.length) await schermateScelte(altre, daFragella, !daFragella && !fotoCartolina, esito);
+  }
+
+  /** Le schermate della pagina di Fragrantica: ognuna riempie quello che ha. I numeri della pagina valgono più di quelli
+      della cartolina; il nome di Fragella resta. */
+  async function schermateScelte(files: File[], daFragella: boolean, conFoto: boolean, poi: Lettura) {
+    if (!daFragella) setFonte("cartolina");
+    setPasso("dati");
+    setLettura("in-corso");
+    for (const [i, file] of files.entries()) {
+      const quale = files.length > 1 ? ` ${i + 1} di ${files.length}` : "";
+      setAvanza("Leggo la schermata" + quale);
+      try {
+        const { pagina: p, sorgente, chiudi } = await paginaDellaSchermata(file, noti(), (cosa, q) =>
+          setAvanza(cosa + (cosa === "Leggo la schermata" ? quale : "") + (q !== undefined && q < 1 ? `: ${Math.round(q * 100)}%` : ""))
+        );
+        try {
+          const trovato = trovatoIn(p);
+          if (!trovato.length) {
+            setErroreSchermata("In una schermata non trovo niente di Fragrantica: deve essere la pagina del profumo, in italiano.");
+            continue;
+          }
+          setSchermate((s) => [...new Set([...s, ...trovato])]);
+          if (p.durata || p.scia) setVoti((v) => ({ durata: p.durata ?? v.durata, scia: p.scia ?? v.scia }));
+          setControllato(false);
+          setM((x) => {
+            const accordi = p.accordi.length ? Array.from({ length: 5 }, (_, k) => ({ nome: p.accordi[k]?.nome ?? "", forza: p.accordi[k] ? String(p.accordi[k].forza) : "" })) : x.accordi;
+            const nomi = accordi.map((a) => a.nome).filter(Boolean);
+            const colore = p.accordi.length ? coloreDa(nomi) : x.colore;
+            const note = [...p.piramide.testa, ...p.piramide.cuore, ...p.piramide.fondo];
+            const ore = p.durata ? oreDaVoti(p.durata) : null;
+            return {
+              ...x,
+              nome: daFragella ? x.nome : p.nome || x.nome,
+              marchio: daFragella ? x.marchio : p.marchio || x.marchio,
+              conc: x.conc || p.conc,
+              genere: p.genere || x.genere,
+              voto: p.voto ? String(Math.round(p.voto * 10) / 10).replace(".", ",") : x.voto,
+              voti: p.voti ? String(p.voti) : x.voti,
+              // le ore le scrive la cartolina; se non c'è, vengono dai voti
+              durata: ore && !(cartolina.current && x.durata) ? String(ore) : x.durata,
+              scia: p.scia ? sciaDaVoti(p.scia).scia : x.scia,
+              accordi,
+              stagioni: p.stagioni
+                ? { inverno: String(p.stagioni.inverno), primavera: String(p.stagioni.primavera), estate: String(p.stagioni.estate), autunno: String(p.stagioni.autunno) }
+                : x.stagioni,
+              giorno: p.giorno !== null ? String(p.giorno) : x.giorno,
+              piramide: note.length ? p.piramide : x.piramide,
+              note: x.note.length || !note.length ? x.note : note.slice(0, 8),
+              colore,
+              occasioni: p.accordi.length ? occasioniDa(nomi, colore, dati?.profumi ?? []) : x.occasioni
+            };
+          });
+          setStime((s) => ({
+            ...s,
+            ...(p.accordi.length ? { accordi: "" } : {}),
+            ...(p.stagioni ? { stagioni: "" } : {}),
+            ...(p.durata ? { durata: "" } : {}),
+            ...(p.voto ? { voto: "" } : {})
+          }));
+          if (p.boccetta && conFoto && !cartolina.current) {
+            const b = p.boccetta;
+            const pezzo = await sorgente.striscia(b.y, Math.min(sorgente.height, b.y + b.h));
+            const zona = { width: b.w, height: pezzo.height, data: new Uint8ClampedArray(b.w * pezzo.height * 4) };
+            for (let y = 0; y < pezzo.height; y++) zona.data.set(pezzo.data.subarray((y * pezzo.width + b.x) * 4, (y * pezzo.width + b.x + b.w) * 4), y * b.w * 4);
+            // su sfondo chiaro si ritaglia da sola; su sfondo scuro i tappi neri sparirebbero: ci pensa lo scontorno
+            const ritaglio = b.chiara ? ritagliaBoccetta(zona, { x: 0, y: 0, w: zona.width, h: zona.height }) : null;
+            if (ritaglio) {
+              const f = { ...(await fotoPerIlPonte(ritaglio)), da: "pagina" as const };
+              setFotoCartolina(f);
+              setFoto(f);
+            } else setFotoPagina(await comePng(zona));
+          }
+        } finally {
+          chiudi();
+        }
+      } catch (e) {
+        setErroreSchermata(
+          navigator.onLine === false
+            ? "La prima volta il lettore si scarica: serve la rete. Riprova dopo, o scrivi tu i dati."
+            : "Non sono riuscito a leggere una schermata (" + (e as Error).message + "): prova a farla in due pezzi."
+        );
+      }
+    }
+    // com'era andata la cartolina: se il lettore non l'aveva letta, resta «Riprova»
+    setLettura(poi);
   }
 
   /** La cartolina scelta dal rullino: misura delle barre e ritaglio della boccetta subito, nel telefono. */
-  async function cartolinaScelta(file: File) {
+  async function cartolinaScelta(file: File, daFragella: boolean): Promise<Lettura> {
     const img = await apri(file);
     const mi = misuraCartolina(img);
     setMisura(mi);
     setCartolinaUrl(URL.createObjectURL(file));
-    const daFragella = fonte === "fragella";
     // con Fragella i nomi restano finché il lettore non legge quelli della cartolina (stesso ordine: per forza)
     const accordi = mi.accordi.map((f, i) => ({ nome: daFragella ? m.accordi[i]?.nome ?? "" : "", forza: String(f) }));
     while (accordi.length < 5) accordi.push({ nome: "", forza: "" });
@@ -259,14 +422,17 @@ export default function Aggiungi() {
     }
     cartolina.current = { img, misura: mi };
     setPasso("dati");
-    void leggiLeScritte();
+    return leggiLeScritte(daFragella);
   }
 
   /** Un profumo scelto fra quelli di Fragella: il modulo compilato (stime in ambra) e la sua foto. */
   async function daFragella(f: DaFragella) {
     const ps = dati?.profumi ?? [];
     const { modulo, stime } = moduloDaFragella(f, ps, [...new Set(ps.flatMap((p) => p.noteElenco ?? []))]);
-    setM(modulo);
+    nuoviVoti();
+    if (modulo.scia) setAltraScia(`Fragella stima «${modulo.scia}», ma non sono i voti di Fragrantica.`);
+    setM({ ...modulo, scia: "" });
+    if (stime.durata) stime.durata = "La durata è una stima di Fragella.";
     setStime(stime);
     setFonte("fragella");
     setMisura(null);
@@ -342,29 +508,22 @@ export default function Aggiungi() {
         <h1 className="ag-titolo">Profumo nuovo</h1>
         <TrovaFuori iniziale={cercato} scegli={(f) => void daFragella(f)} />
         <p className="ag-oppure">Non lo trovi?</p>
-        <p className="testo ag-testo">Sillage legge tutto dalla cartolina che fa l'app di Fragrantica.</p>
+        <p className="testo ag-testo">Sillage legge tutto dalle immagini di Fragrantica: una schermata di tutta la pagina basta da sola.</p>
+        <GuidaPassi passi={PASSI_PAGINA} titolo="Come si fa la schermata" />
+        <SceltaImmagini scegli={(f) => immaginiScelte(f, true)} titolo="Scegli una o più immagini">
+          La pagina intera, le schermate a pezzi, la cartolina: anche insieme. Il telefono le legge da solo, gratis; la prima volta scarica il lettore (circa 6 MB).
+        </SceltaImmagini>
+        {erroreSchermata ? <Perche>{erroreSchermata}</Perche> : null}
+        <p className="nota-piccola">Preferisci la cartolina?</p>
         <GuidaPassi passi={PASSI_CARTOLINA} titolo="Come si salva la cartolina" />
-        <label className="ag-rullino">
-          <input
-            type="file"
-            accept="image/*"
-            className="vh"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void cartolinaScelta(f);
-            }}
-          />
-          <IconaFoto />
-          <b>Scegli la cartolina</b>
-          <span>Il telefono misura le barre e legge le scritte. Gratis; la prima volta scarica il lettore (circa 6 MB).</span>
-        </label>
-        <button className="link-piano" type="button" onClick={() => (setLettura("niente"), setFonte(""), setStime({}), setPasso("dati"))}>
-          Non ho la cartolina: scrivo io i dati
+        <p className="nota-piccola">La scia la danno solo le barre dei voti: con la sola cartolina resta «da verificare».</p>
+        <button className="link-piano" type="button" onClick={() => (nuoviVoti(), setLettura("niente"), setFonte(""), setStime({}), setPasso("dati"))}>
+          Non ho immagini: scrivo io i dati
         </button>
         <dl className="ag-serve">
           <div>
-            <dt>Dalla cartolina</dt>
-            <dd>nome, marchio, voto, durata, scia, accordi, stagioni, giorno e sera, la boccetta</dd>
+            <dt>Dalla pagina intera</dt>
+            <dd>nome, marchio, voto, durata, scia, accordi, stagioni, giorno e sera, piramide, la boccetta</dd>
           </div>
           <div>
             <dt>Lo scegli tu dopo</dt>
@@ -372,7 +531,7 @@ export default function Aggiungi() {
           </div>
           <div>
             <dt>Facoltativi</dt>
-            <dd>la piramide (da una schermata) e una tua foto</dd>
+            <dd>una tua foto; la piramide, se non è già nelle immagini</dd>
           </div>
         </dl>
       </section>
@@ -380,6 +539,11 @@ export default function Aggiungi() {
 
   if (passo === "dati") {
     const d = { ...Object.fromEntries(Object.entries(stime).filter(([, v]) => v)), ...dubbi(m, misura ? misura.accordi.length : undefined) };
+    // una barra misurata senza il nome (non letto): da scrivere guardando la pagina
+    if (!d.accordi && lettura !== "in-corso" && m.accordi.some((a) => a.forza && !a.nome.trim())) d.accordi = "Di un accordo non ho letto il nome: scrivilo tu.";
+    const b = voti.scia ? sciaDaVoti(voti.scia).bilico : null;
+    if (!m.scia && lettura !== "in-corso")
+      d.scia = b ? `${b[0]} e ${b[1]} sono quasi pari nei voti: scegli tu.` : `${altraScia ? altraScia + " " : ""}Resta «da verificare»: aggiungi la schermata con le barre di durata e scia.`;
     const pronto = m.nome.trim() && m.marchio.trim() && m.conc;
     return (
       <section className="aggiungi">
@@ -396,32 +560,29 @@ export default function Aggiungi() {
                 Barre misurate nel telefono
                 {lettura === "letta" ? ", scritte lette nel telefono." : "."}
               </span>
-              <StatoLettura lettura={lettura} errore={erroreLettura} riprova={leggiLeScritte} />
+              <StatoLettura lettura={lettura} errore={erroreLettura} riprova={() => void leggiLeScritte()} />
             </div>
           </div>
         ) : null}
+        {schermate.length || (lettura === "in-corso" && !cartolinaUrl) ? (
+          <p className="ag-lavoro ag-schermate" role="status">
+            {lettura === "in-corso" ? avanza + "…" : "Letto dalle schermate: " + schermate.join(", ") + "."}
+          </p>
+        ) : null}
+        {erroreSchermata ? <Perche>{erroreSchermata}</Perche> : null}
         {fonte === "fragella" ? (
           <div className="ag-fragella">
             <p>
               <b>Trovato su Fragella</b>: nome, marchio, concentrazione, piramide e foto. In ambra le stime.
             </p>
-            {!cartolinaUrl ? (
-              <label className="ag-rullino piccolo">
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="vh"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void cartolinaScelta(f);
-                  }}
-                />
-                <IconaFoto />
-                <b>Numeri esatti: aggiungi la cartolina</b>
-                <span>Accordi, stagioni, giorno e sera, voto, durata e scia di Fragrantica, misurati nel telefono.</span>
-              </label>
-            ) : null}
           </div>
+        ) : null}
+        {!voti.scia && lettura !== "in-corso" ? (
+          <SceltaImmagini scegli={immaginiScelte} titolo={fonte === "fragella" && !cartolinaUrl ? "Numeri esatti: aggiungi le schermate" : "Aggiungi la schermata di durata e scia"} piccolo>
+            {fonte === "fragella" && !cartolinaUrl
+              ? "La pagina di Fragrantica, intera o a pezzi, o la cartolina: accordi, stagioni, giorno e sera, voto, durata e scia."
+              : "Quella con le barre dei voti, in fondo alla pagina di Fragrantica."}
+          </SceltaImmagini>
         ) : null}
         {misura?.dubbi.length ? (
           <ul className="ag-dubbi">
@@ -436,7 +597,7 @@ export default function Aggiungi() {
 
         <CampiDati m={m} cambia={cambia} d={d} nomeDubbio={!m.nome.trim() && lettura !== "in-corso" ? "Serve il nome." : ""} />
 
-        <button className="btn-filo pieno largo" type="button" disabled={!pronto} onClick={() => setPasso("foto")}>
+        <button className="btn-filo pieno largo" type="button" disabled={!pronto || lettura === "in-corso"} onClick={() => setPasso("foto")}>
           Avanti: la foto
         </button>
         {!pronto ? <p className="nota-piccola centro">Servono nome, marchio e concentrazione.</p> : null}
@@ -450,7 +611,7 @@ export default function Aggiungi() {
         <Indietro a={() => setPasso("dati")}>Dati</Indietro>
         <Passi qui="foto" />
         <h1 className="ag-titolo">La foto</h1>
-        <SceltaFoto foto={foto} fotoCartolina={fotoCartolina} setFoto={setFoto} nome={m.nome} />
+        <SceltaFoto foto={foto} fotoCartolina={fotoCartolina} setFoto={setFoto} nome={m.nome} daScontornare={fotoPagina} />
         <button className="btn-filo pieno largo" type="button" onClick={() => setPasso("piramide")}>
           Avanti: la piramide
         </button>
@@ -488,11 +649,12 @@ export default function Aggiungi() {
             <span>{[m.marchio, m.conc, m.genere && (m.genere === "unisex" ? "unisex" : "da " + m.genere)].filter(Boolean).join(" · ")}</span>
             <ul className="ag-spunte">
               <Spunta si={stagioni}>{stagioni ? "Voti, accordi e stagioni" : "Senza stagioni: Consigliami lo salta"}</Spunta>
-              <Spunta si={!!foto}>{foto ? (foto.da === "cartolina" ? "Foto dalla cartolina" : foto.da === "fragella" ? "Foto da Fragella" : "La tua foto") : "Senza foto"}</Spunta>
+              <Spunta si={!!foto}>{foto ? (foto.da === "cartolina" ? "Foto dalla cartolina" : foto.da === "fragella" ? "Foto da Fragella" : foto.da === "pagina" ? "Foto dalla schermata" : "La tua foto") : "Senza foto"}</Spunta>
               <Spunta si={piramide}>{piramide ? "Piramide" : "Senza piramide"}</Spunta>
             </ul>
           </div>
         </div>
+        <Ricontrolla m={m} voti={voti} fatto={controllato} segna={setControllato} />
         <Possesso v={possesso} cambia={setPossesso} />
         <p className="ag-avviso">
           <IconaInfo />
@@ -500,9 +662,10 @@ export default function Aggiungi() {
             Entra nella <b>tua vetrina</b>, e la scheda resta in Sillage: chi lo cerca dopo lo trova già pronto. Nelle vetrine degli altri non compare.
           </span>
         </p>
-        <button className="btn-filo pieno largo" type="button" disabled={salvo} onClick={() => salva(true)}>
+        <button className="btn-filo pieno largo" type="button" disabled={salvo || !controllato} onClick={() => salva(true)}>
           {salvo ? "Salvo…" : "Salva"}
         </button>
+        {!controllato ? <p className="nota-piccola centro">Prima conferma il controllo con Fragrantica, qui sopra.</p> : null}
       </section>
     );
   }
@@ -552,6 +715,10 @@ export default function Aggiungi() {
               setFonte("");
               setStime({});
               setEsito(null);
+              nuoviVoti();
+              setControllato(false);
+              setLettura("niente");
+              cartolina.current = null;
               setPossesso({ tipo: "full", ml: "", note: "" });
               setPasso("cerca");
             }}
@@ -610,7 +777,18 @@ export function CampiDati({
         <Campo et="Voto" v={m.voto} cambia={(voto) => cambia({ voto })} dubbio={d.voto} decimale />
         <Campo et="Voti" v={m.voti} cambia={(voti) => cambia({ voti })} numero />
         <Campo et="Durata (ore)" v={m.durata} cambia={(durata) => cambia({ durata })} numero dubbio={d.durata} />
-        <Campo et="Scia" v={m.scia} cambia={(scia) => cambia({ scia })} />
+        <div className={"ag-campo largo" + (d.scia ? " dubbio" : "")}>
+          <span className="ag-et">Scia</span>
+          <div className="chips" role="group" aria-label="Scia">
+            {/* un valore fuori dai quattro di Fragrantica (scritto a mano, prima) resta visibile */}
+            {[...NOMI_SCIA, ...(m.scia && !NOMI_SCIA.includes(m.scia) ? [m.scia] : [])].map((s) => (
+              <button key={s} type="button" className="chip" aria-pressed={m.scia === s} onClick={() => cambia({ scia: m.scia === s ? "" : s })}>
+                {s}
+              </button>
+            ))}
+          </div>
+          {d.scia ? <Perche>{d.scia}</Perche> : null}
+        </div>
       </div>
     </Blocco>
 
@@ -785,7 +963,7 @@ function Cerca({ perId, prendi, nuovo }: { perId: Map<number, Profumo>; prendi: 
       <button className="btn-filo largo" type="button" onClick={() => nuovo(q.trim())}>
         <span aria-hidden="true">+</span> Profumo nuovo
       </button>
-      <p className="nota-piccola centro">Lo cerco nel catalogo mondiale, o lo aggiungi con la cartolina di Fragrantica.</p>
+      <p className="nota-piccola centro">Lo cerco nel catalogo mondiale, o lo aggiungi con le schermate di Fragrantica.</p>
     </section>
   );
 }
@@ -859,7 +1037,8 @@ export function SceltaFoto({
   fotoCartolina,
   setFoto,
   nome,
-  attuale = ""
+  attuale = "",
+  daScontornare = null
 }: {
   foto: Foto | null;
   fotoCartolina: Foto | null;
@@ -867,16 +1046,18 @@ export function SceltaFoto({
   nome: string;
   /** «Correggi»: la foto di adesso, che resta se non se ne sceglie un'altra */
   attuale?: string;
+  /** la boccetta presa da una schermata scura: si scontorna se la si sceglie */
+  daScontornare?: Blob | null;
 }) {
   const [lavoro, setLavoro] = useState<{ testo: string; pct: number | null } | null>(null);
   const [errore, setErrore] = useState("");
-  async function tua(file: File) {
+  async function tua(file: Blob, da: "tua" | "pagina" = "tua") {
     setErrore("");
     setLavoro({ testo: "Preparo lo scontorno", pct: null });
     try {
       const { scontorna } = await import("../cartolina/scontorna");
       const img = await scontorna(file, (testo, pct) => setLavoro({ testo, pct }));
-      setFoto({ ...(await fotoPerIlPonte(img)), da: "tua" });
+      setFoto({ ...(await fotoPerIlPonte(img)), da });
     } catch (e) {
       setErrore(navigator.onLine === false ? "Senza rete non posso scaricare lo scontorno la prima volta." : "Lo scontorno non è riuscito: " + (e as Error).message);
     } finally {
@@ -898,7 +1079,7 @@ export function SceltaFoto({
           <button type="button" className="ag-opzione" aria-pressed={!!foto && foto.da === fotoCartolina.da} onClick={() => setFoto(fotoCartolina)}>
             <IconaSi />
             <b>Questa</b>
-            <span>{fotoCartolina.da === "fragella" ? "Da Fragella, già scontornata." : "Presa dalla cartolina, già scontornata."}</span>
+            <span>{fotoCartolina.da === "fragella" ? "Da Fragella, già scontornata." : fotoCartolina.da === "pagina" ? "Presa dalla schermata, già scontornata." : "Presa dalla cartolina, già scontornata."}</span>
           </button>
         ) : attuale ? (
           <button type="button" className="ag-opzione" aria-pressed={!foto} onClick={() => setFoto(null)}>
@@ -913,6 +1094,13 @@ export function SceltaFoto({
             <span>La boccetta resta disegnata: la foto si può mettere dopo.</span>
           </button>
         )}
+        {daScontornare && !fotoCartolina ? (
+          <button type="button" className="ag-opzione" aria-pressed={foto?.da === "pagina"} disabled={!!lavoro} onClick={() => void tua(daScontornare, "pagina")}>
+            <IconaFoto />
+            <b>Dalla schermata</b>
+            <span>La boccetta della pagina di Fragrantica: la scontorno nel telefono.</span>
+          </button>
+        ) : null}
         <label className="ag-opzione" data-scelta={foto?.da === "tua"}>
           <input
             type="file"
@@ -929,7 +1117,7 @@ export function SceltaFoto({
           <span>Scattala o sceglila: la scontorno nel telefono.</span>
         </label>
       </div>
-      <p className="nota-piccola">La prima volta che usi una tua foto il telefono scarica lo scontorno (circa 44 MB): meglio col Wi-Fi.</p>
+      <p className="nota-piccola">La prima volta che scontorna una foto il telefono scarica lo scontorno (circa 44 MB): meglio col Wi-Fi.</p>
     </>
   );
 }
@@ -1008,6 +1196,70 @@ export function Piramide({ m, cambia, noti, corretto }: { m: Modulo; cambia: (c:
         ))}
       </Blocco>
     </>
+  );
+}
+
+/** Una o più immagini di Fragrantica dal rullino, in qualunque combinazione. */
+function SceltaImmagini({ scegli, titolo, piccolo, children }: { scegli: (f: File[]) => Promise<void>; titolo: string; piccolo?: boolean; children: ReactNode }) {
+  return (
+    <label className={"ag-rullino" + (piccolo ? " piccolo" : "")}>
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        className="vh"
+        onChange={(e) => {
+          const f = [...(e.target.files ?? [])];
+          e.target.value = ""; // la stessa immagine si può riscegliere
+          if (f.length) void scegli(f);
+        }}
+      />
+      <IconaFoto />
+      <b>{titolo}</b>
+      <span>{children}</span>
+    </label>
+  );
+}
+
+/** L'ultimo controllo prima di Salva: scia, durata e note accanto alla pagina di Fragrantica. */
+function Ricontrolla({ m, voti, fatto, segna }: { m: Modulo; voti: { durata: Voti | null; scia: Voti | null }; fatto: boolean; segna: (v: boolean) => void }) {
+  const link = /^https:\/\/([a-z]+\.)?fragrantica\.[a-z.]+\//i.test(m.fragrantica.trim())
+    ? m.fragrantica.trim()
+    : "https://www.fragrantica.it/search/?query=" + encodeURIComponent([m.nome, m.marchio].filter(Boolean).join(" "));
+  const elenco = (voci: readonly string[], v: Voti | null) => (v ? voci.map((x, i) => `${x} ${v.numeri ? v.numeri[i] : v.barre[i] + "%"}`).join(" · ") : "");
+  const note = [["Testa", m.piramide.testa], ["Cuore", m.piramide.cuore], ["Fondo", m.piramide.fondo]] as const;
+  return (
+    <Blocco titolo="Ricontrolla con Fragrantica">
+      <dl className="ag-ricontrolla">
+        <div className={m.scia ? "" : "dubbio"}>
+          <dt>Scia</dt>
+          <dd>
+            <b>{m.scia || "da verificare"}</b>
+            {voti.scia ? <small>Voti: {elenco(VOCI_SCIA, voti.scia)}</small> : <small>{m.scia ? "Scelta da te, senza i voti." : "Mancano i voti: resta segnata così finché non la correggi."}</small>}
+          </dd>
+        </div>
+        <div className={m.durata ? "" : "dubbio"}>
+          <dt>Durata</dt>
+          <dd>
+            <b>{m.durata ? m.durata + " ore" : "manca"}</b>
+            {voti.durata ? <small>Voti: {elenco(VOCI_DURATA, voti.durata)}</small> : null}
+          </dd>
+        </div>
+        <div>
+          <dt>Note</dt>
+          <dd>
+            {note.some(([, n]) => n.length) ? note.filter(([, n]) => n.length).map(([k, n]) => <span key={k}>{k}: {n.join(", ")}</span>) : <b>nessuna piramide</b>}
+          </dd>
+        </div>
+      </dl>
+      <a className="link-piano" href={link} target="_blank" rel="noreferrer">
+        Apri su Fragrantica
+      </a>
+      <button type="button" className="chip ag-conferma" aria-pressed={fatto} onClick={() => segna(!fatto)}>
+        {fatto ? <IconaSi /> : null}
+        Ho controllato, è giusto
+      </button>
+    </Blocco>
   );
 }
 

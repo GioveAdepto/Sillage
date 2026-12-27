@@ -239,6 +239,14 @@
   font: 400 12px var(--f-dati);
   color: var(--seppia);
 }
+/* scia senza i voti di Fragrantica: non si dà per buona */
+.misure .v.da-verificare {
+  font: 400 13px/1.25 var(--f-dati);
+  min-height: 29px;
+  display: grid;
+  place-content: center;
+  color: var(--ambra);
+}
 .misure .s {
   font: 400 11.5px/1 var(--f-dati);
   color: var(--seppia);

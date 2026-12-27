@@ -900,3 +900,51 @@
 .ag-gia-corretto .link-piano {
   margin: 0;
 }
+
+/* L'ultimo controllo prima di Salva: scia, durata e note accanto al link di Fragrantica */
+.ag-ricontrolla {
+  display: grid;
+  margin: 0;
+}
+.ag-ricontrolla > div {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--filo-2);
+}
+.ag-ricontrolla dt {
+  font: 400 13.5px/1.5 var(--f-dati);
+  color: var(--seppia);
+}
+.ag-ricontrolla dd {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font: 400 13.5px/1.45 var(--f-dati);
+  color: var(--inchiostro);
+}
+.ag-ricontrolla b {
+  font-weight: 500;
+}
+.ag-ricontrolla small {
+  font: 400 12.5px/1.45 var(--f-dati);
+  font-variant-numeric: tabular-nums;
+  color: var(--seppia);
+}
+.ag-ricontrolla .dubbio b {
+  color: var(--ambra);
+}
+.ag-conferma {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+}
+.ag-conferma svg {
+  width: 16px;
+  height: 16px;
+}

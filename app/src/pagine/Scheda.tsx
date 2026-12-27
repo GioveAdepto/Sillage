@@ -558,7 +558,7 @@ export function Testata({ p, volo = false, privato = false, numero }: { p: Profu
       </div>
       <div>
         <span className="k">Sillage</span>
-        <span className="v">{p.sillage || "—"}</span>
+        <span className={"v" + (p.sillage ? "" : " da-verificare")}>{p.sillage || "da verificare"}</span>
         <span className="s">scia</span>
       </div>
     </div>
