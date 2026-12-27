@@ -20,6 +20,8 @@ aggiornano da soli. Rispondi in italiano semplice, con un riepilogo breve di cos
   `ritagliaBoccetta` (la foto) e `proposte.ts` (`moduloVuoto`, `coloreDa`, `occasioniDa`, `scheda`). Il webp va
   convertito prima in PNG. Il link: il QR in alto a destra (OpenCV, ingrandito e con bordo bianco), senza `utm_`.
 - Le scritte (nome, marca, voto, voti, durata, scia, note) leggile tu dall'immagine; la concentrazione dalla boccetta.
+- **La scia**: la cartolina arrotonda in su («Forte» anche se i voti dicono moderata). Vale la barra più votata nella pagina
+  di Fragrantica (sezione Prestazioni): moderata = Moderato, intensa = Forte, enorme = Enorme. Le ore vanno bene dalla cartolina.
 - **Prima di scrivere controlla la versione**: stesso nome, anni diversi = profumi diversi (Valentino Uomo 2014 e 2021).
   Il numero nel link di Fragrantica deve essere quello della cartolina.
 
