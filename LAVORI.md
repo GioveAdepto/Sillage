@@ -69,9 +69,9 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
   Consigliami; lo stesso entrando dall'ingresso. In chiaro e in scuro (le immagini d'avvio si aggiornano solo
   reinstallando l'app sulla Home, se iOS tiene quelle vecchie).
 
-- **Consigliami senza il voto di Fragrantica** (27/12, branch `voti-fuori-da-consigliami`, da unire col via libera): le
+- **Consigliami senza il voto di Fragrantica** (su `main` dal 27/12, unione `c980920`): le
   stelle non spostano più la classifica né compaiono tra i motivi, e giorno/sera pesa la metà. Contano stagione, meteo e
-  occasione. Vale anche per CheMetto. Tocca il ponte: dopo l'unione `sincronizza` deve dare `ok`.
+  occasione. Vale anche per CheMetto. Sito verificato; `sincronizza` ancora da lanciare (il computer con la chiave era spento).
 
 - **Motore equilibrato di Consigliami** (su `main` dal 18/12, unione `173f3c3`): i profumi «da tutto
   l'anno» non perdono più sempre, i quasi pari ruotano ogni giorno e i cinque sono diversi tra
