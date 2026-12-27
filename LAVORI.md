@@ -32,12 +32,10 @@ Ultimo aggiornamento: 27 dicembre 2026.
 
 ## In corso: ricontrollo dei dati con Fragrantica (27/12)
 
-- Note e accordi di 43 profumi riletti dalle pagine di Fragrantica (ANGELSEAR non ha pagina): tornano tutti tranne
-  Guilty EDP (peperoncino rosso, non pimento), Black Afgano (mancavano quattro note di fondo), Luna Rossa Ocean Le
-  Parfum (mancava l'ambra) e la scia di Ombre Noire (Moderato, dai voti). Voci in `data/correzioni.json`, branch
-  `scia-e-durata`: **da applicare al database** con `node ponte/applica.mjs` (la chiave è solo sul PC).
-- **Voti di durata e scia** degli altri: da leggere. La cartolina scrive «Forte» anche dove i voti dicono «moderata»
-  (Ombre Noire: 721 su 1.146). Fragrantica blocca gli accessi automatici: servono il browser sul PC o le schermate.
+- 43 profumi riletti (ANGELSEAR non ha pagina). Per la **scia vale la barra più votata**, non l'etichetta della cartolina,
+  che arrotonda in su: approvato dall'utente, 29 scie cambiate (25 da Forte a Moderato, 4 da Enorme a Forte), con i testi
+  che le citavano. Le durate erano coerenti con i voti. Note: Guilty EDP (peperoncino rosso, non pimento), Black Afgano
+  (quattro note di fondo) e Luna Rossa Ocean Le Parfum (ambra). Voci in `data/correzioni.json`, branch `scia-e-durata`.
 
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 

@@ -464,5 +464,265 @@
   "da": "Testa: essenza di limone · Cuore: accordo zafferano · Fondo: legno di quercia",
   "a": "Testa: essenza di limone · Cuore: accordo zafferano · Fondo: ambra xtreme, legno di quercia",
   "perche": "pagina di Fragrantica riletta il 27/12: nel fondo mancava l'ambra"
+ },
+ {
+  "id": 1,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 4/27/20/2"
+ },
+ {
+  "id": 2,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 509/2.9k/429/42"
+ },
+ {
+  "id": 3,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 305/1.9k/376/31"
+ },
+ {
+  "id": 4,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 83/306/149/74"
+ },
+ {
+  "id": 5,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 183/2.1k/2k/279"
+ },
+ {
+  "id": 7,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 65/716/320/29"
+ },
+ {
+  "id": 9,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 205/1.8k/337/32"
+ },
+ {
+  "id": 11,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 945/5.8k/1.5k/208"
+ },
+ {
+  "id": 13,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 79/261/90/31"
+ },
+ {
+  "id": 14,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 1.5k/9.3k/8k/1.2k"
+ },
+ {
+  "id": 15,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 327/3.1k/2.9k/297"
+ },
+ {
+  "id": 16,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 615/6.6k/6.2k/694"
+ },
+ {
+  "id": 19,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 178/892/176/61"
+ },
+ {
+  "id": 20,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 567/4.8k/1.7k/197"
+ },
+ {
+  "id": 22,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 282/3k/1.4k/298"
+ },
+ {
+  "id": 24,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 2.2k/9k/3.4k/824"
+ },
+ {
+  "id": 25,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 657/3.4k/787/228"
+ },
+ {
+  "id": 26,
+  "colonna": "sillage",
+  "da": "Enorme",
+  "a": "Forte",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 86/375/1.3k/1k"
+ },
+ {
+  "id": 28,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 92/965/325/27"
+ },
+ {
+  "id": 29,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 281/1.6k/546/45"
+ },
+ {
+  "id": 33,
+  "colonna": "sillage",
+  "da": "Enorme",
+  "a": "Forte",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 239/1.6k/3.4k/2.9k"
+ },
+ {
+  "id": 35,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 27/178/61/13"
+ },
+ {
+  "id": 36,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 65/199/64/11"
+ },
+ {
+  "id": 37,
+  "colonna": "sillage",
+  "da": "Enorme",
+  "a": "Forte",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 421/1.7k/3.2k/2.7k"
+ },
+ {
+  "id": 38,
+  "colonna": "sillage",
+  "da": "Enorme",
+  "a": "Forte",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 21/184/747/496"
+ },
+ {
+  "id": 39,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 54/338/86/9"
+ },
+ {
+  "id": 40,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 89/555/240/25"
+ },
+ {
+  "id": 49,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica del 27/12, scia leggera/moderata/intensa/enorme: 993/4.9k/1.9k/516"
+ },
+ {
+  "id": 5,
+  "colonna": "descrizione",
+  "da": "Clone di Creed Silver Mountain Water. Citrico-muschiato pulito con ambroxan potente. Proiezione eccellente. Unisex.",
+  "a": "Clone di Creed Silver Mountain Water. Citrico-muschiato pulito con ambroxan potente. Proiezione tra moderata e forte. Unisex.",
+  "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "id": 26,
+  "colonna": "descrizione",
+  "da": "Marino salato con ambra grigia e sandalo. Scia enorme, 9h. Ispirato a Orto Parisi Megamare. Unisex. Proiezione eccessiva per spazi chiusi condivisi: massimo 2 spray in contesti sociali ravvicinati.",
+  "a": "Marino salato con ambra grigia e sandalo. Scia forte, 9h. Ispirato a Orto Parisi Megamare. Unisex. Proiezione eccessiva per spazi chiusi condivisi: massimo 2 spray in contesti sociali ravvicinati.",
+  "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "id": 26,
+  "colonna": "note_personali",
+  "da": "Sillage ENORME: 1 spruzzo basta. In ufficio attenzione.",
+  "a": "Sillage forte: 1 spruzzo basta. In ufficio attenzione.",
+  "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "id": 33,
+  "colonna": "descrizione",
+  "da": "Agrumi siciliani — arancia, bergamotto, limone — su un cuore fruttato e un fondo di muschio bianco, vaniglia e ambra. Scia enorme e 9h su Fragrantica. Molto imitato: Amber Oud Gold Edition di Al Haramain è il dupe più citato. Rating 4.18 su 13.039 voti.",
+  "a": "Agrumi siciliani — arancia, bergamotto, limone — su un cuore fruttato e un fondo di muschio bianco, vaniglia e ambra. Scia forte e 9h su Fragrantica. Molto imitato: Amber Oud Gold Edition di Al Haramain è il dupe più citato. Rating 4.18 su 13.039 voti.",
+  "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Atlas → TdH Eau Givrée",
+  "colonna": "come",
+  "da": "1 solo spray di Atlas sul petto — la scia è enorme e la longevità arriva a 9h → 1 spray di Eau Givrée sui polsi. Non superare i 2 spray totali se la giornata prevede spazi chiusi.",
+  "a": "1 solo spray di Atlas sul petto — la scia è forte e la longevità arriva a 9h → 1 spray di Eau Givrée sui polsi. Non superare i 2 spray totali se la giornata prevede spazi chiusi.",
+  "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "CDN Intense → CDN Sillage",
+  "colonna": "quando",
+  "da": "Sera estiva, aperitivo, uscita lunga. Con due profumi a scia forte, due spray totali bastano.",
+  "a": "Sera estiva, aperitivo, uscita lunga. Il primo ha scia forte: due spray totali bastano.",
+  "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Muse → Ginepro Nero",
+  "colonna": "come",
+  "da": "1 spray di Muse sul petto (iris, vaniglia bourbon, inchiostro: scia forte) → 1 spray di Ginepro Nero sui polsi.",
+  "a": "1 spray di Muse sul petto (iris, vaniglia bourbon, inchiostro: scia moderata) → 1 spray di Ginepro Nero sui polsi.",
+  "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Luna Rossa Ocean Le Parfum → TdH Eau Givrée",
+  "colonna": "quando",
+  "da": "Ufficio d'autunno, giornate miti. Dosato: entrambi hanno scia forte.",
+  "a": "Ufficio d'autunno, giornate miti. Entrambi hanno scia moderata.",
+  "perche": "testo allineato alla scia corretta il 27/12"
  }
 ]
