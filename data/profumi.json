@@ -2526,7 +2526,7 @@
   "formatoMl": 2,
   "tipoPossesso": "campione",
   "numFlaconi": 1,
-  "residuoPct": 100,
+  "residuoPct": 25,
   "cloneStato": "",
   "img": "api/foto/49.png?v=1796685337028",
   "attivo": "si",
