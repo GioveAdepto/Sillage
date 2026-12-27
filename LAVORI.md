@@ -37,6 +37,13 @@ Ultimo aggiornamento: 27 dicembre 2026.
 - **Da provare dall'iPhone**: una «Pagina intera» salvata in Foto (quanto è grande l'immagine e se Safari la apre), e la
   boccetta «Dalla schermata» con la pagina scura.
 
+## Ricontrollo dei dati con Fragrantica (27/12)
+
+- 43 profumi riletti (ANGELSEAR non ha pagina). Per la **scia vale la barra più votata**, non l'etichetta della cartolina,
+  che arrotonda in su: approvato dall'utente, 29 scie cambiate (25 da Forte a Moderato, 4 da Enorme a Forte), con i testi
+  che le citavano. Le durate erano coerenti con i voti. Note: Guilty EDP (peperoncino rosso, non pimento), Black Afgano
+  (quattro note di fondo) e Luna Rossa Ocean Le Parfum (ambra). Applicate al database il 27/12 (49 celle); voci in `data/correzioni.json`.
+
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 
 L'utente ha scelto e approvato un'anteprima (`/mnt/project-files/grafica/anteprima-boutique-di-vetro.html` nei file
