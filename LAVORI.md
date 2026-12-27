@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 26 dicembre 2026.
+Ultimo aggiornamento: 27 dicembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -69,8 +69,12 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
   Consigliami; lo stesso entrando dall'ingresso. In chiaro e in scuro (le immagini d'avvio si aggiornano solo
   reinstallando l'app sulla Home, se iOS tiene quelle vecchie).
 
+- **Consigliami senza il voto di Fragrantica** (27/12, branch `voti-fuori-da-consigliami`, da unire col via libera): le
+  stelle non spostano più la classifica né compaiono tra i motivi, e giorno/sera pesa la metà. Contano stagione, meteo e
+  occasione. Vale anche per CheMetto. Tocca il ponte: dopo l'unione `sincronizza` deve dare `ok`.
+
 - **Motore equilibrato di Consigliami** (su `main` dal 18/12, unione `173f3c3`): i profumi «da tutto
-  l'anno» non perdono più sempre, giorno/sera conta di più, i quasi pari ruotano ogni giorno e i cinque sono diversi tra
+  l'anno» non perdono più sempre, i quasi pari ruotano ogni giorno e i cinque sono diversi tra
   loro, il tono della situazione (funerale e colloquio discreti, discoteca e festa con la scia, palestra fresca anche
   d'inverno). Da guardare: Consigliami in giorni diversi, «Dove vai?» Funerale/Palestra/Discoteca, e che CheMetto dia
   gli stessi consigli di Consigliami per la stessa situazione. Analisi e numeri nel doc «Consigliami: analisi delle
