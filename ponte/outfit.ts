@@ -37,10 +37,10 @@ import { scaricaMeteo, type Meteo } from "../app/src/meteo";
 import type { Profumo } from "../app/src/tipi";
 import { SITUAZIONI, situazioneDi } from "../app/src/situazioni";
 
-export const SOGLIA = 0.25; // pari merito: meno di un quarto di punto (circa 0,17 di voto su Fragrantica)
+export const SOGLIA = 0.25; // pari merito: meno di un quarto di punto
 export const SCARTO = 0.1; // quanto meglio deve abbinarsi per passare avanti
 export const QUANTI = 5; // al più: solo i validi, il primo sempre
-export const VARIA = 0.5; // proposte diverse solo fra profumi quasi pari (mezzo punto: circa un terzo di voto)
+export const VARIA = 0.5; // proposte diverse solo fra profumi quasi pari (mezzo punto)
 export const QUANTI_SENZA_FILTRI = 3; // le alternative mandate: abbastanza per darne una diversa a ogni proposta
 
 type Momento = "giorno" | "sera";

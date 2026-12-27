@@ -4,7 +4,6 @@
 import { useMemo } from "react";
 import type { Profumo } from "../tipi";
 import { OCCASIONI, ORA_PER_OCCASIONE, candidati, haStagioni, type Occasione } from "../consiglio";
-import { voto } from "../profumo";
 
 const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
 const MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -67,12 +66,9 @@ export default function QuandoConsigliato({ p, tutti }: { p: Profumo; tutti: Pro
     });
   const esclusi = righe.filter((r) => r.celle.every((c) => c.posto === null)).map((r) => NOME_OCC[r.occ].toLowerCase());
   const mesiFuori = MESI.map((_, m) => m).filter((m) => righe.every((r) => r.celle[m].posto === null || r.celle[m].fuoriStagione));
-  const voti = tutti.map((q) => q.rating).filter((v): v is number => !!v);
-  const media = voti.length ? voti.reduce((a, b) => a + b, 0) / voti.length : null;
   const perche: string[] = [];
   if (mesiFuori.length && mesiFuori.length < 12) perche.push(`è fuori stagione ${mesiInFila(mesiFuori).replace(/^(?!da )/, "a ")}`);
   if (esclusi.length) perche.push(`non è tra i tuoi profumi per ${elenco(esclusi)}`);
-  if (p.rating && media && p.rating < media - 0.05) perche.push(`il voto su Fragrantica (★ ${voto(p.rating)}) è sotto la media dei tuoi (★ ${voto(media)})`);
 
   let frase: string;
   if (top.length) frase = "Tra i primi cinque: " + top.map((t) => `${NOME_OCC[t.occ].toLowerCase()} ${mesiInFila(t.mesi).replace(/^(?!da )/, "a ")}`).join("; ") + ".";

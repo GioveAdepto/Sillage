@@ -68,7 +68,8 @@ sistemare dopo (consigli d'acquisto, layering, testi, prove).
 ## Regole dell'app (scelte dell'utente)
 
 - Consigliami: prima la stagione (voti per stagione di Fragrantica, calendario e meteo orario
-  Open-Meteo), poi l'occasione, poi giorno/sera. Diario e voti personali non entrano nel punteggio.
+  Open-Meteo), poi l'occasione, poi, poco, giorno/sera. Diario, voti personali e voto in stelle
+  di Fragrantica (dal 27/12) non entrano nel punteggio.
   Dal 18/12 il «motore equilibrato» (tono della situazione, quasi pari a rotazione con la data, cinque diversi):
   `app/LEGGIMI.md`. Ogni modifica al punteggio si verifica con un prima/dopo (`motore-equilibrato.mjs`).
 - Saltando a un profumo da un'altra sezione, la scheda resta chiusa, ancorata e illuminata.

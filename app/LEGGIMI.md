@@ -281,18 +281,19 @@ browser vero: la prima lettura ~3 s (col download), le altre ~2 s.
 
 ## Consigliami e il meteo
 
-Il punteggio è quello dell'app di oggi, riga per riga (`src/consiglio.ts`): prima la stagione (voti per
+Il punteggio (`src/consiglio.ts`): prima la stagione (voti per
 stagione di Fragrantica contro calendario e temperatura percepita nelle ore sulla pelle), poi l'occasione
-(l'ufficio dosa e non esclude), poi giorno o sera; caldo umido e pioggia spostano poco; a parità decide il
-rating. Diario e voti personali non entrano. Boccette e campioni insieme.
+(l'ufficio dosa e non esclude), poi, poco, giorno o sera; caldo umido e pioggia spostano poco.
+Diario e voti personali non entrano, e **dal 27/12 nemmeno il voto in stelle di Fragrantica** (scelta dell'utente: prima
+valeva fino a circa un punto, resta solo in `classico`). Le quote per stagione e giorno/sera, anch'esse di
+Fragrantica, restano: sono il dato che dice quando un profumo si porta. Boccette e campioni insieme.
 
 **Il motore equilibrato** (18/12, scelta dell'utente dopo l'analisi «perché alcuni non me li consiglia»: 13 profumi
-entravano nei primi cinque meno di 3 volte su 100, 5 mai). Le regole sopra restano; cambiano quattro cose:
+entravano nei primi cinque meno di 3 volte su 100, 5 mai). Le regole sopra restano; cambiano tre cose:
 
 - **La stagione a due facce**: metà del punto premia lo specialista della stagione (come prima, 12 invece di 24), metà
   guarda quanto oggi è vicino al picco *di quel profumo* (5 × (vicino − 0,6)). Un profumo coi voti alla pari prende
   un punteggio medio in ogni mese invece di zero («lo portano in tutte le stagioni»); uno fuori stagione resta in fondo.
-- **Giorno o sera conta il doppio** (6 invece di 3): i profumi stanno tutti tra il 28% e il 72% di giorno.
 - **Il tono della situazione** (`tono` in `src/situazioni.ts`): *sobrio* (funerale, colloquio, riunione, conferenza,
   battesimo) toglie punti a dolci, fumosi, speziati e scie enormi e ne dà a iris e legni, e un profumo molto vistoso
   non è «valido» per CheMetto; *energico* (discoteca, festa, concerto) ne dà a scie forti, dolci e agrumi; *sport*
@@ -302,6 +303,8 @@ entravano nei primi cinque meno di 3 volte su 100, 5 mai). Le regole sopra resta
   perde fino a 1,2 punti. Stesso giorno, stessa classifica; il giorno dopo un altro giro. Niente memoria. Lo usano
   Consigliami, il piano della settimana nel Diario e CheMetto (con lo stesso seme). «Quando te lo consiglierei»
   guarda il punteggio del motore senza la rotazione.
+- **Giorno o sera** dal 18/12 contava il doppio (6); dal 27/12 è tornato a 3 (al più circa 0,7 punti): l'utente la vuole
+  una piccola parte.
 - `classico: true` rifà il punteggio di prima: serve al prima/dopo con l'app di prima ed è la via di ritorno.
 
 - **Stasera** è nuovo: lo stesso punteggio con l'inizio alle 19 di oggi (o adesso, se è più tardi).
@@ -524,7 +527,7 @@ Il lettore vero si prova solo a mano: `tara-scritte.mjs`, o una build senza `VIT
 equilibrato (18/12) ha il suo: `node strumenti/motore-equilibrato.mjs [--meteo]` conta, profumo per profumo, quante
 volte entra nei primi cinque e quante è il primo, col punteggio classico e col nuovo, su un anno (un giorno ogni tre,
 7 occasioni, giorno e sera), e stampa i casi limite (funerale, colloquio, palestra, discoteca, serata tra amici,
-appuntamento). Al 18/12: sotto l'1% da 7 a 2 profumi, sotto il 3% da 13 a 5, il più presente dal 42% al 28%.
+appuntamento). Al 27/12 (senza meteo): sotto l'1% da 8 a 1 profumi, sotto il 3% da 14 a 3, il più presente dal 42% al 22%.
 Quello qui sotto confronta il punteggio **classico** (`classico: true`) con l'app di prima:
 
 ```bash

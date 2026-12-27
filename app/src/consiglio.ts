@@ -4,10 +4,10 @@ import { finestraMeteo, piove, type Finestra, type Meteo } from "./meteo";
 
 /* Consigliami: il punteggio di js/consigliami.js (candidatiOggi e i suoi aiutanti), riscritto riga per riga, e dal
    18/12 il «motore equilibrato» (scelta dell'utente, analisi nel doc di Consigliami): la stagione guarda anche il picco
-   del profumo (un «tutto l'anno» non prende più zero), giorno/sera conta il doppio, il tono della situazione (sobrio,
-   energico, sport) e, in delGiorno, i quasi pari a rotazione con la data e cinque diversi tra loro.
-   Le regole (scelte dell'utente): prima la stagione, poi l'occasione, poi giorno o sera. Il diario e i voti
-   personali non entrano nel punteggio; a parità decide il rating di Fragrantica. L'ufficio non esclude: dosa.
+   del profumo (un «tutto l'anno» non prende più zero), il tono della situazione (sobrio, energico,
+   sport) e, in delGiorno, i quasi pari a rotazione con la data e cinque diversi tra loro.
+   Le regole (scelte dell'utente): prima la stagione col meteo, poi l'occasione, poi, poco, giorno o sera. Il diario, i
+   voti personali e (dal 27/12) il voto in stelle di Fragrantica non entrano nel punteggio. L'ufficio non esclude: dosa.
    Nessuna memoria: la rotazione dipende solo dalla data. Boccette e campioni insieme.
    `classico: true` rifà il punteggio di prima: lo usa strumenti/prima-dopo.mjs (confronto con l'app di prima) ed è la
    via di ritorno. Il prima/dopo del motore nuovo è strumenti/motore-equilibrato.mjs.
@@ -306,11 +306,10 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
         valido = false;
         contro.push(`${clima} è fuori stagione: su Fragrantica lo portano soprattutto ${quandoSi(suaTop)} (${Math.round(q[suaTop] * 100)}%)`);
       }
-      // giorno o sera: conta, ma meno (da -1,5 a +1,5)
+      // giorno o sera: conta, ma meno (i profumi stanno tra il 28% e il 72% di giorno: al più 0,7 punti)
       const gp = (p.giornoPct ?? 50) / 100,
         dn = mo === "giorno" ? gp - 0.5 : 0.5 - gp;
-      // il motore equilibrato la fa contare il doppio: i tuoi profumi stanno tra il 28% e il 72% di giorno
-      if (!opz.senzaFiltri) s += (nuovo ? 6 : 3) * dn;
+      if (!opz.senzaFiltri) s += 3 * dn;
       if (dn >= 0.15) pro.push(mo === "giorno" ? `è da giorno (${Math.round(gp * 100)}% dei voti)` : `è da sera (${Math.round((1 - gp) * 100)}% dei voti)`);
       else if (dn <= -0.15)
         contro.push(mo === "giorno" ? `è più da sera (${Math.round((1 - gp) * 100)}% dei voti)` : `è più da giorno (${Math.round(gp * 100)}% dei voti)`);
@@ -342,8 +341,9 @@ export function candidati(profumi: Profumo[], occ: Occasione, quando: Quando | D
           else if (piu < -1) contro.push("denso per fare sport");
         }
       }
-      s += ((p.rating || 3.9) - 3.9) * 1.5;
-      if ((p.rating ?? 0) >= 4.3) pro.push(`è tra i più amati su Fragrantica (★ ${voto(p.rating!)})`);
+      // il voto in stelle di Fragrantica non conta più (scelta dell'utente del 27/12): resta solo nel punteggio classico
+      if (!nuovo) s += ((p.rating || 3.9) - 3.9) * 1.5;
+      if (!nuovo && (p.rating ?? 0) >= 4.3) pro.push(`è tra i più amati su Fragrantica (★ ${voto(p.rating!)})`);
       if ((p.longevita ?? 0) >= 9 && (occ === "appuntamento" || occ === "festivita" || occ === "formale"))
         pro.push(`dura ${p.longevita}h: arriva a fine serata`);
       return { p, s, f, pro, contro, valido: valido && s > 0 };
