@@ -57,6 +57,8 @@ strumenti/tara-scritte.mjs taratura della lettura delle scritte (Tesseract vero,
 strumenti/tara-piramide.mjs prova della lettura della piramide su schermate vere (fuori da git)
 strumenti/cartolina-finta.mjs disegna le cartoline sintetiche delle prove (prove/cartoline/)
 strumenti/prova-cartolina.mjs prova della misura, del ritaglio e di come si capiscono le scritte (cartoline sintetiche)
+strumenti/prova-pagina.mjs prova della lettura della pagina di Fragrantica (sintetica, chiara e scura, lettore finto) e della regola dei voti
+strumenti/tara-pagina.mjs la stessa lettura col lettore vero su schermate vere (fuori da git)
 strumenti/prova-aggiungi.mjs prove di «Aggiungi profumo» sul ponte locale
 strumenti/prova-fragella.mjs prove di Fragella: il modulo (senza ponte, SOLO_MODULO=1) e cerca-fuori/foto-fuori sul ponte locale
 strumenti/fragella-finto.mjs un Fragella finto (8897) per il ponte locale: mai richieste al Fragella vero
@@ -85,7 +87,7 @@ src/diario/uso.tsx       useDiario, l'invio al ritorno della rete, useSegna
 src/diario/pezzi.tsx     «Lo metto oggi», occasione e momento di una voce, «Su di te»
 src/aggiunte.ts          «Aggiungi profumo»: le chiamate al ponte e la coda delle aggiunte senza rete
 src/correzioni.ts        «Correggi»: la correzione di un proprio profumo e la sua coda senza rete
-src/cartolina/           fragella.ts (dal profumo di Fragella al modulo: accordi e note in italiano, stime), misura.ts (le barre della cartolina), misura-nuova.ts (la grafica nuova, dal 26/12), boccetta.ts (il ritaglio scontornato), immagini.ts
+src/cartolina/           fragella.ts (dal profumo di Fragella al modulo: accordi e note in italiano, stime), misura.ts (le barre della cartolina), misura-nuova.ts (la grafica nuova, dal 26/12), pagina.ts (la pagina di Fragrantica da una schermata, intera o a pezzi, e i voti di durata e scia), boccetta.ts (il ritaglio scontornato), immagini.ts
                          (aprire e rimpicciolire nel telefono), scontorna.ts (una foto propria, @imgly), proposte.ts
                          (dal modulo alle colonne del catalogo, stagione/momento/colore/occasioni proposti; per
                          «Correggi» moduloDa, colonneCambiate e i riquadri corretti),
@@ -169,7 +171,7 @@ vecchi) rimanda a `#/collezione` con gli stessi parametri (`Radice` in `src/rott
 | `#/collezione?vedi=24` | arrivo da un'altra pagina: vetrina giusta, filtri tolti, si scorre alla teca (chiusa) e si illumina | fatta |
 | `#/profumo/24` | **Scheda**: piedistallo col faretto, voto/durata/sillage, «Lo metto oggi» (con occasione e momento, e il link all'appunto), piramide, accordi con la forza, stagioni (quella di ora in ottone), giorno e sera, uso, note personali, **«Quando te lo consiglierei»** (30/11: il suo posto in Consigliami mese per mese e occasione per occasione, col calendario il 15 del mese all'ora dell'occasione; i primi cinque in ottone; sotto dove entra tra i primi cinque e che cosa lo tiene giù; `src/componenti/QuandoConsigliato.tsx`), «Su di te» (dagli appunti), racconto, parentele (copia di…), somiglia a, layering, formato e residuo da toccare, link a Fragrantica, «Confronta con…», «Condividi la scheda». La boccetta vola dalla teca al piedistallo di vetro (View Transition, numero inciso), resta ferma (si muovono solo riflesso e bordo, col giroscopio o col mouse: `componenti/Riflesso.ts`), ha dietro il vapore (`componenti/Vapore.tsx`) e, toccata, si guarda da vicino. **Gesti** (`componenti/Gesti.ts`, dalla parte alta): di lato il profumo prima o dopo nell'ordine della Collezione, in giù dalla cima si chiude. Accordi a ghiera, stagioni a fiale | fatta |
 | `#/p/24` | **Scheda pubblica** (il link da CheMetto): si apre **anche senza account**, da sola, senza barra né vetrina dietro. Solo i dati comuni (`azione=scheda` del ponte, senza credenziali): foto, voto, durata, scia, piramide, accordi, stagioni, giorno e sera, uso, racconto, link a Fragrantica; mai di chi è, note personali, residuo o diario. Senza account in fondo «Vuoi la tua vetrina?» con «Entra» e «Registrati»: portano all'ingresso («Torna alla scheda del profumo»), e dopo l'accesso si torna qui. Chi è entrato e ha il profumo va dritto alla sua scheda (`#/profumo/24`); chi non ce l'ha vede questa con «Mettilo nella mia vetrina» (`#/aggiungi?id=24`, che apre subito quel profumo). Sull'iPhone il link da CheMetto si apre in Safari, che non ha l'accesso dell'app installata: la prima volta si entra anche lì | fatta (17-20/11) |
-| `#/aggiungi` | **Aggiungi profumo**: cerca per nome tra le schede di Sillage (se c'è: boccetta o campione, ml, note, «Metti in vetrina»); se no, la cartolina di Fragrantica ▸ dati da controllare (in ambra quello che non torna) ▸ foto ▸ piramide facoltativa ▸ Salva. Vedi «Aggiungi profumo» | fatta |
+| `#/aggiungi` | **Aggiungi profumo**: cerca per nome tra le schede di Sillage (se c'è: boccetta o campione, ml, note, «Metti in vetrina»); se no, le immagini di Fragrantica (una schermata di tutta la pagina, più schermate, la cartolina) ▸ dati da controllare (in ambra quello che non torna) ▸ foto ▸ piramide facoltativa ▸ controllo con Fragrantica ▸ Salva. Vedi «Aggiungi profumo» | fatta |
 | `#/correggi/24` | **Correggi** (dalla scheda, solo chi è entrato, solo i propri profumi): lo stesso modulo di Aggiungi profumo già compilato, più la foto, la piramide, boccetta o campione, ml e note. Vale **solo per te** (Consigliami, Numeri, i tuoi consigli in CheMetto); gli altri e la scheda pubblica restano con i dati originali. Al ponte va solo quello che è cambiato; i riquadri con una correzione sono segnati in ottone («corretto da te») e sulla scheda compare la targa «Corretto da te». «Torna ai dati originali» toglie le correzioni e la foto (boccetta, ml e note restano). Senza rete la correzione aspetta in coda (`src/correzioni.ts`) e parte al ritorno della rete, unita alle altre dello stesso profumo | fatta (24/11) |
 | `#/altro` | **Altro**: indice di Aggiungi profumo, Layering, Guida, Acquisti, Confronta, Le vetrine, Impostazioni, e da dove arrivano i dati | fatta |
 | `#/vetrine`, `#/vetrina/p…` | **Le vetrine**: le altre persone di Sillage e la collezione di ciascuna, in sola lettura, con i dati comuni (mai le correzioni di chi le ha fatte). Ogni riga apre la scheda pubblica del profumo (`#/p/<id>`, «indietro» torna a quella vetrina); se il profumo è anche tuo, la tua scheda | fatta (account, tappa 4; righe toccabili 24/11) |
@@ -239,6 +241,25 @@ dall'utente il 2026-11-16 (tela «Aggiungi profumo · anteprima»).
    nuova si leggono anche le percentuali in cifre: valgono al posto della misura se le vanno vicino (entro 2 punti) e le
    stagioni fanno 100 (più o meno 2, senza riportarle a 100). Tarata su **una sola** cartolina vera (For Her Intense: tutto
    giusto, anche nel browser col lettore vero); un titolo su due righe è provato solo con una cartolina sintetica.
+   **Le schermate della pagina** (27/12, `src/cartolina/pagina.ts`): dallo stesso tasto si scelgono una o più immagini, in
+   qualunque combinazione. Quella quadrata è la cartolina, le altre sono pezzi della pagina di fragrantica.it: anche **una
+   sola, di tutta la pagina**. L'immagine si legge a strisce larghe 800 (`apriLunga`: tutta insieme un canvas dell'iPhone
+   non la tiene) finché non si trovano durata e scia; dalle parole lette si risale alle barre, misurate al pixel, su
+   tema chiaro o scuro. Dalla frase «X di Y è una fragranza…» vengono nome, marchio, concentrazione, genere e
+   piramide (se non c'è, la piramide con le icone); dagli accordi la forza (`forzaDaBarra`: sul sito la barra va da 30 a
+   100, nel catalogo da 40), dai voti «Quando indossarlo» le stagioni e il giorno (`giornoDaVoti`, riportato alla scala
+   della cartolina, confrontato su otto profumi). La boccetta si ritaglia da sola se la pagina è chiara; se è scura
+   («Dalla schermata») ci pensa lo scontorno. I numeri della pagina valgono più di quelli della cartolina, il nome di
+   Fragella resta. Sul sito le barre di durata e scia **si caricano solo scorrendo**: la guida lo dice.
+   **La scia viene solo dai voti** (regola dell'utente, 27/12): vale la barra più lunga (leggera = Intimo, moderata =
+   Moderato, intensa = Forte, enorme = Enorme); se la seconda le arriva **entro il 10%** è «in bilico» e la sceglie chi
+   aggiunge. L'etichetta della cartolina (che arrotonda in su) e la stima di Fragella si dicono ma non si prendono: senza
+   voti il campo resta vuoto e si legge **«da verificare»**, anche sulla scheda. I numeri scritti accanto alle barre
+   valgono solo se vanno d'accordo con la loro lunghezza. **Le ore** le dà la cartolina; senza, si ricavano dai voti
+   (`oreDaVoti`: uguali al catalogo in 42 profumi su 43).
+   Tarata il 27/12 su due pagine vere ricomposte dal sito (Ombre Noire scura, Acqua di Giò EDP chiara; tutto giusto, anche
+   in un browser col lettore vero, 7-12 s) e sulla schermata delle barre dall'iPhone di Danilo (tutto giusto). Mai provata
+   su una «Pagina intera» fatta davvero dall'iPhone. Per altre: `node strumenti/tara-pagina.mjs <schermate>`.
 3. **Dati da controllare**, tutti modificabili. In ambra: la concentrazione (non è nella cartolina), le stagioni che
    non fanno 100, il voto fuori da 1-5, accordi misurati e nomi letti in numero diverso, e i dubbi della misura (una
    stagione sotto il 10%: la cartolina la disegna sempre al minimo, «potrebbe essere meno»). Proposti e da cambiare:
@@ -258,7 +279,9 @@ dall'utente il 2026-11-16 (tela «Aggiungi profumo · anteprima»).
    si tolgono e si aggiungono a mano. Provata il 2026-11-17 sulla schermata di Danilo (tema scuro; anche invertita e
    rimpicciolita): 12 note su 12 al loro livello. Per provarne altre: `node strumenti/tara-piramide.mjs <schermata o
    cartella>` (le schermate restano fuori da git).
-6. **Salva**: `azione=aggiungi` (ponte/LEGGIMI.md). **Senza rete** va nella coda `sillage-app:aggiunte-coda` (con la
+6. **Salva**: prima «Ricontrolla con Fragrantica» mostra scia, durata (coi voti) e note accanto al link della pagina (o
+   alla ricerca, se il link non c'è); Salva si accende solo con «Ho controllato, è giusto», e cambiando un dato si
+   riconferma. Poi `azione=aggiungi` (ponte/LEGGIMI.md). **Senza rete** va nella coda `sillage-app:aggiunte-coda` (con la
    foto), la Collezione lo dice («aspetta la rete») e parte da sola al ritorno della rete, all'avvio o tornando
    all'app; il codice `cliente` evita i doppioni.
 
@@ -514,7 +537,7 @@ devono aprirsi senza errori.
 
 **Aggiungi profumo**: `node strumenti/prova-cartolina.mjs` (109 controlli sulla misura, sul ritaglio e su come si
 capiscono le scritte lette; cartoline sintetiche disegnate da `strumenti/cartolina-finta.mjs`: nessuna immagine di
-Fragrantica nel repo) e `node prove/prova-aggiunta.mjs` dalla radice (nel browser, col ponte finto e l'app costruita
+Fragrantica nel repo), `node strumenti/prova-pagina.mjs` (32 controlli sulla pagina, le schermate e la regola dei voti) e `node prove/prova-aggiunta.mjs` dalla radice (nel browser, col ponte finto e l'app costruita
 con **`VITE_LETTORE=finto`**, che risponde scritte fisse senza scaricare niente: ricerca, cartolina, ambra, foto,
 piramide, Salva, il profumo nuovo in Collezione, Scheda, Numeri e Consigliami, il lettore che non riesce e «Riprova»,
 senza rete in coda e un invio solo). Sul ponte locale: `node strumenti/prova-aggiungi.mjs` (scheda comune + vetrina

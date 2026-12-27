@@ -30,6 +30,13 @@ Ultimo aggiornamento: 27 dicembre 2026.
 | 01/12 | Layering: 7 ricette nuove (Encre Noire → Valentino Uomo 2021, Leo → ANGELSEAR, Muse → Ginepro Nero, Uomo Signature → Valentino Uomo 2021, Leo → The One, Luna Rossa Ocean LP → Eau Givrée, Leo → Amber Oud Gold); in Acquisti Ombre Noire non è più l'unico con incenso | database, branch `ricette-nuove` |
 | 26/12 | Narciso Rodriguez For Her Intense (n. 51, 2025, EDP) nella vetrina di Andreea, boccetta da 100 ml: dati dalla cartolina (grafica nuova di Fragrantica), piramide dalla schermata, foto ritagliata dalla cartolina | database (`azione=aggiungi` con `per=`) |
 
+## Aggiungi profumo legge le schermate (27/12, unito a main)
+
+- Una sola immagine di tutta la pagina di Fragrantica, o più schermate, o la cartolina, anche insieme. Scia e durata dai
+  voti; scia in bilico (entro il 10%) scelta a mano; senza voti «da verificare»; conferma del controllo prima di Salva.
+- **Da provare dall'iPhone**: una «Pagina intera» salvata in Foto (quanto è grande l'immagine e se Safari la apre), e la
+  boccetta «Dalla schermata» con la pagina scura.
+
 ## Ricontrollo dei dati con Fragrantica (27/12)
 
 - 43 profumi riletti (ANGELSEAR non ha pagina). Per la **scia vale la barra più votata**, non l'etichetta della cartolina,

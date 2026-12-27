@@ -47,8 +47,9 @@ più vera, correggila subito.
   nell'anagrafica comune, nel foglio o nelle vetrine viste dagli altri). Dettagli in `ponte/LEGGIMI.md`.
 - **Aggiungi profumo** (dal «+» d'ottone della Collezione o da Altro): si aggiunge solo da lì. Scheda nell'anagrafica comune + profumo nella vetrina di chi
   aggiunge; prima si cerca su Fragella (ponte, segreto `FRAGELLA_CHIAVE`: nome, marchio, piramide, foto; il resto stime),
-  poi i numeri dalla cartolina di Fragrantica, di cui il telefono misura le barre e legge le scritte (Tesseract, gratis,
-  scaricato al primo uso; niente AI a pagamento: scelta dell'utente). Dettagli in `app/LEGGIMI.md` e `ponte/LEGGIMI.md`.
+  poi i numeri dalle immagini di Fragrantica (una schermata di tutta la pagina, più schermate, o la cartolina), di cui il
+  telefono misura le barre e legge le scritte (Tesseract, gratis, scaricato al primo uso; niente AI a pagamento: scelta
+  dell'utente). La scia vale solo dai voti (barra più lunga), mai dalla cartolina; senza voti è «da verificare». Dettagli in `app/LEGGIMI.md` e `ponte/LEGGIMI.md`.
 - **La chiave di Sillage** è ormai solo di servizio (l'app non la chiede più): modifiche al catalogo, copia
   notturna, `sincronizza`, e per Claude «sei Danilo». In locale sta in `C:\Projects\Sillage\.dev.vars`
   (ignorato da git). Mai nel repo, nelle risposte o negli indirizzi.

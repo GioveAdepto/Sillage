@@ -138,7 +138,7 @@ export function scheda(m: Modulo): Record<string, string> {
 /** Quello che non torna, campo per campo (in ambra nella pagina). */
 export function dubbi(m: Modulo, accordiMisurati?: number): Record<string, string> {
   const d: Record<string, string> = {};
-  if (!m.conc) d.conc = "Non è scritta nella cartolina: sceglila tu.";
+  if (!m.conc) d.conc = "Non è scritta nelle immagini: sceglila tu.";
   const v = num(m.voto);
   if (m.voto && (v === null || v < 1 || v > 5)) d.voto = "Il voto va da 1 a 5.";
   const g = num(m.giorno);
