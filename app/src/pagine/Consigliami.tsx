@@ -322,6 +322,12 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
           Il primo consiglio su {totale} {occ === "ufficio" ? "valutati" : "adatti"}
         </p>
       </div>
+      {/* subito sotto il nome: si deve vedere all'apertura, senza scorrere */}
+      {puoMettere ? (
+        <div className="azioni">
+          <LoMetto p={p} uso={{ occasione: occ, momento: momentoUso }} />
+        </div>
+      ) : null}
       <h3 className="perche-titolo">Perché proprio lui</h3>
       <ol className="motivi">
         {c.pro.map((m, i) => (
@@ -339,7 +345,6 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
       </ol>
       {osare && osare.altro ? <Osare r={osare} p={p} occ={occ} momento={momentoUso} puoMettere={puoMettere} /> : null}
       <div className="azioni">
-        {puoMettere ? <LoMetto p={p} uso={{ occasione: occ, momento: momentoUso }} /> : null}
         {/* la regola dell'utente: dal consiglio si arriva alla teca, chiusa e illuminata; aprirla è una scelta */}
         <Link className={"btn-filo" + (puoMettere ? "" : " pieno")} to={vediIn(p)}>
           Trovalo in collezione

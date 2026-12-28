@@ -38,6 +38,8 @@ anche nel punto più scuro di `--metallo`. Nessun colore scritto a mano nei comp
 
 - **Cormorant Garamond** (`--f-maison`): nomi, titoli, numeri di catalogo (corsivo 500, `Nº 024`), valori grandi.
 - **Jost** (`--f-dati`): dati, etichette, bottoni. Etichette «incise»: `.incisa`, 10,5px, maiuscolo, spaziatura .22em.
+  Le etichette non scendono sotto 10px (fa eccezione «Collezione privata» sul vetro dell'apertura, uguale
+  all'immagine d'avvio); sulle lastre incise sono `--seppia` (6,3:1), non `--cenere` (4,3:1).
 - Dentro l'app (`@fontsource`, solo latino): niente Google, funzionano senza rete.
 - Scala tipica: marchio 36px spaziato .26em · titolo di pagina 44px · nome nella scheda 46px · nome sul
   cartellino 20px · dati 12–14px · valori delle misure 29px.
@@ -144,8 +146,8 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
   - **Piedistallo** (`Piedistallo.tsx`): lastra di vetro, filo d'ottone, `numero` inciso (`.inciso`); la boccetta non
     ondeggia più (né da vicino). **Riflesso** (`Riflesso.ts`): `.riflesso.vivo` e `.riflesso.orlo` mascherati sulla sagoma,
     guidati da `--gx/--gy/--rl/--rr/--sx`. **Vapore** (`Vapore.tsx`, `canvas.vapore`): fluido WebGL2, ripiego WebGL1.
-  - **Consigliami**: il consiglio subito sotto la data, testata «Il consiglio di oggi pomeriggio · sereno», titoletto
-    «Perché proprio lui» sopra i motivi.
+  - **Consigliami**: il consiglio subito sotto la data, testata «Il consiglio di oggi pomeriggio · sereno», «Lo metto oggi»
+    subito sotto il nome, titoletto «Perché proprio lui» sopra i motivi.
   - **Scheda**: `Gesti.ts` (di lato: profumo prima/dopo nell'ordine «recenti» della stessa vetrina, con molla; in giù dalla
     cima: chiude), `.maniglia` in alto, `.ghiera` (accordi), `.fiale` (stagioni, la attuale d'ottone), `.piramide` in lastra.
   - **Collezione**: `.piu-ottone` in testata, nicchie con un velo di vetro, cartellini di vetro.

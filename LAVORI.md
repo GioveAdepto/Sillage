@@ -96,6 +96,10 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Ritocchi di leggibilità** (28/12, branch `ritocchi-leggibilita`, da unire col via libera): «Moderato» sta nel riquadro
+  della scheda; in Consigliami «Lo metto oggi» si vede all'apertura, sotto il nome; etichette minuscole più grandi e più
+  scure sulle lastre; le tacche di «Quanto ne resta» si prendono meglio col dito; via i testi superati («con la chiave», «in prova»).
+
 - **Finito e «Ora ce l'ho in boccetta»** (19/12, pubblicato, unione `ef7c81c`): nella scheda di
   Black Afgano ▸ «L'ho finito»: in Collezione resta spento in fondo con «Finito», non compare più in Consigliami né nei
   consigli e nel foglio dei profumi di CheMetto. Poi, comprata la boccetta, «Ora ce l'ho in boccetta» ▸ 50 ml: passa tra

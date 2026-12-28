@@ -154,11 +154,18 @@
 
 /* residuo: le sette tacche diventano bottoni */
 .livello button {
+  position: relative;
   height: 22px;
   padding: 0;
   border: 1px solid var(--filo-3);
   background: transparent;
   cursor: pointer;
+}
+/* la zona che si tocca è alta 44px, il disegno resta di 22 */
+.livello button::after {
+  content: "";
+  position: absolute;
+  inset: -12px -2px;
 }
 .livello button.pieno {
   background: var(--ottone-pieno);
@@ -184,7 +191,7 @@
   align-items: baseline;
 }
 .su-di-te dt {
-  font: 500 9.5px/1 var(--f-dati);
+  font: 500 10.5px/1 var(--f-dati);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--cenere);
@@ -331,7 +338,7 @@
 .cal-sett {
   padding: 4px 0;
   text-align: center;
-  font: 500 9.5px/1 var(--f-dati);
+  font: 500 10.5px/1 var(--f-dati);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--cenere);
@@ -388,7 +395,7 @@
   position: absolute;
   right: -10px;
   top: 0;
-  font: 500 9.5px/1 var(--f-dati);
+  font: 500 10.5px/1 var(--f-dati);
   font-style: normal;
   color: var(--seppia);
 }

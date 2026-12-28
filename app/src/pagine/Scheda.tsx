@@ -332,7 +332,7 @@ function SuDiTeSezione({ p }: { p: Profumo }) {
 }
 
 /* Quanto ne resta, scelto a mano a occhio: sette tacche, dalla boccetta finita (sinistra) a quella piena (destra),
-   come l'indicatore della benzina. Va subito al database con la chiave (come nell'app di oggi: niente coda);
+   come l'indicatore della benzina. Va subito al database (come nell'app di oggi: niente coda);
    se non riesce, torna com'era e lo dice. */
 function Residuo({ p }: { p: Profumo }) {
   const { aggiornaProfumo } = useDati();
@@ -391,7 +391,7 @@ function Residuo({ p }: { p: Profumo }) {
         <span>Mezza</span>
         <span>Piena</span>
       </div>
-      <p className="nota-piccola">Tocca una tacca per dire quanto ne resta: si salva nel database, con la chiave.</p>
+      <p className="nota-piccola">Tocca una tacca per dire quanto ne resta: si salva subito, serve la rete.</p>
       {!finito ? (
         <button type="button" className="btn-filo scheda-finito" disabled={invio} onClick={() => segna(0)}>
           {campione ? "L'ho finito" : "L'ho finita"}
@@ -559,7 +559,7 @@ export function Testata({ p, volo = false, privato = false, numero }: { p: Profu
       </div>
       <div>
         <span className="k">Sillage</span>
-        <span className={"v" + (p.sillage ? "" : " da-verificare")}>{p.sillage || "da verificare"}</span>
+        <span className={"v" + (p.sillage ? " parola" : " da-verificare")}>{p.sillage || "da verificare"}</span>
         <span className="s">scia</span>
       </div>
     </div>

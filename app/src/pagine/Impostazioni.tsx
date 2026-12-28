@@ -195,8 +195,8 @@ export default function Impostazioni() {
         <OrigineDati />
         <p className="testo-piccolo">
           Database: {new URL(PONTE).host}
-          {PONTE.includes("127.0.0.1") || PONTE.includes("localhost") ? " (ponte locale di prova)" : ""} · versione dell'app{" "}
-          {import.meta.env.MODE === "production" ? "nuova, in prova" : "di sviluppo"}
+          {PONTE.includes("127.0.0.1") || PONTE.includes("localhost") ? " (ponte locale di prova)" : ""}
+          {import.meta.env.MODE === "production" ? "" : " · versione di sviluppo"}
         </p>
       </section>
     </section>
