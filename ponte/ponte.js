@@ -1281,7 +1281,7 @@ async function rispondi(request, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const u = new URL(request.url);
-    if (u.pathname === "/api/prova-testi" && u.hostname !== "sillage.danilo-moro96.workers.dev") return provaTesti(env);
+    if (u.pathname === "/api/prova-testi" && u.hostname !== "sillage.danilo-moro96.workers.dev") return provaTesti(env, u.searchParams.get("id"));
     try { return await rispondi(request, env, ctx); }
     catch (e) { console.log("errore:", e.stack || e.message); return json({ errore: "il ponte ha avuto un problema: " + e.message }, 500); }
   },

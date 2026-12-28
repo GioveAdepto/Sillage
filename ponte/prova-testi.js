@@ -28,18 +28,19 @@ const SCHEDE = {
   "piramide": "Testa: menta, mela verde, limone · Cuore: fava tonka, ambroxan, geranio · Fondo: vaniglia del madagascar, cedro della virginia, cedro dell'atlante, vetiver, muschio di quercia"
  }
 };
-export async function provaTesti(env) {
+export async function provaTesti(env, solo) {
   if (Date.now() > FINE) return Response.json({ errore: "prova finita" }, { status: 410 });
   const impronta = async (t) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
-  const esiti = await Promise.all(Object.entries(SCHEDE).map(async ([id, s]) => {
+  const esiti = await Promise.all(Object.entries(SCHEDE).filter(([id]) => id === solo).map(async ([id, s]) => {
+    const via = Date.now();
     try {
       let messages = domanda(s);
       // la descrizione di Black Afgano e' uno dei tre esempi di tono: per provare Black Afgano quell'esempio si toglie
       if (id === "37") messages = messages.filter((m, i) => i !== 1 && i !== 2);
       const r = await env.AI.run(MODELLO, { messages, max_completion_tokens: 2000, temperature: 0.8 });
       const c = r?.choices?.[0], testo = String(c?.message?.content ?? r?.response ?? "");
-      return { id, profumo: s.profumo, testo, impronta: await impronta(testo), passa: testoDa(r, s) !== null, fine: c?.finish_reason, uso: r?.usage };
-    } catch (e) { return { id, profumo: s.profumo, errore: e.message }; }
+      return { id, profumo: s.profumo, testo, impronta: await impronta(testo), passa: testoDa(r, s) !== null, fine: c?.finish_reason, uso: r?.usage, ms: Date.now() - via };
+    } catch (e) { return { id, profumo: s.profumo, errore: e.message, ms: Date.now() - via }; }
   }));
   return Response.json({ modello: MODELLO, esiti }, { headers: { "Cache-Control": "no-store" } });
 }
