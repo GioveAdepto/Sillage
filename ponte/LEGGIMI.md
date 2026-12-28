@@ -200,7 +200,7 @@ di una strega»), diverso da `descrizione` (il racconto coi dati). Colonna **`ar
 
 - I primi 52 li ha scritti Claude (`data/correzioni.json`). Uno che non piace si riscrive lì, come ogni correzione.
 - I **profumi nuovi** li scrive l'**AI gratuita di Cloudflare** (scelta dell'utente, 28/12): Workers AI, binding `AI` in
-  `wrangler.jsonc`, nessuna chiave; 10.000 neuroni al giorno gratis, circa 30 a testo (listino letto il 28/12). Sul piano
+  `wrangler.jsonc`, nessuna chiave; 10.000 neuroni al giorno gratis, circa 6 a testo (misurati il 28/12 da un'anteprima, 1-2 secondi l'uno). Il ragionamento del modello è spento (`PARAMETRI`): acceso, l'anteprima non rispondeva in tempo. Sul piano
   gratuito, finiti quelli, la chiamata dà errore e non si paga. Modello, regole ed esempi in `ponte/artistica.js`:
   al modello vanno solo famiglia, accordi e piramide, mai chi lo ha.
 - Quando: subito dopo «Aggiungi profumo» (in sottofondo) e nel giro ogni 5 minuti, uno per volta (`scriviArtistica`). Mai sopra

@@ -1,8 +1,10 @@
 /* La «descrizione artistica» (colonna `artistica`): il profumo raccontato con un'immagine, da recensione che ingolosisce.
    Per i profumi nuovi la scrive l'AI gratuita di Cloudflare (Workers AI, binding `AI` in wrangler.jsonc: nessuna chiave,
-   10.000 «neuroni» al giorno gratis, circa 30 a testo). Qui stanno la domanda e il controllo della risposta; quando si
+   10.000 «neuroni» al giorno gratis, circa 6 a testo, misurati il 28/12). Qui stanno la domanda e il controllo della risposta; quando si
    scrive nel database lo decide ponte.js, «LA DESCRIZIONE ARTISTICA». */
 export const MODELLO = "@cf/google/gemma-4-26b-a4b-it";
+/* Senza il ragionamento (enable_thinking): per due frasi non serve e allunga molto l'attesa. */
+export const PARAMETRI = { max_completion_tokens: 2000, temperature: 0.8, chat_template_kwargs: { enable_thinking: false } };
 
 const REGOLE = `Sei un critico di profumi italiano con la penna di un romanziere. Scrivi la «descrizione artistica» di un profumo.
 - Una o due frasi, tra 100 e 190 caratteri in tutto, in italiano corretto e naturale.
