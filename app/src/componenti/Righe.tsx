@@ -20,10 +20,10 @@ export function Sezione({ titolo, scala, children, id }: { titolo: string; scala
   );
 }
 
-export function Testata({ incisa, titolo, testo }: { incisa: string; titolo: string; testo: ReactNode }) {
+export function Testata({ incisa, titolo, testo }: { incisa?: string; titolo: string; testo: ReactNode }) {
   return (
     <header className="testata-pagina">
-      <p className="incisa">{incisa}</p>
+      {incisa ? <p className="incisa">{incisa}</p> : null}
       <h1 className="titolo-pagina">{titolo}</h1>
       <div className="filo-ottone" />
       <p className="testo">{testo}</p>

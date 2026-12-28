@@ -104,7 +104,6 @@ export default function Consigliami() {
   if (!dati)
     return (
       <section className="segnaposto">
-        <p className="incisa">Consigliami</p>
         <h1 className="titolo-pagina">{carica ? "Un momento…" : "Senza collezione"}</h1>
         <div className="filo-ottone" />
         {carica ? null : <p className="testo">Per consigliare serve la collezione: apri l'app una volta con la rete.</p>}
@@ -168,7 +167,6 @@ export default function Consigliami() {
       {doveVai ? <DoveVai valore={sit.value} scegli={(v) => (scegliSit(v), setDoveVai(false))} chiudi={() => setDoveVai(false)} /> : null}
 
       <header className="cons-testa">
-        <p className="incisa">Consigliami{giorno ? " per " + GIORNI[da.getDay()] : quando === "domani" ? " per domani" : quando === "stasera" ? " per stasera" : ""}</p>
         <h1>
           {maiuscola(GIORNI[da.getDay()])} {da.getDate()} {da.toLocaleDateString("it-IT", { month: "long" })}
         </h1>
@@ -566,7 +564,6 @@ function DoveVai({ valore, scegli, chiudi }: { valore: string; scegli: (v: strin
       <div className="cassetto dove-vai" role="dialog" aria-modal="true" aria-labelledby="t-dove-vai" tabIndex={-1} ref={pannello}>
         <header className="cassetto-testa">
           <div>
-            <p className="incisa">Consigliami</p>
             <h2 id="t-dove-vai">Dove vai?</h2>
           </div>
           <button type="button" className="cf-x" onClick={chiudi} aria-label="Chiudi">

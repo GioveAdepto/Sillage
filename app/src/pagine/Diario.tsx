@@ -67,7 +67,6 @@ export default function Diario() {
   if (!dati)
     return (
       <section className="segnaposto">
-        <p className="incisa">Diario</p>
         <h1 className="titolo-pagina">Un momento…</h1>
       </section>
     );
@@ -76,7 +75,6 @@ export default function Diario() {
   return (
     <section className="diario">
       <header className="diario-testa">
-        <p className="incisa">Diario</p>
         <h1 className="titolo-pagina">Cosa hai indossato</h1>
         <div className="filo-ottone" />
       </header>
