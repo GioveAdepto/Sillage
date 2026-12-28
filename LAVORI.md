@@ -96,7 +96,7 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
-- **Ritocchi di leggibilità** (28/12, branch `ritocchi-leggibilita`, da unire col via libera): «Moderato» sta nel riquadro
+- **Ritocchi di leggibilità** (28/12, pubblicati, branch `ritocchi-leggibilita`): «Moderato» sta nel riquadro
   della scheda; in Consigliami «Lo metto oggi» si vede all'apertura, sotto il nome; etichette minuscole più grandi e più
   scure sulle lastre; le tacche di «Quanto ne resta» si prendono meglio col dito; via i testi superati («con la chiave», «in prova»).
 
