@@ -724,5 +724,229 @@
   "da": "Ufficio d'autunno, giornate miti. Dosato: entrambi hanno scia forte.",
   "a": "Ufficio d'autunno, giornate miti. Entrambi hanno scia moderata.",
   "perche": "testo allineato alla scia corretta il 27/12"
+ },
+ {
+  "id": 42,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Floreale fruttato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 43,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Floreale fruttato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 44,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Ambrato vanigliato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 45,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Floreale muschiato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 46,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Chypre fruttato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 47,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Floreale fruttato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 49,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Ambrato legnoso",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 50,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Fougère ambrato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 51,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Chypre fruttato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 52,
+  "colonna": "famiglia",
+  "da": "",
+  "a": "Fougère ambrato",
+  "perche": "famiglia dichiarata da Fragrantica (Ambrato al posto di Orientale, come nel resto del catalogo)"
+ },
+ {
+  "id": 42,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Limone di Sicilia e mela croccante su bambù, gelsomino e rosa bianca, con un fondo pulito di cedro e muschio. Fresco e luminoso, da giorno in primavera-estate: ufficio, tempo libero, palestra.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 43,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Pera succosa e rosa su iris e muschio, con i semi di ambretta che danno un tocco di pelle pulita. Fruttato-floreale morbido e talcato, da giorno, soprattutto in primavera.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 44,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Rosa e caffè su vaniglia, ambra e muschio bianco. Più rosa vanigliata che caffè amaro: caldo e avvolgente, da autunno-inverno.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 45,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Pera e rosa con un tocco di lavanda, poi ylang ylang e gelsomino su vaniglia e muschio. Floreale dolce e vanigliato, senza una stagione obbligata.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 46,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Fragola, lampone e pera su peonia, gelsomino e datura, con patchouli e muschio bianco nel fondo. Fruttato dolce e vivace, al meglio in primavera, di giorno e per un appuntamento.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 47,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Bergamotto, mandarino e pesca su ylang ylang, gelsomino e violetta, con sandalo, vaniglia e muschio nel fondo. Floreale-fruttato talcato e morbido.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 48,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Cuoio e pelle scamosciata su vaniglia, ambra grigia e muschio, con pepe e mughetto in apertura. Cuoiato-ambrato dal tono animalico, da sera in autunno-inverno. Mai in ufficio.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 49,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Cardamomo, noce moscata e zafferano su un cuore cremoso di kulfi, il gelato indiano al latte, con rosa e fiore d'arancio. Chiude su vaniglia, ambra e sandalo. Speziato dolce ed elegante, da sera fredda.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 50,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Mandorla amara e vaniglia, con eliotropio e lavanda che danno un tono talcato e pulito. Fondo di sandalo, ambra e muschio. Dolce ma composto, da autunno-inverno, di giorno come di sera.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 51,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Il muschio di Narciso Rodriguez con pesca e bergamotto in apertura, fiori bianchi nel cuore e un fondo di vaniglia e vetiver. Talcato e morbido, portabile in ufficio e tutto l'anno.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 52,
+  "colonna": "descrizione",
+  "da": "",
+  "a": "Miele e cannella in apertura, accesi da pompelmo e lime, poi tabacco e lavanda su fava tonka, cumarina e vaniglia. Dolce e mielato, con 9h di durata. Da freddo: mai in ufficio né col caldo.",
+  "perche": "descrizione mancante, scritta dai dati della scheda"
+ },
+ {
+  "id": 42,
+  "colonna": "piramide",
+  "da": "",
+  "a": "Testa: limone di sicilia, mela, legno di cedro, campanula · Cuore: bambù, gelsomino, rosa bianca · Fondo: legno di cedro, muschio, ambra",
+  "perche": "piramide divisa in testa, cuore e fondo dalla pagina di Fragrantica"
+ },
+ {
+  "id": 43,
+  "colonna": "piramide",
+  "da": "",
+  "a": "Testa: pera, semi di ambretta · Cuore: rosa, iris · Fondo: muschio, cedro della virginia",
+  "perche": "piramide divisa in testa, cuore e fondo dalla pagina di Fragrantica"
+ },
+ {
+  "id": 44,
+  "colonna": "piramide",
+  "da": "",
+  "a": "Testa: note floreali · Cuore: rosa, caffè · Fondo: vaniglia, muschio bianco, ambra",
+  "perche": "piramide divisa in testa, cuore e fondo dalla pagina di Fragrantica"
+ },
+ {
+  "id": 45,
+  "colonna": "piramide",
+  "da": "",
+  "a": "Testa: pera, rosa, lavanda · Cuore: ylang ylang, gelsomino · Fondo: vaniglia, muschio, muschio di quercia",
+  "perche": "piramide divisa in testa, cuore e fondo dalla pagina di Fragrantica"
+ },
+ {
+  "id": 46,
+  "colonna": "piramide",
+  "da": "",
+  "a": "Testa: fragola, lampone, pera, arancia, bergamotto di calabria, tangerino, calone · Cuore: peonia, gelsomino sambac, gelsomino cinese, datura, fiore d'arancio · Fondo: foglia di patchouli indonesiano, patchouli, muschio bianco, vaniglia, ambroxan, muschio di quercia, legno di cedro",
+  "perche": "piramide divisa in testa, cuore e fondo dalla pagina di Fragrantica"
+ },
+ {
+  "id": 43,
+  "colonna": "fragrantica",
+  "da": "",
+  "a": "https://www.fragrantica.it/perfume/Givenchy/Irresistible-Givenchy-60891.html",
+  "perche": "link alla pagina di Fragrantica, mancava"
+ },
+ {
+  "id": 47,
+  "colonna": "fragrantica",
+  "da": "",
+  "a": "https://www.fragrantica.it/perfume/Arabian-Oud/Fatenah-127557.html",
+  "perche": "link alla pagina di Fragrantica, mancava"
+ },
+ {
+  "id": 43,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica letti il 28/12 (leggera · moderata · intensa · enorme): 565 · 1.9k · 642 · 177; vale la barra più votata"
+ },
+ {
+  "id": 45,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica letti il 28/12 (leggera · moderata · intensa · enorme): 72 · 600 · 255 · 41; vale la barra più votata"
+ },
+ {
+  "id": 46,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica letti il 28/12 (leggera · moderata · intensa · enorme): 529 · 2.5k · 1.2k · 366; vale la barra più votata"
+ },
+ {
+  "id": 51,
+  "colonna": "sillage",
+  "da": "Forte",
+  "a": "Moderato",
+  "perche": "voti di Fragrantica letti il 28/12 (leggera · moderata · intensa · enorme): 97 · 335 · 96 · 19; vale la barra più votata"
  }
 ]
