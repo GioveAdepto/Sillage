@@ -61,6 +61,7 @@ try {
   await page.waitForSelector(".scheda-pubblica .nome-grande", { timeout: 15000 });
   controlla((await page.textContent(".nome-grande")) === "Eros", "senza account il link da CheMetto apre la scheda pubblica di Eros");
   controlla(!/fondo ambroxan-vanigliato/.test(await page.textContent("main")), "senza le note personali di chi lo ha");
+  controlla(!!(await page.$(".scheda-dati > .artistica")), "con la descrizione artistica");
   controlla(!(await page.$(".timone, .scaffale, .livello, .indossa")), "senza barra, vetrina, residuo né «Lo metto oggi»");
   controlla(chiesto.length > 0 && chiesto.every((c) => !/chiave|accesso/.test(c)), "la scheda si chiede al ponte senza credenziali");
   await page.click(".pubblica-invito .btn-filo");
@@ -101,6 +102,7 @@ try {
   await page.click("#teca-24");
   await page.waitForSelector(".nome-grande", { timeout: 10000 });
   controlla((await page.textContent(".nome-grande")) === "Encre Noire", "la scheda di Encre Noire");
+  controlla(/bosco senza luna/.test((await page.textContent(".scheda-dati > .artistica")) ?? ""), "con la descrizione artistica in cima ai dati");
   // il link da CheMetto per chi ha il profumo: la sua scheda, completa
   await page.goto(srv.url + "#/p/15");
   await page.waitForURL((u) => u.hash === "#/profumo/15", { timeout: 15000 });

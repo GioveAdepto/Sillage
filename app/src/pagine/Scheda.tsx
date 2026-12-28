@@ -154,6 +154,7 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
       </div>
 
       <div className="scheda-dati">
+        <Artistica p={p} />
         <DatiComuni p={p} />
 
         {p.notePersonali ? (
@@ -564,6 +565,11 @@ export function Testata({ p, volo = false, privato = false, numero }: { p: Profu
     </div>
     </>
   );
+}
+
+/** La descrizione artistica, prima dei dati: due righe da recensione, per far venire voglia di metterlo. */
+export function Artistica({ p }: { p: Profumo }) {
+  return p.artistica ? <p className="artistica">{p.artistica}</p> : null;
 }
 
 /** I dati comuni a tutti, come li dà Fragrantica: piramide, accordi, stagioni, giorno e sera, uso. */

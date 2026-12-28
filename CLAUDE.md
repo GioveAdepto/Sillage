@@ -50,6 +50,8 @@ più vera, correggila subito.
   poi i numeri dalle immagini di Fragrantica (una schermata di tutta la pagina, più schermate, o la cartolina), di cui il
   telefono misura le barre e legge le scritte (Tesseract, gratis, scaricato al primo uso; niente AI a pagamento: scelta
   dell'utente). La scia vale solo dai voti (barra più lunga), mai dalla cartolina; senza voti è «da verificare». Dettagli in `app/LEGGIMI.md` e `ponte/LEGGIMI.md`.
+- **Descrizione artistica** (campo `artistica`, in cima ai dati della scheda): un'immagine da recensione. Quelle dei primi 52
+  le ha scritte Claude; per i profumi nuovi l'AI gratuita di Cloudflare (Workers AI, senza chiavi). Dettagli in `ponte/LEGGIMI.md`.
 - **La chiave di Sillage** è ormai solo di servizio (l'app non la chiede più): modifiche al catalogo, copia
   notturna, `sincronizza`, e per Claude «sei Danilo». In locale sta in `C:\Projects\Sillage\.dev.vars`
   (ignorato da git). Mai nel repo, nelle risposte o negli indirizzi.

@@ -16,7 +16,8 @@
     top: 24px;
     align-self: start;
   }
-  .scheda-dati > .sez:first-child {
+  .scheda-dati > .sez:first-child,
+  .scheda-dati > .artistica:first-child {
     margin-top: 52px;
   }
 }
@@ -465,6 +466,14 @@
   margin: 0;
   font: italic 400 21px/1.3 var(--f-maison);
   color: var(--inchiostro);
+  text-wrap: pretty;
+}
+/* la descrizione artistica, in cima ai dati della scheda */
+.artistica {
+  margin: 28px 0 0;
+  font: italic 400 23px/1.35 var(--f-maison);
+  color: var(--inchiostro);
+  text-align: center;
   text-wrap: pretty;
 }
 .racconto {

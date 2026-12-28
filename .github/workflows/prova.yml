@@ -23,7 +23,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Controllo della sintassi del ponte
         # ponte/ponte.js è un modulo: per Node serve l'estensione .mjs
-        run: cp ponte/ponte.js "$RUNNER_TEMP/ponte.mjs" && node --check "$RUNNER_TEMP/ponte.mjs"
+        run: cp ponte/ponte.js "$RUNNER_TEMP/ponte.mjs" && node --check "$RUNNER_TEMP/ponte.mjs" && cp ponte/artistica.js "$RUNNER_TEMP/artistica.mjs" && node --check "$RUNNER_TEMP/artistica.mjs"
       - name: Controllo della sintassi dell'app di prima
         # js/ resta nel repo: i confronti qui sotto lo usano come riferimento
         run: node -e "const fs=require('fs');const f=[...fs.readFileSync('index.html','utf8').matchAll(/<script src=\"(js\/[^?\"]+)/g)].map(m=>m[1]);console.log(f.join(' '));new Function(f.map(x=>fs.readFileSync(x,'utf8')).join('\n'))"
@@ -43,6 +43,7 @@ jobs:
           node strumenti/prova-pagina.mjs
           SOLO_MODULO=1 node strumenti/prova-fragella.mjs
           node strumenti/prova-outfit.mjs
+          SOLO_MODULO=1 node strumenti/prova-artistica.mjs
       - name: Costruisce l'app col ponte finto
         working-directory: app
         run: npm run build

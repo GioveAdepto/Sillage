@@ -24,7 +24,10 @@ const TIPI = {
 const PONTE_PUBBLICATO = "https://sillage.danilo-moro96.workers.dev/api";
 const leggiDati = (n) => JSON.parse(readFileSync(join(REPO, "data", n + ".json"), "utf8"));
 // le prove partono da profumi non finiti, qualunque sia il residuo vero di oggi: «L'ho finito» lo provano loro
-const profumiPieni = () => leggiDati("profumi").map((p) => (p.residuoPct === 0 ? { ...p, residuoPct: null } : p));
+// e la descrizione artistica viene da data/correzioni.json finché la copia notturna non la ha
+const ARTISTICHE = new Map(leggiDati("correzioni").filter((c) => c.colonna === "artistica").map((c) => [c.id, c.a]));
+const profumiPieni = () =>
+  leggiDati("profumi").map((p) => ({ ...p, artistica: p.artistica || ARTISTICHE.get(p.id) || "", ...(p.residuoPct === 0 ? { residuoPct: null } : {}) }));
 
 export function avvia({ porta = 8800, cartella, prefisso = "/", riscriviPonte = false } = {}) {
   const stato = { cartella, riscriviPonte, diario: new Map(), invii: [], residui: [], aggiunte: [], nuovi: [], foto: new Map(), clienti: new Map() };

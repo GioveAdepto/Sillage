@@ -24,6 +24,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "sillage" }
   ],
+  // L'AI gratuita di Cloudflare, senza chiavi: scrive la descrizione artistica dei profumi nuovi (ponte/artistica.js).
+  "ai": { "binding": "AI" },
   // Ogni 5 minuti il ponte riprova la copia nel foglio, se una non è andata;
   // una volta al giorno la rifà comunque.
   "triggers": {

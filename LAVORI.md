@@ -52,6 +52,13 @@ Ultimo aggiornamento: 28 dicembre 2026.
 - Il ponte corregge anche le schede che ha solo un'altra persona; «Applica i dati» da GitHub quando il PC non c'è.
 - Restano: ml dei № 1-29, quanto resta di 24 profumi (li dice l'utente), ANGELSEAR.
 
+## Descrizione artistica (28/12, branch `descrizione-artistica`, in attesa del via libera)
+
+- Un testo breve da recensione in cima ai dati di ogni scheda, anche in quella pubblica: 52 scritti da Claude, i profumi nuovi
+  dall'AI gratuita di Cloudflare (`ponte/LEGGIMI.md`, «La descrizione artistica»).
+- **Dopo l'unione**: applicare i dati (colonna `artistica` e 52 testi), poi `sincronizza`. Al primo profumo aggiunto guardare
+  com'è l'italiano dell'AI: con l'AI vera non è ancora stato provato.
+
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 
 L'utente ha scelto e approvato un'anteprima (`/mnt/project-files/grafica/anteprima-boutique-di-vetro.html` nei file
