@@ -1,0 +1,32 @@
+# Scrive nel database le voci di data/aggiunte.json e data/correzioni.json quando il PC con la chiave non c'e'
+# (ponte/LEGGIMI.md, "Come si cambiano i dati"). Parte SOLO a mano: Actions > Applica i dati > Run workflow.
+# Di suo fa una prova a vuoto; scrive solo scegliendo "scrivi". Usa il segreto SILLAGE_CHIAVE, lo stesso della copia notturna.
+name: Applica i dati
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prova = dice cosa farebbe; scrivi = scrive nel database"
+        type: choice
+        options: [prova, scrivi]
+        default: prova
+
+permissions:
+  contents: read
+
+jobs:
+  applica:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Applica
+        env:
+          SILLAGE_CHIAVE: ${{ secrets.SILLAGE_CHIAVE }}
+          MODO: ${{ inputs.modo }}
+        run: |
+          if [ "$MODO" = "scrivi" ]; then node ponte/applica.mjs; else node ponte/applica.mjs --prova; fi

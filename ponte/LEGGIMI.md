@@ -25,6 +25,11 @@ richieste, stesse risposte.
   la cella contiene ancora il valore `da`. Rilanciare non fa danni. La chiave
   si prende da `SILLAGE_CHIAVE` o dal file `.dev.vars` nella cartella del repo
   (riga `SILLAGE_CHIAVE=...`, ignorato da git).
+- Le correzioni valgono anche per i profumi che ha **solo un'altra persona** (per esempio Andreea): cambia la scheda
+  comune, mai il possesso (ml, residuo, note personali), e si rifà la vista di chi ce l'ha (`correggiSchede`).
+- **Senza il PC con la chiave**: GitHub ▸ Actions ▸ «Applica i dati» ▸ Run workflow (`.github/workflows/applica.yml`),
+  sui dati di `main` e col segreto `SILLAGE_CHIAVE` della copia notturna. Parte solo a mano; di suo è una prova a
+  vuoto, scrive solo scegliendo «scrivi».
 - I decimali si scrivono semplici (`"3.78"`); l'apostrofo che serviva nel
   foglio (`"'3.78"`) viene tolto da solo.
 

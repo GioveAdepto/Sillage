@@ -1,7 +1,7 @@
 # Lavori di Sillage
 
 A che punto siamo. Lo tiene aggiornato la chat di coordinamento, a ogni tappa e nello stesso commit.
-Ultimo aggiornamento: 27 dicembre 2026.
+Ultimo aggiornamento: 28 dicembre 2026.
 
 ## Fatto (su `main`, pubblicato)
 
@@ -43,6 +43,14 @@ Ultimo aggiornamento: 27 dicembre 2026.
   che arrotonda in su: approvato dall'utente, 29 scie cambiate (25 da Forte a Moderato, 4 da Enorme a Forte), con i testi
   che le citavano. Le durate erano coerenti con i voti. Note: Guilty EDP (peperoncino rosso, non pimento), Black Afgano
   (quattro note di fondo) e Luna Rossa Ocean Le Parfum (ambra). Applicate al database il 27/12 (49 celle); voci in `data/correzioni.json`.
+
+## Dati mancanti (28/12, branch `famiglie-e-descrizioni`, da unire e poi da scrivere nel database)
+
+- Famiglia a Noir Extreme, Pegasus, Ateeq e ai 7 di Andreea (quella dichiarata da Fragrantica); descrizione agli stessi
+  e a Leo; piramide divisa a cinque di Andreea; link a Irresistible e Fatenah; scia da Forte a Moderato, dai voti, a
+  Irresistible, Million Gold For Her, Mon Paris e For Her Intense. Fatenah resta senza giorno/sera: su Fragrantica nessun voto.
+- Il ponte corregge anche le schede che ha solo un'altra persona; «Applica i dati» da GitHub quando il PC non c'è.
+- Restano: ml dei № 1-29, quanto resta di 24 profumi (li dice l'utente), ANGELSEAR.
 
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 

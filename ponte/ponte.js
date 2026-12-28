@@ -21,7 +21,8 @@
      GET  /api/foto/<id>.webp          la foto di un profumo aggiunto dall'app (/api/foto/<persona>/<id>.webp: la foto di «Correggi»)
      POST /api?azione=correggi&id      «Correggi» (dati=JSON): i ritocchi di una persona a un suo profumo, solo per lei (accesso o chiave)
      POST /api?azione=profumi&account  per CheMetto: la vetrina di un account (accesso di chi guarda; sé, partner o follower)
-     POST /api?azione=modifica         aggiunte e correzioni al catalogo (dati=JSON), con la chiave
+     POST /api?azione=modifica         aggiunte e correzioni al catalogo (dati=JSON), con la chiave; le correzioni valgono
+                                       anche per le schede che ha solo un'altra persona
      POST /api?azione=sincronizza      riscrive subito la copia nel foglio, con la chiave
      POST /api?azione=importa&conferma=si  ricopia il catalogo DAL foglio (solo per rimediare), con la chiave
      POST /api?azione=confronta        le tabelle per persona danno lo stesso di quelle di prima?, con la chiave
@@ -964,6 +965,26 @@ async function salvaCatalogo(db, persona, t, cambiate) {
   await db.batch(passi);
 }
 
+/** Corregge le schede dell'anagrafica comune che Danilo non ha (per esempio i profumi di Andreea), con le regole di
+    applicaModifiche. Solo le colonne che descrivono il profumo: i possessi non si toccano. Poi rifà la vista di chi le ha. */
+async function correggiSchede(db, correzioni, soloProva) {
+  const ids = JSON.stringify([...new Set(correzioni.map(c => Number(c.valore ?? c.id)).filter(Number.isInteger))]);
+  const righe = (await db.prepare("SELECT id, dati FROM schede WHERE id IN (SELECT value FROM json_each(?))").bind(ids).all())
+    .results.map(r => ({ ...JSON.parse(r.dati), id: r.id }));
+  const colonne = JSON.parse((await leggiStato(db, "colonne-profumi")) || "[]").filter(c => c !== "id" && !COLONNE_POSSESSO.includes(c));
+  const prima = new Map(righe.map(r => [r.id, JSON.stringify(r)]));
+  // «id» è la chiave: si cerca, non si corregge
+  const esito = applicaModifiche({ Profumi: { colonne: ["id", ...colonne], righe } }, { correzioni: correzioni.filter(c => c.colonna !== "id") }, soloProva);
+  const cambiate = righe.filter(r => JSON.stringify(r) !== prima.get(r.id));
+  if (soloProva || !cambiate.length) return esito;
+  const ora = Date.now();
+  await db.batch(cambiate.map(r => db.prepare("UPDATE schede SET dati = ?, aggiornato = ? WHERE id = ?").bind(JSON.stringify(r), ora, r.id)));
+  const chi = await db.prepare("SELECT DISTINCT persona FROM possessi WHERE scheda IN (SELECT value FROM json_each(?))")
+    .bind(JSON.stringify(cambiate.map(r => r.id))).all();
+  for (const { persona } of chi.results) await db.batch(passiVista(db, persona, await leggiTabsPersona(db, persona), ora));
+  return esito;
+}
+
 /* IL PASSAGGIO (tappa 2): la prima richiesta dopo la pubblicazione trova un database con le tabelle di prima
    e senza «vista:danilo». Copia tutto nelle tabelle per persona (diario compreso) in un colpo solo; da lì
    il ponte legge e scrive solo quelle. Ogni scrittura ha la condizione NON_ANCORA: se due richieste
@@ -1204,8 +1225,16 @@ async function rispondi(request, env, ctx) {
     let m;
     try { m = JSON.parse(p.get("dati") || "{}"); } catch (e) { return json({ errore: "dati non validi: serve un JSON {aggiunte, correzioni}" }); }
     const t = await leggiTabsPersona(db, P), prova = p.get("prova") === "1";
-    const esito = applicaModifiche(t, m, prova);
+    const suoi = new Set(t.Profumi.righe.map(r => String(r.id).trim()));
+    const altrui = c => (c.tab || "Profumi") === "Profumi" && (c.chiave || "id") === "id" && !suoi.has(String(c.valore ?? c.id).trim());
+    const correzioni = m.correzioni || [];
+    const esito = applicaModifiche(t, { ...m, correzioni: correzioni.filter(c => !altrui(c)) }, prova);
     if (!prova && esito.cambiate.length) { await salvaCatalogo(db, P, t, esito.cambiate); copiaDopo(env, ctx); }
+    const fuori = correzioni.filter(altrui);
+    if (fuori.length) {
+      const e = await correggiSchede(db, fuori, prova);
+      esito.correzioni += e.correzioni; esito.saltate += e.saltate; esito.testo += "\nSCHEDE DI ALTRE VETRINE · " + e.testo;
+    }
     return json(esito);
   }
 }
