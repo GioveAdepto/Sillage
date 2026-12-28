@@ -46,6 +46,7 @@
 
 // Il consiglio per CheMetto usa lo stesso codice di Consigliami (app/src/consiglio.ts): Cloudflare lo impacchetta
 import { consiglioPerOutfit, meteoPer, vocePerCheMetto } from "./outfit.ts";
+import { MODELLO, PARAMETRI, domanda, testoDa } from "./artistica.js";
 
 const OCCASIONI = ["ufficio", "quotidiano", "appuntamento", "formale", "casa", "festivita", "palestra"];
 const RESIDUI = [100, 90, 75, 50, 25, 10, 0];
@@ -985,6 +986,41 @@ async function correggiSchede(db, correzioni, soloProva) {
   return esito;
 }
 
+// ── LA DESCRIZIONE ARTISTICA ─────────────────────────────────────────────
+/* Un profumo senza `artistica` la riceve dall'AI gratuita di Cloudflare (ponte/artistica.js): uno per volta, subito dopo
+   «Aggiungi profumo» e poi nel giro ogni 5 minuti. Non tocca mai un testo che c'è già. Se l'AI non risponde o il testo
+   non va bene si riprova ogni 6 ore, al più 5 volte (stato `artistica:<id>`). Finché la colonna non esiste
+   (data/aggiunte.json) o manca il binding AI non fa niente. Solo il ponte pubblicato: le anteprime hanno lo stesso database. */
+const ARTISTICA_PROVE = 5, ARTISTICA_ATTESA = 6 * 36e5;
+async function scriviArtistica(env, id) {
+  const db = env.DB;
+  if (!env.AI && !env.AI_FINTA) return { scritta: false };
+  if (!JSON.parse((await leggiStato(db, "colonne-profumi")) || "[]").includes("artistica")) return { scritta: false };
+  const ora = Date.now();
+  const s = await db.prepare(`SELECT s.id, s.dati, t.valore AS prove FROM schede s LEFT JOIN stato t ON t.chiave = 'artistica:' || s.id
+      WHERE COALESCE(json_extract(s.dati, '$.artistica'), '') = '' AND (?1 IS NULL OR s.id = ?1)
+        AND COALESCE(json_extract(t.valore, '$.dopo'), 0) <= ?2 AND COALESCE(json_extract(t.valore, '$.n'), 0) < ?3
+      ORDER BY s.id DESC LIMIT 1`).bind(id ?? null, ora, ARTISTICA_PROVE).first();
+  if (!s) return { scritta: false };
+  // il tentativo si segna prima di chiamare l'AI: due giri insieme non la chiedono due volte
+  const n = (s.prove ? JSON.parse(s.prove).n : 0) + 1;
+  await scriviStato(db, "artistica:" + s.id, JSON.stringify({ n, dopo: ora + ARTISTICA_ATTESA })).run();
+  const scheda = JSON.parse(s.dati), messages = domanda(scheda);
+  if (!messages) return { scritta: false, id: s.id, motivo: "scheda senza accordi né note" };
+  const richiesta = { messages, ...PARAMETRI };
+  // AI_FINTA: solo nelle prove in locale, un'AI finta al posto di quella vera (app/strumenti/prova-artistica.mjs)
+  const risposta = env.AI_FINTA ? await (await fetch(env.AI_FINTA, { method: "POST", body: JSON.stringify(richiesta) })).json()
+    : await env.AI.run(MODELLO, richiesta);
+  const testo = testoDa(risposta, scheda);
+  if (!testo) return { scritta: false, id: s.id, motivo: "testo non adatto" };
+  const r = await db.prepare(`UPDATE schede SET dati = json_set(dati, '$.artistica', ?), aggiornato = ?
+      WHERE id = ? AND COALESCE(json_extract(dati, '$.artistica'), '') = ''`).bind(testo, Date.now(), s.id).run();
+  if (r.meta && r.meta.changes === 0) return { scritta: false, id: s.id };
+  const chi = await db.prepare("SELECT DISTINCT persona FROM possessi WHERE scheda = ?").bind(s.id).all();
+  for (const { persona } of chi.results) await db.batch(passiVista(db, persona, await leggiTabsPersona(db, persona), Date.now()));
+  return { scritta: true, id: s.id };
+}
+
 /* IL PASSAGGIO (tappa 2): la prima richiesta dopo la pubblicazione trova un database con le tabelle di prima
    e senza «vista:danilo». Copia tutto nelle tabelle per persona (diario compreso) in un colpo solo; da lì
    il ponte legge e scrive solo quelle. Ogni scrittura ha la condizione NON_ANCORA: se due richieste
@@ -1189,6 +1225,8 @@ async function rispondi(request, env, ctx) {
       }
       const esito = await aggiungi(db, persona, p);
       if (esito.ok && !esito.gia) copiaDopo(env, ctx);
+      if (esito.nuovo && !esito.gia && PUO_FARE_IL_PASSAGGIO.test(url.hostname))
+        ctx.waitUntil(scriviArtistica(env, esito.id).catch(e => console.log("descrizione artistica rimandata:", e.message)));
       return json(esito);
     }
     const esito = azione === "diario" ? await scriviDiario(db, chi.persona, p)
@@ -1255,6 +1293,10 @@ export default {
         const ogniGiorno = d.getUTCHours() === 3 && d.getUTCMinutes() < 5;
         console.log("copia nel foglio:", JSON.stringify(await copiaNelFoglio(env, ogniGiorno)));
       } catch (e) { console.log("copia nel foglio rimandata:", e.message); }
+      try {
+        const a = await scriviArtistica(env);
+        if (a.id) console.log("descrizione artistica:", JSON.stringify(a));
+      } catch (e) { console.log("descrizione artistica rimandata:", e.message); }
     })());
   }
 };

@@ -52,11 +52,13 @@ Leggi i dati veri dal ponte (`/api?fresco=1`: `profumi`, `consigli`, `layering`)
    **proponila all'utente** e aggiungila solo col suo sì.
 3. **Racconti** di altri profumi che lo citano, note/chip (il filtro delle note cerca per parola dentro la piramide:
    di solito basta), foto e piramide presenti.
-4. **Le prove** contano i profumi da `data/profumi.json`: non scrivere numeri fissi.
-5. Numeri, mappa olfattiva, Guida, Consigliami e «Quando te lo consiglierei» si ricalcolano da soli: guarda solo che
+4. **Descrizione artistica**: per un profumo nuovo la scrive da sola l'AI del ponte in pochi minuti. Rileggila: se è piatta o
+   sbagliata riscrivila (colonna `artistica`, `data/correzioni.json`); se il profumo ha cambiato versione, controlla che valga ancora.
+5. **Le prove** contano i profumi da `data/profumi.json`: non scrivere numeri fissi.
+6. Numeri, mappa olfattiva, Guida, Consigliami e «Quando te lo consiglierei» si ricalcolano da soli: guarda solo che
    il profumo abbia stagioni e occasioni sensate. Per un parere su dove si colloca, `postiDi` di
    `src/componenti/QuandoConsigliato.tsx` e `similiA` di `src/profumo.ts` sulla vetrina.
-6. Aggiorna `LAVORI.md` (riga in «Fatto»).
+7. Aggiorna `LAVORI.md` (riga in «Fatto»).
 
 ## 4. Il riepilogo all'utente
 

@@ -193,6 +193,21 @@ comune** (senza approvazione); mai nella vetrina degli altri.
   la foto di Fragella passata dal ponte, solo da `https://cdn.fragella.com/`. Per le prove `FRAGELLA_URL` e
   `FRAGELLA_FOTO` puntano al Fragella finto. Prova: `app/strumenti/prova-fragella.mjs`.
 
+### La descrizione artistica
+
+Scelta dell'utente (28/12): un testo breve «da recensione», che racconta il profumo con un'immagine («sembra una pozione erbacea
+di una strega»), diverso da `descrizione` (il racconto coi dati). Colonna **`artistica`** della scheda, comune a tutti.
+
+- I primi 52 li ha scritti Claude (`data/correzioni.json`). Uno che non piace si riscrive lì, come ogni correzione.
+- I **profumi nuovi** li scrive l'**AI gratuita di Cloudflare** (scelta dell'utente, 28/12): Workers AI, binding `AI` in
+  `wrangler.jsonc`, nessuna chiave; 10.000 neuroni al giorno gratis, circa 6 a testo (misurati il 28/12 da un'anteprima, 1-2 secondi l'uno). Il ragionamento del modello è spento (`PARAMETRI`): acceso, l'anteprima non rispondeva in tempo. Sul piano
+  gratuito, finiti quelli, la chiamata dà errore e non si paga. Modello, regole ed esempi in `ponte/artistica.js`:
+  al modello vanno solo famiglia, accordi e piramide, mai chi lo ha.
+- Quando: subito dopo «Aggiungi profumo» (in sottofondo) e nel giro ogni 5 minuti, uno per volta (`scriviArtistica`). Mai sopra
+  un testo che c'è già; se il testo non passa il controllo (`testoDa`) si riprova ogni 6 ore, al più 5 volte
+  (`stato`, `artistica:<id>`). Finché la colonna non esiste non parte: prima vanno applicati i testi di Claude.
+- Prova: `app/strumenti/prova-artistica.mjs`, con un'AI finta (`AI_FINTA`). La qualità dell'AI vera si vede solo dal ponte pubblicato.
+
 ### La scheda pubblica (il link da CheMetto)
 
 Scelta dell'utente (17/11): chi vede in CheMetto il profumo di qualcuno (Bacheca, Oggi, i consigli) può aprirlo in Sillage,
@@ -336,10 +351,10 @@ tornare indietro: `GET /api?stato=1` deve dire `copiaInAttesa: false`.
 ## Provarlo in locale
 
 ```bash
-npx wrangler@4 dev --test-scheduled --var FOGLIO_URL:http://127.0.0.1:8899/exec --var SILLAGE_CHIAVE:prova
+npx wrangler@4 dev --local --test-scheduled --var FOGLIO_URL:http://127.0.0.1:8899/exec --var SILLAGE_CHIAVE:prova
 ```
 
-con un Web App finto su 8899 che risponde a `grezzo` e `specchio` (nessuna
+(`--local` serve da quando c'è il binding `AI`: senza, wrangler vuole l'accesso a Cloudflare), con un Web App finto su 8899 che risponde a `grezzo` e `specchio` (nessuna
 scrittura arriva al foglio vero): `node app/strumenti/foglio-finto.mjs`. Per provare gli account senza
 toccare il progetto Supabase vero: un Supabase finto che dà le sue chiavi pubbliche e i suoi token, e
 `--var SUPABASE_URL:http://127.0.0.1:8898` (vedi `app/LEGGIMI.md`, «Prove»).

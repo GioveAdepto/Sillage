@@ -6,6 +6,11 @@
  },
  {
   "tab": "Profumi",
+  "colonna": "artistica",
+  "perche": "descrizione artistica: il profumo raccontato con un'immagine, da recensione (utente, 28/12)"
+ },
+ {
+  "tab": "Profumi",
   "chiave": "id",
   "valore": "39",
   "perche": "acquisto novembre 2026: Yves Saint Laurent Muse 35 ml",

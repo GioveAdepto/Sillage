@@ -4,7 +4,7 @@ import type { Profumo } from "../tipi";
 import { PONTE, useDati } from "../dati";
 import { useTitolo } from "../componenti/comuni";
 import { IconaFuori, IconaIndietro } from "../componenti/Icone";
-import { DatiComuni, Sezione, Testata } from "./Scheda";
+import { Artistica, DatiComuni, Sezione, Testata } from "./Scheda";
 
 /* La scheda pubblica di un profumo (#/p/24): ci arriva chi tocca il profumo in CheMetto (Bacheca, Oggi, i consigli).
    Scelte dell'utente (17 novembre 2026): chi non ha un account vede la scheda del profumo, senza entrare, con l'invito
@@ -78,6 +78,7 @@ export default function SchedaPubblica({ onEntra }: { onEntra?: (modo: "entra" |
         <Testata p={p} />
       </div>
       <div className="scheda-dati">
+        <Artistica p={p} />
         <DatiComuni p={p} />
         {p.desc ? (
           <Sezione titolo="Racconto">

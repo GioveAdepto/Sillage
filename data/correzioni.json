@@ -1722,5 +1722,369 @@
   "da": "",
   "a": "100",
   "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 1,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un vecchio barbiere di porto: sapone da barba ancora tiepido, radici bagnate e un bicchierino di rum dimenticato sulla mensola. Pulito, e un po' canaglia.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 2,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Mordi una scorza d'agrume ghiacciata in cima a una montagna: il freddo pizzica il naso e il respiro si fa limpido. Un lampo di gelo, bello anche perché dura poco.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 3,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Scogli caldi di sole, salvia selvatica tra le pietre e sale che asciuga sulle braccia. È quel minuto dopo il bagno in cui non hai voglia di parlare.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 4,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una camicia bianca appena stirata in un giardino di cipressi, con la rugiada ancora sui rami. Una freschezza timida, un po' retrò, che si scopre solo avvicinandosi.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 5,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Acqua di sorgente che corre su sassi lucidi, e un grappolo di ribes schiacciato tra le dita. Freddo, minerale, pulitissimo: aria d'alta quota in una boccetta.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 6,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una mela morsa a bordo piscina, la pelle bagnata e il sole che non ha intenzione di scendere. Dolce, sfacciato, estivo: il profumo di chi si tuffa per primo.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 7,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Luce liquida: agrumi spremuti su legno chiaro, lenzuola pulite e finestre spalancate. Sa di mattina buona, di quelle in cui va tutto al posto giusto.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 8,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una tazza di mate passata di mano in mano, polvere di sentiero e scarponi al sole. Speziato e verde, ha l'aria di uno che è partito senza avvisare nessuno.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 9,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una barca al largo, la crema sulla pelle e un soffio di vaniglia portato dal vento di terra. Un mare gentile, che invece di schizzarti ti culla.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 10,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Castagne che scoppiettano nel camino, un dito di rum nel bicchiere e un maglione che qualcuno vorrà rubarti. Una coperta di vaniglia con cattive intenzioni.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 11,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Ti immergi e il rumore sparisce: resta il blu, il sale, qualche erba di scogliera lasciata in superficie. Fresco come il primo respiro quando torni su.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 12,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Luci basse, velluto, tabacco biondo e una voce che parla piano. Non fa rumore quando entra: aspetta che sia tu ad avvicinarti, e poi non ti lascia più andare via.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 13,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un bosco dopo la pioggia, visto dalla porta di una baita: bacche scure schiacciate tra le dita, resina sulle mani, legna accatastata. Mette voglia di silenzio.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 14,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Menta ghiacciata su un cuore bollente di vaniglia: la pista è piena e i bassi ti arrivano nello stomaco. Non conosce la discrezione, e non ha nessuna intenzione di impararla.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 15,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una mela caramellata rubata a una festa elegante, con la menta ancora fresca sulle labbra. Il seduttore di sempre, ma stavolta si è messo la giacca.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 16,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un mandarino sbucciato davanti al fuoco, pepe che scoppietta e una rosa finita tra le braci. Caldo e impulsivo, come dire una cosa che ti tenevi dentro da mesi.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 17,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Ananas sulla brace, betulla bruciata e il mezzo sorriso di chi sa di aver già vinto. Parte tagliente, poi il fumo si posa e resta solo il carisma.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 18,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Acqua gelata in faccia, menta, lavanda e un asciugamano sulla spalla. È l'estate di una vecchia fotografia, che dopo tanti anni non ha perso un grammo di fascino.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 19,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una rosa con le spine bene in vista: rossa, salata, strofinata di peperoncino. Dolce per un attimo, poi pizzica, ed è lì che ti ha fregato.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 20,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una biblioteca a mezzanotte: il whisky che gira lento nel bicchiere, legno lucidato e un velo di cipria sulle pagine. Elegante senza sforzo, di quelli che ricordi il giorno dopo.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 21,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un espresso bevuto in piedi, con la giacca di pelle ancora addosso e una stecca di cannella spezzata nel piattino. Amaro, caldo, sicuro di sé.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 22,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Velluto cipriato su un abito blu notte, con un fondo d'ambra che scalda piano. Non alza mai la voce, e proprio per questo tutti si girano ad ascoltarlo.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 23,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Lamponi schiacciati su una sella scamosciata, zafferano e un falò acceso nel deserto. Selvatico e morbido insieme: un fuorilegge dalle buone maniere.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 24,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Inchiostro rovesciato in un bosco senza luna: radici umide, terra scura, cipressi che si chiudono alle spalle. Non cerca di piacerti. Ti aspetta.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 25,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un bosco nero all'alba: la nebbia si alza, un raggio passa tra i cipressi e qualcuno spreme un pompelmo. L'ombra c'è ancora, ma adesso si respira.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 26,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un relitto in fondo al mare: legno salmastro, alghe e ambra rimasta per secoli sotto il sale. Non è una spiaggia, è l'oceano quando fa paura e ti chiama per nome.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 27,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un banco di frutta tropicale in pieno sole, melone e ananas che colano zucchero sulle dita. Allegro, dorato, esagerato: passare inosservati non è previsto.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 28,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Il sole che spunta dietro una duna rossa e tu con un mandarino in mano, la sabbia ancora fredda sotto i piedi. Prima frizza, poi un tepore sale piano.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 29,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una piña colada in un bar di legno sulla spiaggia, servita però da un barista in camicia di lino. Cocco cremoso e sabbia tiepida: ferie, ma di classe.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 30,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un mercato di spezie dopo il tramonto: pepe nero che pizzica, tabacco scuro e ambra fusa sotto le lanterne. Ruvido e caldo, ti prende per il bavero e poi ti sorride.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 31,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Cognac che cola su una pralina ancora calda, cannella nell'aria e botti di quercia in penombra. Un dolce da adulti, da finire a cucchiaiate quando fuori nevica.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 32,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Foglie verdi spezzate sulla soglia di un tempio: dentro è buio, l'incenso brucia da ore e qualcuno ha lasciato un bicchiere di cognac sull'altare. Secco, misterioso, un po' sacrilego.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 33,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un frutteto siciliano caduto in una nuvola di zucchero: arance, frutti maturi, muschio bianco ovunque. Una gioia così sfacciata che la sentono anche i vicini.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 34,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Miele colato su foglie di tabacco, lavanda a seccare alla finestra e un pomeriggio d'oro che non finisce mai. Da leccarsi le dita, ma con i guanti bianchi.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 35,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un baule di pelle scamosciata arrivato da lontano: dentro, legni scuri, zafferano e un iris nero pressato tra le pagine di un diario. Polveroso e prezioso, si apre solo di sera.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 36,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una vecchia tabaccheria dopo la chiusura: cassetti pieni di cannella, ambra, incenso spento da poco. Tutto è marrone e dorato, e il tempo sembra essersi seduto a fumare.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 37,
+  "colonna": "artistica",
+  "da": "",
+  "a": "La pozione erbacea di una strega: foglie proibite, resine nere e legni che bruciano lenti sotto il calderone, nel fitto del bosco. Lo annusi per curiosità e resti stregato.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 38,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un frutto della passione spaccato su un trono di legno nero e cuoio. Succoso e minaccioso nello stesso respiro: arriva prima di te e se ne va molto dopo.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 39,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Inchiostro ancora fresco su una lettera che non spedirai, cipria sulle dita e un filo d'incenso. Un profumo di pelle e di segreti, da leggere da vicino.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 40,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una vela al tramonto: il limone è l'ultima luce, poi il legno si scalda, lo zafferano incendia l'orizzonte e il mare diventa nero. L'avventura, quando si fa seria.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 41,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un appuntamento alle undici del mattino: sole sui tavolini, iris e cardamomo sul colletto della camicia. Luminoso, educato, con un sorriso che promette altro.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 42,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un terrazzo bianco a picco sul mare, una mela croccante e un limone appena tagliato. Leggero come un sì detto ridendo.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 43,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una pera succosa mangiata in giardino, petali di rosa tra i capelli e pelle che sa di pulito. Tenero e malizioso: vorresti restarle accanto senza sapere perché.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 44,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un mazzo di rose dimenticato sul bancone di una caffetteria, mentre la vaniglia si scioglie nella tazza. Rosso, cremoso, avvolgente: un abbraccio al tavolino d'angolo.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 45,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Fiori gialli sotto una pioggia di coriandoli dorati, pera candita e vaniglia calda sulla pelle. La regina della festa, quella che a fine serata balla scalza.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 46,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Fragole e lamponi mangiati su un tetto di Parigi, con il vestito rosso e la città accesa sotto. Un colpo di fulmine, di quelli che fanno girare la testa.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 47,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Una pesca vellutata in un portacipria antico, tra violette e gelsomini appena colti. Morbido e sognante, come il ricordo di una carezza.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 48,
+  "colonna": "artistica",
+  "da": "",
+  "a": "La criniera di un leone contro una poltrona di cuoio: caldo, animalesco, con la vaniglia che fa le fusa sotto. Ti avvicini piano, e non sai se ha voglia di giocare.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 49,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un dessert indiano servito a lume di candela: latte, cardamomo, zafferano, petali di rosa. Cremoso e vestito di nero, è il bis che non avevi intenzione di chiedere.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 50,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Un cavallo bianco al galoppo in una nuvola di mandorla e vaniglia: polvere chiara, morbida, quasi irreale. Dolce come una favola, ma sotto ci sono i muscoli.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 51,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Seta sulla pelle, una pesca matura e la luce rosa delle sei di sera. Un muschio caldo che non senti arrivare: ti accorgi solo che non vuoi più allontanarti.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
+ },
+ {
+  "id": 52,
+  "colonna": "artistica",
+  "da": "",
+  "a": "Miele scuro che cola su tabacco e cannella, in una bottega dove il sole entra a strisce. Denso, antico, goloso: chiudi gli occhi e sei già in fondo al barattolo.",
+  "perche": "descrizione artistica, chiesta dall'utente il 28/12"
  }
 ]

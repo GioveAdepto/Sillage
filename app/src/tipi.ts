@@ -46,6 +46,8 @@ export interface Profumo {
   /** «Correggi»: le colonne che la persona ha ritoccato (solo nella sua vista) */
   corretto?: string[] | null;
   desc?: string | null;
+  /** la descrizione artistica: il profumo raccontato con un'immagine (la scrive Claude, o l'AI del ponte per i nuovi) */
+  artistica?: string | null;
   fragrantica?: string | null;
   aggiunto?: string | null;
   nuovo?: boolean | null;

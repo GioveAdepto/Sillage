@@ -52,6 +52,13 @@ Ultimo aggiornamento: 28 dicembre 2026.
 - Il ponte corregge anche le schede che ha solo un'altra persona; «Applica i dati» da GitHub quando il PC non c'è.
 - Formati in ml dei № 1-29 e quanto resta di 24 profumi: detti dall'utente e scritti il 28/12. Resta solo ANGELSEAR.
 
+## Descrizione artistica (28/12, unito a main)
+
+- Un testo breve da recensione in cima ai dati di ogni scheda, anche in quella pubblica: 52 scritti da Claude, i profumi nuovi
+  dall'AI gratuita di Cloudflare (`ponte/LEGGIMI.md`, «La descrizione artistica»). L'utente ha visto un confronto tra i due
+  e li ha tenuti entrambi: Claude per i 52, l'AI come prima versione per i nuovi.
+- **Da provare**: al primo profumo aggiunto il testo deve comparire da solo in pochi minuti.
+
 ## Layering e acquisti riletti (28/12, unito a main e scritto nel database)
 
 - Layering: otto ricette con testi superati (scia, confronti, note) corrette; due nuove per Ateeq (Théorème Homme, Encre Noire).
