@@ -268,5 +268,66 @@
    "perche": "Vaniglia e ambra in comune. Stessa logica di La Yuqawam con Eros Flame: un cuoio deciso sotto, un dolce fruttato sopra.",
    "quando": "Sera informale; provalo prima a casa. Non per l'ufficio."
   }
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Ateeq → Théorème Homme",
+  "perche": "proposta di Claude per Ateeq (28/12)",
+  "riga": {
+   "gruppo": "Autunno / Inverno · Sera elegante",
+   "tag": "sera",
+   "nome": "Ateeq → Théorème Homme",
+   "sommario": "№ 52 sotto (1 spray) · № 7 sopra — miele e tabacco con testa agrumata, sera A/I",
+   "come": "1 solo spray di Ateeq sul petto (miele, cannella, tabacco, fava tonka: scia forte, 9h) → 1 spray di Théorème Homme sui polsi.",
+   "risultato": "Miele e tabacco con una testa più luminosa: gli agrumi del Théorème allungano il pompelmo e il lime di Ateeq, che da soli lasciano presto spazio al dolce.",
+   "perche": "Stessa logica di The One + Théorème: base densa sotto, agrumato leggero sopra. L'ambra è in comune e fa da ponte.",
+   "quando": "Cena o uscita in una sera fredda. Non in ufficio. Provalo prima a casa."
+  }
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Ateeq → Encre Noire",
+  "perche": "proposta di Claude per Ateeq (28/12)",
+  "riga": {
+   "gruppo": "Sperimentali",
+   "tag": "lab",
+   "nome": "Ateeq → Encre Noire",
+   "sommario": "№ 52 sotto (1 spray) · № 24 sopra — tabacco mielato e vetiver, sperimentale",
+   "come": "1 solo spray di Ateeq sul petto → 1 spray di Encre Noire su collo e polsi.",
+   "risultato": "Il vetiver e il cipresso di Encre Noire asciugano il miele: il tabacco viene avanti e il dolce si fa più boschivo e secco.",
+   "perche": "È un contrasto: hanno in comune solo il muschio nel fondo. Ateeq è dolce e caldo, Encre Noire scuro e terroso, e uno toglie all'altro l'eccesso.",
+   "quando": "Giornata o sera fredda all'aperto, senza impegno. Provalo prima a casa."
+  }
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Miele e tabacco → Ateeq № 52",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi",
+  "riga": {
+   "consiglio": "Gap chiusi negli ultimi acquisti",
+   "titolo": "Miele e tabacco → Ateeq № 52",
+   "dettaglio": "Miele, cannella e tabacco nello stile di Naxos, che avevi solo in campione: extrait da 100 ml, scia forte e 9h, 4.7 su 1.177 voti. Con lui il dolce-tabaccoso d'inverno è coperto."
+  }
+ },
+ {
+  "tab": "Note",
+  "chiave": "nota",
+  "valore": "miele",
+  "perche": "nota presente in più profumi, mancava tra i filtri",
+  "riga": {
+   "nota": "miele"
+  }
+ },
+ {
+  "tab": "Note",
+  "chiave": "nota",
+  "valore": "oud",
+  "perche": "nota presente in più profumi, mancava tra i filtri",
+  "riga": {
+   "nota": "oud"
+  }
  }
 ]
