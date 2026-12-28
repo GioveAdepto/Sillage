@@ -948,5 +948,408 @@
   "da": "Forte",
   "a": "Moderato",
   "perche": "voti di Fragrantica letti il 28/12 (leggera · moderata · intensa · enorme): 97 · 335 · 96 · 19; vale la barra più votata"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "La Yuqawam → Eros Flame",
+  "colonna": "come",
+  "da": "1 solo spray di La Yuqawam (cuoio, zafferano, lampone, ambra: molto potente, 8h) → 1 spray di Eros Flame sui polsi. Attenzione: proiettano forte entrambi. Parti da 1+1 e aggiusta.",
+  "a": "1 solo spray di La Yuqawam (cuoio, zafferano, lampone, ambra: molto potente, 8h) → 1 spray di Eros Flame sui polsi. La Yuqawam ha scia forte, Eros Flame moderata: parti da 1+1 e aggiusta.",
+  "perche": "testo allineato alla scia dai voti di Fragrantica (27/12)"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Encre Noire → Valentino Uomo 2021",
+  "colonna": "come",
+  "da": "1 spray di Encre Noire sul petto (cipresso e vetiver: scuro e potente) → 2 spray di Valentino Uomo 2021 su collo e polsi.",
+  "a": "1 spray di Encre Noire sul petto (cipresso e vetiver: scuro e terroso) → 2 spray di Valentino Uomo 2021 su collo e polsi.",
+  "perche": "testo allineato alla scia dai voti di Fragrantica (27/12)"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Encre Noire → Valentino Uomo 2021",
+  "colonna": "perche",
+  "da": "Il vetiver è in comune, nel cuore di entrambi: si saldano lì. L'Encre Noire da solo è austero e forte; il Valentino 2021, moderato e da 6h, gli porta agrumi, iris e cardamomo.",
+  "a": "Il vetiver è in comune, nel cuore di entrambi: si saldano lì. L'Encre Noire da solo è austero e cupo; il Valentino 2021, anche lui di scia moderata, gli porta agrumi, iris e cardamomo.",
+  "perche": "testo allineato alla scia dai voti di Fragrantica (27/12)"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "CDN Intense → CDN Sillage",
+  "colonna": "perche",
+  "da": "Sei note in comune — bergamotto, limone, ribes nero, gelsomino, rosa, muschio — e la stessa maison: è la coppia più imparentata della collezione, come i due Gucci Guilty. L'Intense è il più lungo di tutti (8h) e fa da fondamenta.",
+  "a": "Sei note in comune — bergamotto, limone, ribes nero, gelsomino, rosa, muschio — e la stessa maison: è una delle coppie più imparentate della collezione, come i due Gucci Guilty. L'Intense è il più lungo dei due (8h contro 7h) e fa da fondamenta.",
+  "perche": "confronto non più vero con la collezione di oggi"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Angelsear → Ombre Noire",
+  "colonna": "perche",
+  "da": "Cognac, cannella e fava tonka in comune, più gli accordi dolce, legnoso e speziato caldo: sono i due profumi della collezione che condividono di più. Il rischio qui è la ridondanza, non la dissonanza — fermati a 2+1.",
+  "a": "Cognac, cannella e fava tonka in comune, più gli accordi dolce, legnoso e speziato caldo: sono due profumi molto imparentati. Il rischio qui è la ridondanza, non la dissonanza — fermati a 2+1.",
+  "perche": "confronto non più vero con la collezione di oggi"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Angelsear (DoDo's) → Théorème Homme",
+  "colonna": "come",
+  "da": "2 spray di Angelsear su petto e collo (cognac, pralina, vaniglia: base gourmand densa) → 1 spray di Théorème sui polsi. Pompelmo e zenzero aprono nitidi sopra il liquoroso.",
+  "a": "2 spray di Angelsear su petto e collo (cognac, pralina, vaniglia: base gourmand densa) → 1 spray di Théorème sui polsi. Gli agrumi aprono nitidi sopra il liquoroso.",
+  "perche": "testo allineato alla piramide della scheda"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Angelsear (DoDo's) → Théorème Homme",
+  "colonna": "risultato",
+  "da": "Cognac con la scorza d'agrume: il Théorème fa da twist di pompelmo sul bicchiere, come in un vero cocktail. La cannella resta nel cuore, l'ambra del Théorème si fonde con la vaniglia in fondo.",
+  "a": "Cognac con un tocco fresco: il Théorème fa da scorza di agrume sul bicchiere, come in un vero cocktail. La cannella resta nel cuore, l'ambra del Théorème si fonde con la vaniglia in fondo.",
+  "perche": "testo allineato alla piramide della scheda"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "D&G The One → Théorème Homme",
+  "colonna": "risultato",
+  "da": "Tabacco-pompelmo sofisticato. Il Théorème risolve la mancanza di apertura del The One; nota citrica e muschio bilanciano ambra e cardamomo.",
+  "a": "Tabacco e agrumi, sofisticato. Il Théorème risolve la mancanza di apertura del The One; nota citrica e muschio bilanciano ambra e cardamomo.",
+  "perche": "testo allineato alla piramide della scheda"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Prada L'Homme Intense → Théorème Homme",
+  "colonna": "come",
+  "da": "2 spray di Prada (iris, ambra, cuoio, sandalo: base vellutata) → 1 spray di Théorème sui polsi. Pompelmo e agrumi aprono nitidi sopra la densità del Prada.",
+  "a": "2 spray di Prada (iris, ambra, cuoio, sandalo: base vellutata) → 1 spray di Théorème sui polsi. Gli agrumi aprono nitidi sopra la densità del Prada.",
+  "perche": "testo allineato alla piramide della scheda"
+ },
+ {
+  "tab": "Layering",
+  "chiave": "nome",
+  "valore": "Givenchy Gentleman RP → Théorème Homme",
+  "colonna": "come",
+  "da": "2 spray di Givenchy (iris, whisky, cedro, ambra: base densa e scura) → 1 spray di Théorème sui polsi. L'agrumato brillante è l'apertura che al Givenchy manca.",
+  "a": "2 spray di Givenchy (iris, whisky, castagna, ambra: base densa e scura) → 1 spray di Théorème sui polsi. L'agrumato brillante è l'apertura che al Givenchy manca.",
+  "perche": "testo allineato alla piramide della scheda"
+ },
+ {
+  "tab": "Consigli",
+  "chiave": "nome",
+  "valore": "Fougère barbershop — il grande assente",
+  "colonna": "lacuna",
+  "da": "I due Eros sono catalogati fougère ambrati, ma il fougère classico — lavanda, cumarina, muschio — non c'è. È la famiglia che copre ufficio, casual e sera 365 giorni, e resta il buco più evidente della collezione.",
+  "a": "I due Eros, Ateeq e il campione di Pegasus sono fougère ambrati, tutti sul dolce: il fougère classico e pulito — lavanda, cumarina, muschio — non c'è. È la famiglia che copre ufficio, casual e sera tutto l'anno, e resta il buco più evidente della collezione.",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Azzaro Pour Homme EDT",
+  "colonna": "consiglio",
+  "da": "Fougère barbershop — il grande assente",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Azzaro Pour Homme EDT",
+  "colonna": "dettaglio",
+  "da": "Il barbershop di riferimento: lavanda, anice, cumarina, legni. Si trova tra 31 e 38€ per 100ml. Colma il gap con la versione storica del genere, non con una reinterpretazione moderna.",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Azzaro Pour Homme EDT",
+  "colonna": "titolo",
+  "da": "Azzaro Pour Homme EDT",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Lattafa Fakhar Black",
+  "colonna": "consiglio",
+  "da": "Fougère barbershop — il grande assente",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Lattafa Fakhar Black",
+  "colonna": "dettaglio",
+  "da": "Ispirato a YSL Y EDP: mela, cedro, ambroxan. Fresco e verticale, sotto i 30€. Da valutare se preferisci il fougère in chiave contemporanea invece che classica.",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Lattafa Fakhar Black",
+  "colonna": "titolo",
+  "da": "Lattafa Fakhar Black",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Terre d'Hermès EDT",
+  "colonna": "consiglio",
+  "da": "Legnoso secco A/I da giorno",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Terre d'Hermès EDT",
+  "colonna": "dettaglio",
+  "da": "Arancia, silice, vetiver. Il complemento invernale della tua Eau Givrée estiva: stessa maison, stagione opposta.",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Terre d'Hermès EDT",
+  "colonna": "titolo",
+  "da": "Terre d'Hermès EDT",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Iris da ufficio → Valentino Uomo 2021 № 41",
+  "colonna": "consiglio",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Iris cipriato da sera → Muse № 39",
+  "colonna": "consiglio",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Boozy gourmand → Angelsear № 31",
+  "colonna": "consiglio",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Tropicale cremoso → Island № 29",
+  "colonna": "consiglio",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Marino salato → Atlas № 26",
+  "colonna": "consiglio",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Agrumato ambrato estivo → Zara № 28",
+  "colonna": "consiglio",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Incenso e resine → Ombre Noire № 32",
+  "colonna": "consiglio",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Incenso e resine → Ombre Noire № 32",
+  "colonna": "dettaglio",
+  "da": "Mirra e olibano nel fondo, sopra cognac e foglia di tabacco: quando è arrivato era l'unico con incenso e resine al centro. Ora l'incenso c'è anche in Muse (in testa) e nei campioni di Radical Brown e Black Afgano. Legnoso speziato da autunno-inverno, 6h e scia moderata, 4.3 su 1.528 voti.",
+  "a": "Mirra e olibano nel fondo, sopra cognac e foglia di tabacco: quando è arrivato era l'unico con incenso e resine al centro. Ora l'incenso c'è anche in Muse (in testa) e nel campione di Radical Brown. Legnoso speziato da autunno-inverno, 6h e scia moderata, 4.3 su 1.528 voti.",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "Consigli",
+  "chiave": "nome",
+  "valore": "Cinque gap chiusi negli ultimi acquisti",
+  "colonna": "nome",
+  "da": "Cinque gap chiusi negli ultimi acquisti",
+  "a": "Gap chiusi negli ultimi acquisti",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "Consigli",
+  "chiave": "nome",
+  "valore": "Un primo niche vero",
+  "colonna": "lacuna",
+  "da": "La collezione è quasi tutta designer e cloni. Un niche accessibile alza la qualità delle materie prime e introduce note che nel mainstream non si trovano.",
+  "a": "I niche veri li hai solo in campione: Naxos, Erba Pura, Pegasus e Black Afgano, che è finito. Una boccetta sola, scelta bene, vale più di altri cloni.",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Maison Margiela Replica Jazz Club",
+  "colonna": "dettaglio",
+  "da": "Rum, tabacco Virginia, vaniglia, legni. Narrativo e avvolgente, perfetto in casa e nelle serate informali. Riprende il tuo Helan Vetiver & Rum in chiave più sofisticata — ma nota che con Angelsear il registro boozy si sta affollando: valuta un decant.",
+  "a": "Resine, oud e tabacco fumosi: il campione l'hai finito ed è la spesa grossa che hai già scelto. Extrait, scia forte e 9h: ne basta pochissimo. Da sera, non per l'ufficio.",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Maison Margiela Replica Jazz Club",
+  "colonna": "titolo",
+  "da": "Maison Margiela Replica Jazz Club",
+  "a": "Black Afgano 30 ml",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Parfums de Marly Herod",
+  "colonna": "consiglio",
+  "da": "Un primo niche vero",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Parfums de Marly Herod",
+  "colonna": "dettaglio",
+  "da": "Tabacco, vaniglia, legni. Fumé dolce ed elegante da sera; il tabacco ce l'hai già in Radical Brown, Black Afgano e Agar Wood, ma qui è più vanigliato e rotondo.",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Parfums de Marly Herod",
+  "colonna": "titolo",
+  "da": "Parfums de Marly Herod",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Lattafa Asad",
+  "colonna": "dettaglio",
+  "da": "Non è più un consiglio: è entrato in collezione al № 30, campione da 12 ml. E non è il woody-fresco tropicale che sembrava — la piramide reale è pepe nero, tabacco e ananas in apertura, patchouli, caffè e iris nel cuore, vaniglia, ambra e legno secco in fondo. Ambrato speziato da sera fredda, non un fresco.",
+  "a": "La versione più scura e resinosa dell'Asad che hai in campione: tabacco, zafferano, vaniglia e olibano. EDP, 8-10h secondo le recensioni. Da sera fredda. Dopo Ateeq è uno sfizio, non un buco da coprire: meglio provarlo prima in campioncino.",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Lattafa Asad",
+  "colonna": "titolo",
+  "da": "Lattafa Asad",
+  "a": "Asad Elixir (Lattafa)",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Armaf Ventana",
+  "colonna": "consiglio",
+  "da": "Budget arabo — dove hai già la mano",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Armaf Ventana",
+  "colonna": "dettaglio",
+  "da": "Direzione fumé-legnosa, distante dai tuoi dolci. Utile per capire se il fumé fa per te prima di investire in Parfums de Marly.",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Armaf Ventana",
+  "colonna": "titolo",
+  "da": "Armaf Ventana",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "id": 33,
+  "colonna": "descrizione",
+  "da": "Agrumi siciliani — arancia, bergamotto, limone — su un cuore fruttato e un fondo di muschio bianco, vaniglia e ambra. Scia forte e 9h su Fragrantica. Molto imitato: Amber Oud Gold Edition di Al Haramain è il dupe più citato. Rating 4.18 su 13.039 voti.",
+  "a": "Agrumi siciliani — arancia, bergamotto, limone — su un cuore fruttato e un fondo di muschio bianco, vaniglia e ambra. Scia forte e 9h su Fragrantica. Molto imitato: Amber Oud Gold Edition di Al Haramain è il dupe più citato. Rating 3.78 su 13.039 voti.",
+  "perche": "voto della scheda e di Fragrantica: 3,78"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Hermès H24 EDP",
+  "colonna": "dettaglio",
+  "da": "Salvia, legno di pino, ambra. Moderno e nitido, fresco anche in autunno. Ottimo da ufficio.",
+  "a": "Salvia sclarea, sclarene e muschio di quercia: verde, aromatico e legnoso, moderno e un po' metallico. Niente pino. EDP, 8h e oltre secondo le recensioni. Da ufficio; da annusare prima.",
+  "perche": "note corrette dalla scheda di Hermès: il legno di pino non c'è"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Diptyque Tam Dao EDP",
+  "colonna": "consiglio",
+  "da": "Un primo niche vero",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12: contano anche gli odori particolari, non solo il ruolo"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Diptyque Tam Dao EDP",
+  "colonna": "dettaglio",
+  "da": "Sandalo, cedro, cipresso. Puro legno meditativo per il quotidiano invernale: il sandalo protagonista che in collezione compare solo come nota di fondo.",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12: contano anche gli odori particolari, non solo il ruolo"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Diptyque Tam Dao EDP",
+  "colonna": "titolo",
+  "da": "Diptyque Tam Dao EDP",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12: contano anche gli odori particolari, non solo il ruolo"
  }
 ]
