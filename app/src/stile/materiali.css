@@ -278,6 +278,11 @@ body {
 .misure .v {
   color: var(--ottone-testo);
 }
+/* sulla pietra scavata --cenere è sotto 4,5:1 */
+.misure .k,
+.strumenti .k {
+  color: var(--seppia);
+}
 
 /* ——— pillole: rilievo d'avorio; quella scelta è una targhetta d'ottone con la scritta incisa ——— */
 .chip {

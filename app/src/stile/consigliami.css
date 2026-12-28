@@ -33,7 +33,7 @@
   border-left: 1px solid var(--filo-2);
 }
 .strumenti .k {
-  font: 500 9px/1 var(--f-dati);
+  font: 500 10.5px/1 var(--f-dati);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--cenere);
