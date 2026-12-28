@@ -44,7 +44,7 @@ Ultimo aggiornamento: 28 dicembre 2026.
   che le citavano. Le durate erano coerenti con i voti. Note: Guilty EDP (peperoncino rosso, non pimento), Black Afgano
   (quattro note di fondo) e Luna Rossa Ocean Le Parfum (ambra). Applicate al database il 27/12 (49 celle); voci in `data/correzioni.json`.
 
-## Dati mancanti (28/12, branch `famiglie-e-descrizioni`, da unire e poi da scrivere nel database)
+## Dati mancanti (28/12, unito a main e scritto nel database: 32 celle)
 
 - Famiglia a Noir Extreme, Pegasus, Ateeq e ai 7 di Andreea (quella dichiarata da Fragrantica); descrizione agli stessi
   e a Leo; piramide divisa a cinque di Andreea; link a Irresistible e Fatenah; scia da Forte a Moderato, dai voti, a
