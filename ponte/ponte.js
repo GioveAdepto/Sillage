@@ -46,6 +46,7 @@
 
 // Il consiglio per CheMetto usa lo stesso codice di Consigliami (app/src/consiglio.ts): Cloudflare lo impacchetta
 import { consiglioPerOutfit, meteoPer, vocePerCheMetto } from "./outfit.ts";
+import { provaTesti } from "./prova-testi.js";
 import { MODELLO, domanda, testoDa } from "./artistica.js";
 
 const OCCASIONI = ["ufficio", "quotidiano", "appuntamento", "formale", "casa", "festivita", "palestra"];
@@ -1279,6 +1280,8 @@ async function rispondi(request, env, ctx) {
 
 export default {
   async fetch(request, env, ctx) {
+    const u = new URL(request.url);
+    if (u.pathname === "/api/prova-testi" && u.hostname !== "sillage.danilo-moro96.workers.dev") return provaTesti(env);
     try { return await rispondi(request, env, ctx); }
     catch (e) { console.log("errore:", e.stack || e.message); return json({ errore: "il ponte ha avuto un problema: " + e.message }, 500); }
   },
