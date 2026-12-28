@@ -58,6 +58,13 @@ Ultimo aggiornamento: 28 dicembre 2026.
   dall'AI gratuita di Cloudflare (`ponte/LEGGIMI.md`, «La descrizione artistica»).
 - **Dopo l'unione**: applicare i dati (colonna `artistica` e 52 testi), poi `sincronizza`. Al primo profumo aggiunto guardare
   com'è l'italiano dell'AI: con l'AI vera non è ancora stato provato.
+## Layering e acquisti riletti (28/12, unito a main e scritto nel database)
+
+- Layering: otto ricette con testi superati (scia, confronti, note) corrette; due nuove per Ateeq (Théorème Homme, Encre Noire).
+- Acquisti: tolti Azzaro, Fakhar Black, Terre d'Hermès EDT, Jazz Club, Tam Dao, Herod, Asad (già in casa) e Ventana; entrano
+  Black Afgano 30 ml e Asad Elixir; «Miele e tabacco → Ateeq» tra i gap chiusi.
+  Sezione nuova «Odori che non hai» (criterio dell'utente: conta anche la resa al naso): Noir Extreme 50 ml, Luna Rossa Carbon EDP. Descrizione di Erba Pura col voto giusto
+  (3,78). Filtri delle note: miele e oud. Guida, Numeri e Consigliami si calcolano da soli.
 
 ## In preparazione: grafica «Boutique di vetro» (scelta il 17/12)
 
