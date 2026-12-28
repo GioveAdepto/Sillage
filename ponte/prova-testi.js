@@ -1,6 +1,6 @@
 /* PROVA USA E GETTA, mai su main: fa scrivere quattro descrizioni all'AI vera dall'anteprima di questo branch.
    Niente database, niente dati in ingresso, spenta da sola dopo due ore. */
-import { MODELLO, domanda, testoDa } from "./artistica.js";
+import { MODELLO, PARAMETRI, domanda, testoDa } from "./artistica.js";
 const FINE = 1798478816463;
 const SCHEDE = {
  "37": {
@@ -37,7 +37,7 @@ export async function provaTesti(env, solo) {
       let messages = domanda(s);
       // la descrizione di Black Afgano e' uno dei tre esempi di tono: per provare Black Afgano quell'esempio si toglie
       if (id === "37") messages = messages.filter((m, i) => i !== 1 && i !== 2);
-      const r = await env.AI.run(MODELLO, { messages, max_completion_tokens: 2000, temperature: 0.8 });
+      const r = await Promise.race([env.AI.run(MODELLO, { messages, ...PARAMETRI }), new Promise((_, no) => setTimeout(() => no(new Error("oltre 9 secondi")), 9000))]);
       const c = r?.choices?.[0], testo = String(c?.message?.content ?? r?.response ?? "");
       return { id, profumo: s.profumo, testo, impronta: await impronta(testo), passa: testoDa(r, s) !== null, fine: c?.finish_reason, uso: r?.usage, ms: Date.now() - via };
     } catch (e) { return { id, profumo: s.profumo, errore: e.message, ms: Date.now() - via }; }

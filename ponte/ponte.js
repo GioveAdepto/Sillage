@@ -47,7 +47,7 @@
 // Il consiglio per CheMetto usa lo stesso codice di Consigliami (app/src/consiglio.ts): Cloudflare lo impacchetta
 import { consiglioPerOutfit, meteoPer, vocePerCheMetto } from "./outfit.ts";
 import { provaTesti } from "./prova-testi.js";
-import { MODELLO, domanda, testoDa } from "./artistica.js";
+import { MODELLO, PARAMETRI, domanda, testoDa } from "./artistica.js";
 
 const OCCASIONI = ["ufficio", "quotidiano", "appuntamento", "formale", "casa", "festivita", "palestra"];
 const RESIDUI = [100, 90, 75, 50, 25, 10, 0];
@@ -1008,7 +1008,7 @@ async function scriviArtistica(env, id) {
   await scriviStato(db, "artistica:" + s.id, JSON.stringify({ n, dopo: ora + ARTISTICA_ATTESA })).run();
   const scheda = JSON.parse(s.dati), messages = domanda(scheda);
   if (!messages) return { scritta: false, id: s.id, motivo: "scheda senza accordi né note" };
-  const richiesta = { messages, max_completion_tokens: 2000, temperature: 0.8 };
+  const richiesta = { messages, ...PARAMETRI };
   // AI_FINTA: solo nelle prove in locale, un'AI finta al posto di quella vera (app/strumenti/prova-artistica.mjs)
   const risposta = env.AI_FINTA ? await (await fetch(env.AI_FINTA, { method: "POST", body: JSON.stringify(richiesta) })).json()
     : await env.AI.run(MODELLO, richiesta);
