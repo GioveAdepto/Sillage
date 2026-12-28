@@ -50,7 +50,7 @@ Ultimo aggiornamento: 28 dicembre 2026.
   e a Leo; piramide divisa a cinque di Andreea; link a Irresistible e Fatenah; scia da Forte a Moderato, dai voti, a
   Irresistible, Million Gold For Her, Mon Paris e For Her Intense. Fatenah resta senza giorno/sera: su Fragrantica nessun voto.
 - Il ponte corregge anche le schede che ha solo un'altra persona; «Applica i dati» da GitHub quando il PC non c'è.
-- Restano: ml dei № 1-29, quanto resta di 24 profumi (li dice l'utente), ANGELSEAR.
+- Formati in ml dei № 1-29 e quanto resta di 24 profumi: detti dall'utente e scritti il 28/12. Resta solo ANGELSEAR.
 
 ## Layering e acquisti riletti (28/12, unito a main e scritto nel database)
 

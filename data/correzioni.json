@@ -1351,5 +1351,376 @@
   "da": "Diptyque Tam Dao EDP",
   "a": "",
   "perche": "consigli d'acquisto riletti il 28/12: contano anche gli odori particolari, non solo il ruolo"
+ },
+ {
+  "id": 1,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 2,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 3,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 4,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "150",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 4,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 5,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 5,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 6,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 6,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 7,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 7,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 8,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 8,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 9,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "50",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 9,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 10,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 11,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 12,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 13,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "50",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 13,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "50",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 14,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 14,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 15,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 15,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 16,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 16,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 17,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 17,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 18,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 18,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "50",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 19,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "90",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 19,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "50",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 20,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 21,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 21,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 22,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 22,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 23,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 23,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 24,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 24,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 25,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 25,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 26,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "55",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 26,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "90",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 27,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 27,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "90",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 28,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 28,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 29,
+  "colonna": "formato_ml",
+  "da": "",
+  "a": "100",
+  "perche": "formato detto dall'utente il 28/12"
+ },
+ {
+  "id": 29,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "90",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 50,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "75",
+  "perche": "quanto resta, detto dall'utente il 28/12"
+ },
+ {
+  "id": 52,
+  "colonna": "residuo_pct",
+  "da": "",
+  "a": "100",
+  "perche": "quanto resta, detto dall'utente il 28/12"
  }
 ]
