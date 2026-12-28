@@ -329,5 +329,38 @@
   "riga": {
    "nota": "oud"
   }
+ },
+ {
+  "tab": "Consigli",
+  "chiave": "nome",
+  "valore": "Odori che non hai",
+  "perche": "consigli d'acquisto riletti il 28/12: contano anche gli odori particolari, non solo il ruolo",
+  "riga": {
+   "gruppo": "Odori particolari",
+   "nome": "Odori che non hai",
+   "lacuna": "Qui non conta l'occasione da coprire, ma il naso: profumi che in collezione non somigliano a niente, o che hai solo in un campione."
+  }
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Noir Extreme 50 ml (Tom Ford)",
+  "perche": "consigli d'acquisto riletti il 28/12: contano anche gli odori particolari, non solo il ruolo",
+  "riga": {
+   "consiglio": "Odori che non hai",
+   "titolo": "Noir Extreme 50 ml (Tom Ford)",
+   "dettaglio": "Il kulfi, il gelato indiano al latte, tra cardamomo e zafferano: un cremoso speziato che oggi hai solo nel campione da 2 ml, e che ti piace. EDP, 4.41 su 14.168 voti. Durata discussa, da meno di 4 a 9 ore: misurala sul campione. Idea per dopo Black Afgano."
+  }
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Prada Luna Rossa Carbon EDP",
+  "perche": "consigli d'acquisto riletti il 28/12: contano anche gli odori particolari, non solo il ruolo",
+  "riga": {
+   "consiglio": "Odori che non hai",
+   "titolo": "Prada Luna Rossa Carbon EDP",
+   "dettaglio": "Liquirizia, lavanda e cappuccino su fava tonka, cipresso e abete: la liquirizia che ti piace, in un profumo che in collezione non ha simili. È anche il più vicino al fougère che manca. EDP del 2026, 4.06 su 691 voti. Durata da 3 a oltre 10 ore secondo chi lo porta: da annusare prima."
+  }
  }
 ]
