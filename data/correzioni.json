@@ -1106,9 +1106,18 @@
   "tab": "ConsigliVoci",
   "chiave": "titolo",
   "valore": "Terre d'Hermès EDT",
+  "colonna": "consiglio",
+  "da": "Legnoso secco A/I da giorno",
+  "a": "",
+  "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Terre d'Hermès EDT",
   "colonna": "dettaglio",
   "da": "Arancia, silice, vetiver. Il complemento invernale della tua Eau Givrée estiva: stessa maison, stagione opposta.",
-  "a": "Aghi di pino, benzoino e incenso su legno di cedro: resinoso e boschivo, da freddo, circa 8h secondo le recensioni. È il più vicino al bosco invernale che cerchi. Da annusare prima.",
+  "a": "",
   "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
  },
  {
@@ -1117,7 +1126,7 @@
   "valore": "Terre d'Hermès EDT",
   "colonna": "titolo",
   "da": "Terre d'Hermès EDT",
-  "a": "Burberry Hero EDP",
+  "a": "",
   "perche": "consigli d'acquisto riletti il 28/12 con la collezione e i gusti di oggi"
  },
  {
@@ -1306,5 +1315,14 @@
   "da": "Agrumi siciliani — arancia, bergamotto, limone — su un cuore fruttato e un fondo di muschio bianco, vaniglia e ambra. Scia forte e 9h su Fragrantica. Molto imitato: Amber Oud Gold Edition di Al Haramain è il dupe più citato. Rating 4.18 su 13.039 voti.",
   "a": "Agrumi siciliani — arancia, bergamotto, limone — su un cuore fruttato e un fondo di muschio bianco, vaniglia e ambra. Scia forte e 9h su Fragrantica. Molto imitato: Amber Oud Gold Edition di Al Haramain è il dupe più citato. Rating 3.78 su 13.039 voti.",
   "perche": "voto della scheda e di Fragrantica: 3,78"
+ },
+ {
+  "tab": "ConsigliVoci",
+  "chiave": "titolo",
+  "valore": "Hermès H24 EDP",
+  "colonna": "dettaglio",
+  "da": "Salvia, legno di pino, ambra. Moderno e nitido, fresco anche in autunno. Ottimo da ufficio.",
+  "a": "Salvia sclarea, sclarene e muschio di quercia: verde, aromatico e legnoso, moderno e un po' metallico. Niente pino. EDP, 8h e oltre secondo le recensioni. Da ufficio; da annusare prima.",
+  "perche": "note corrette dalla scheda di Hermès: il legno di pino non c'è"
  }
 ]
