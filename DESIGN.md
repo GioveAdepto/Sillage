@@ -37,12 +37,12 @@ anche nel punto più scuro di `--metallo`. Nessun colore scritto a mano nei comp
 ## Caratteri e scala
 
 - **Cormorant Garamond** (`--f-maison`): nomi, titoli, numeri di catalogo (corsivo 500, `Nº 024`), valori grandi.
-- **Jost** (`--f-dati`): dati, etichette, bottoni. Etichette «incise»: `.incisa`, 10,5px, maiuscolo, spaziatura .22em.
-  Le etichette non scendono sotto 10px (fa eccezione «Collezione privata» sul vetro dell'apertura, uguale
+- **Jost** (`--f-dati`): dati, etichette, bottoni. Etichette `.incisa` 13px, minuscole e senza spaziatura
+  (dal 29/12; maiuscolo spaziato resta solo il marchio). Le etichette non scendono sotto 10px (fa eccezione «Collezione privata» sul vetro dell'apertura, uguale
   all'immagine d'avvio); sulle lastre incise sono `--seppia` (6,3:1), non `--cenere` (4,3:1).
 - Dentro l'app (`@fontsource`, solo latino): niente Google, funzionano senza rete.
-- Scala tipica: marchio 36px spaziato .26em · titolo di pagina 44px · nome nella scheda 46px · nome sul
-  cartellino 20px · dati 12–14px · valori delle misure 29px.
+- Scala tipica: marchio 36px spaziato .26em · titolo di pagina 46px · nome nella scheda 46–60px · titolo
+  di sezione 27px · nome sul cartellino 24px · dati 12–14px · valori delle misure 29px.
 
 ## Componenti (classe → scopo)
 
@@ -59,7 +59,8 @@ anche nel punto più scuro di `--metallo`. Nessun colore scritto a mano nei comp
 | `.alt`, `.alt-riga`, `.mini` | scheda.css | righe con la boccetta piccola |
 | `.carta-avorio`, `.scelta` | viste, consigliami.css | carte d'avorio |
 | `.tessera`, `.classifica`, `.aste`, `.segmenti` | viste.css | tessere, classifiche, barre di Numeri |
-| `.cassetto`, `.fondale`, `.tolgo` | rifiniture.css | cassetto dei filtri, filtri attivi |
+| `.cassetto`, `.fondale`, `.foglietto`, `.voce-menu` | rifiniture, rifinita.css | fogli dal basso: filtri, «Dove vai?», menu «…» della scheda (`Foglietto.tsx`) |
+| `.chip.scelto`, `.ordina`, `.tondo`, `.parti`, `.dove`, `.indice-gruppo` | rifinita.css | vedi «Boutique rifinita» |
 | `.avviso`, `.aggiornamento` | diario, rifiniture.css | avvisi brevi, «versione nuova» |
 | `.ingresso`, `.ingresso-carta`, `.ingresso-cambio` | rifiniture.css | l'ingresso di chi non è entrato: la lastra smerigliata e un cartoncino d'avorio con doppio filo d'ottone; il bottone spento resta a filo |
 | `.aggiungi`, `.ag-*` | aggiungi.css | Aggiungi profumo: `.ag-passi` (cinque passi, filo d'ottone su quelli fatti, d'inchiostro su quello di ora), `.ag-rullino` (riquadro tratteggiato d'ottone per scegliere un'immagine), `.ag-campo` (etichetta incisa e riga sotto; `.dubbio` = riga **ambra** + `.ag-perche`), `.ag-righe` (le righe misurate con il valore modificabile), `.ag-scena` (piedistallo semplice), `.ag-opzione` (due scelte affiancate), `.ag-nota` (pillola da togliere), `.ag-avviso`, `.ag-in-attesa` (puntino d'ottone che pulsa: aspetta la rete) |
@@ -170,6 +171,25 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
   trascinandola giù (molla se non arriva alla soglia); la boccetta vola dalla nicchia alla scheda (View Transition,
   già oggi). Tutto spento con «meno movimento».
 
+## Boutique rifinita (`rifinita.css`, scelta il 29/12/2026)
+
+Gli stessi materiali con meno segni; **dove contraddice le sezioni sopra vince questa** (si carica per ultima).
+
+- **Forme**: tutto è parente della barra in basso. Pillole, bottoni, «Lo metto oggi» (58px) e targhe a capsula
+  (`--capsula`); lastre 22px, carta di Consigliami e fogli dal basso 28px. Una cornice sola per volta: via i doppi fili.
+- **Titoli** in Cormorant (`.sez-testa h3` 27px), senza filo né losanga accanto. Puntini tondi, mai losanghe, tranne
+  sulla voce accesa della barra. Niente numeri romani tra i motivi di Consigliami: punto d'ottone a favore, d'ambra per i «ma».
+- **Parete** di travertino senza le righe (`--vena` trasparente). **Cartellino**: solo testo sotto la mensola; si accende
+  (`illumina`) arrivando da un'altra pagina.
+- **Misure** in una lastra sola coi separatori; **barre** lisce da 6px senza tacche; niente ghiera degli accordi;
+  la **piramide** dice quando si sente ogni piano («subito», «dopo un'ora», «fino a N ore»: N è la durata).
+- **Filtri**: una riga sola; quelli scelti in testa, d'ottone con la × (`.chip.scelto`). `.ordina` è un `<select>` vero,
+  trasparente sopra il nome dell'ordine: lo apre il telefono.
+- **`.parti`**: le quattro parti della scheda, in Cormorant 20px col filo d'ottone sotto quella aperta; restano in cima
+  scorrendo (`.ferma` dà il fondo). **`.dove`**: le pillole scorrono e sfumano, «Tutte» resta ferma a destra.
+- **Rosso** `--togli` solo per togliere un profumo.
+- Bocciate dall'utente, da non riproporre: macchie colorate a goccia («a scia»), pareti di marmo, noce, velluto.
+
 ## Misure, punti di rottura, iPhone
 
 - Quello che non torna (da controllare) è **ambra** (`--ambra`), quello che va bene **bosco** (`--bosco`).
@@ -181,7 +201,7 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
 ## Ricetta: una pagina nuova
 
 1. Un file in `app/src/pagine/`, un indirizzo in `app/src/rotte.tsx` (nessuna memoria: le scelte nell'indirizzo).
-2. In testa `Testata` (incisa, titolo, testo) da `componenti/Righe.tsx`; le parti in `Sezione`. L'incisa si mette solo se
-   dice qualcosa in più: mai se ripete la voce accesa nella barra (Consigliami, Diario e Numeri non ce l'hanno).
+2. In testa `Testata` (titolo, testo) da `componenti/Righe.tsx`; le parti in `Sezione`. Il titolo è la voce del menu che
+   apre la pagina; se sta sotto Altro, `daAltro` mette il tasto per tornare (`TornaAdAltro.tsx`).
 3. Profumi nominati: `Tessera` o righe con `Mini`, che portano alla teca (`#/?vedi=ID`).
 4. Solo token di `token.css`; provare in chiaro e in scuro, a 390px e largo, con «meno movimento».

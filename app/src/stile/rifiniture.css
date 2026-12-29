@@ -393,35 +393,6 @@
   color: var(--su-inchiostro) !important;
   font-size: 10.5px !important;
 }
-.attivi {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.tolgo {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 8px 0 10px;
-  border: 1px solid var(--inchiostro);
-  background: var(--inchiostro);
-  color: var(--su-inchiostro);
-  font: 400 12.5px/1 var(--f-dati);
-  cursor: pointer;
-}
-.tolgo.nota {
-  background: transparent;
-  color: var(--inchiostro);
-}
-.tolgo svg {
-  width: 12px;
-  height: 12px;
-}
-.attivi .collegamento {
-  font-size: 12.5px;
-}
 .tra-campioni {
   margin-top: 34px;
 }
@@ -551,9 +522,7 @@
   border: 0;
   border-bottom: 1px solid var(--ottone);
   background: none;
-  font: 500 11.5px/1 var(--f-dati);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: 400 14px/1 var(--f-dati);
   color: var(--ottone-testo);
   cursor: pointer;
 }

@@ -1,3 +1,4 @@
+import TornaAdAltro from "../componenti/TornaAdAltro";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { scordaCopie, useDati } from "../dati";
@@ -64,7 +65,6 @@ function Account() {
     <section className="sez" aria-labelledby="t-account">
       <div className="sez-testa">
         <h3 id="t-account">Il tuo account</h3>
-        <i className="linea" />
       </div>
       {sessione ? (
         <>
@@ -154,7 +154,7 @@ export default function Impostazioni() {
 
   return (
     <section className="impostazioni">
-      <p className="incisa">Sillage</p>
+      <TornaAdAltro />
       <h1 className="titolo-pagina">Impostazioni</h1>
       <div className="filo-ottone" />
 
@@ -170,7 +170,6 @@ export default function Impostazioni() {
       <section className="sez" aria-labelledby="t-meteo">
         <div className="sez-testa">
           <h3 id="t-meteo">Il meteo</h3>
-          <i className="linea" />
         </div>
         {conPosto ? (
           <>
@@ -190,7 +189,6 @@ export default function Impostazioni() {
       <section className="sez" aria-labelledby="t-dati">
         <div className="sez-testa">
           <h3 id="t-dati">I dati</h3>
-          <i className="linea" />
         </div>
         <OrigineDati />
         <p className="testo-piccolo">

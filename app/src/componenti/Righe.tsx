@@ -1,3 +1,4 @@
+import TornaAdAltro from "./TornaAdAltro";
 import { Link } from "react-router";
 import type { ReactNode } from "react";
 import type { Profumo } from "../tipi";
@@ -12,7 +13,6 @@ export function Sezione({ titolo, scala, children, id }: { titolo: string; scala
     <section className="sez" aria-labelledby={idT}>
       <div className="sez-testa">
         <h3 id={idT}>{titolo}</h3>
-        <i className="linea" />
         {scala ? <span className="scala">{scala}</span> : null}
       </div>
       {children}
@@ -20,10 +20,11 @@ export function Sezione({ titolo, scala, children, id }: { titolo: string; scala
   );
 }
 
-export function Testata({ incisa, titolo, testo }: { incisa?: string; titolo: string; testo: ReactNode }) {
+/** Il titolo di una pagina è la voce del menu che la apre; `daAltro`: ci si arriva da Altro, col tasto per tornarci. */
+export function Testata({ titolo, testo, daAltro }: { titolo: string; testo: ReactNode; daAltro?: boolean }) {
   return (
     <header className="testata-pagina">
-      {incisa ? <p className="incisa">{incisa}</p> : null}
+      {daAltro ? <TornaAdAltro /> : null}
       <h1 className="titolo-pagina">{titolo}</h1>
       <div className="filo-ottone" />
       <p className="testo">{testo}</p>

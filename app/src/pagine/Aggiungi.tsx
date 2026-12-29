@@ -1,3 +1,4 @@
+import TornaAdAltro from "../componenti/TornaAdAltro";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useDati } from "../dati";
@@ -132,7 +133,7 @@ const PASSI_PIRAMIDE: PassoGuida[] = [
 ];
 
 export default function Aggiungi() {
-  useTitolo("Aggiungi profumo · Sillage");
+  useTitolo("Aggiungi un profumo · Sillage");
   const { perId, dati, riprova } = useDati();
   const vai = useNavigate();
   const [passo, setPasso] = useState<Passo>("cerca");
@@ -673,7 +674,7 @@ export default function Aggiungi() {
   // fatto
   return (
     <section className="aggiungi">
-      <p className="incisa">Aggiungi profumo</p>
+      <p className="incisa">Aggiungi un profumo</p>
       {esito?.errore ? (
         <>
           <h1 className="ag-titolo">Non è entrato</h1>
@@ -903,12 +904,8 @@ function Cerca({ perId, prendi, nuovo }: { perId: Map<number, Profumo>; prendi: 
   }, [q, schede]);
   return (
     <section className="aggiungi">
-      <Link className="ag-indietro" to="/altro">
-        <IconaIndietro />
-        Altro
-      </Link>
-      <p className="incisa">Sillage · la tua vetrina</p>
-      <h1 className="titolo-pagina">Aggiungi profumo</h1>
+      <TornaAdAltro />
+      <h1 className="titolo-pagina">Aggiungi un profumo</h1>
       <div className="filo-ottone" />
       <p className="testo ag-testo">Scrivi il nome: se è già in Sillage lo prendi con tutti i suoi dati.</p>
       <label className="cerca ag-cerca">
@@ -1371,7 +1368,6 @@ export function Blocco({ titolo, scala, corretto, children }: { titolo: string; 
     <section className={"sez" + (corretto ? " ag-corretto" : "")}>
       <div className="sez-testa">
         <h3>{titolo}</h3>
-        <i className="linea" />
         {corretto ? <span className="scala ag-da-te">corretto da te</span> : scala ? <span className="scala">{scala}</span> : null}
       </div>
       {children}

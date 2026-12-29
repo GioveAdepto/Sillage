@@ -42,7 +42,6 @@ function giorniDopo(oggi = new Date()) {
   });
 }
 const GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
-const ROMANI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 export default function Consigliami() {
   const { dati, numeri, carica } = useDati();
@@ -79,6 +78,13 @@ export default function Consigliami() {
   const sit = sitScelta ?? situazioneDi(SITUAZIONE_DI_OCCASIONE[occ])!;
   // le pillole stanno su una riga: le solite, più quella scelta se è un'altra
   const pillole = VELOCI.includes(sit.value) ? VELOCI : [...VELOCI, sit.value];
+  // la pillola scelta si porta in vista, anche quando arriva dal foglio «Tutte» e sta in fondo alla riga
+  const rigaDove = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const r = rigaDove.current,
+      on = r?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (r && on) r.scrollLeft += on.getBoundingClientRect().left - r.getBoundingClientRect().left - 20;
+  }, [sit.value, !!dati]);
   // una situazione di sera scelta per oggi vale per stasera
   const scegliSit = (v: string) => {
     const x = situazioneDi(v);
@@ -119,7 +125,6 @@ export default function Consigliami() {
     domani ? 16 : Math.max(1, (mezzanotte - da.getTime()) / 36e5)
   );
   const fresco = a.meteo; // il meteo di adesso, se ha meno di 3 ore
-  const primaOra = giornata?.ore[0];
   const [primo, ...resto] = lista.slice(0, 5);
 
   return (
@@ -150,7 +155,9 @@ export default function Consigliami() {
             />
           </label>
         </div>
-        <div className="chips riga-unica" role="group" aria-label="Dove vai?">
+        {/* le pillole scorrono, «Tutte» resta ferma a destra */}
+        <div className="dove">
+        <div className="chips riga-unica" role="group" aria-label="Dove vai?" ref={rigaDove}>
           {pillole.map((v) => {
             const x = situazioneDi(v)!;
             return (
@@ -159,9 +166,10 @@ export default function Consigliami() {
               </button>
             );
           })}
-          <button type="button" className="chip" aria-haspopup="dialog" onClick={() => setDoveVai(true)}>
-            Altro…
-          </button>
+        </div>
+        <button type="button" className="chip" aria-haspopup="dialog" aria-label="Tutte le occasioni" onClick={() => setDoveVai(true)}>
+          Tutte
+        </button>
         </div>
       </div>
       {doveVai ? <DoveVai valore={sit.value} scegli={(v) => (scegliSit(v), setDoveVai(false))} chiudi={() => setDoveVai(false)} /> : null}
@@ -185,31 +193,10 @@ export default function Consigliami() {
       </header>
 
       {primo ? (
-        <Scelta c={primo} n={numeri.get(primo.p.id) ?? primo.p.id} totale={lista.length} occ={occ} quando={quando} da={da} />
+        <Scelta c={primo} n={numeri.get(primo.p.id) ?? primo.p.id} occ={occ} quando={quando} da={da} />
       ) : (
         <p className="testo">Nessun profumo adatto a questa occasione.</p>
       )}
-
-      <div className="strumenti">
-        <div>
-          <span className="k">Ora</span>
-          <span className="v">{`${da.getHours()}:${String(da.getMinutes()).padStart(2, "0")}`}</span>
-        </div>
-        <div>
-          <span className="k">Aria</span>
-          <span className="v">{primaOra ? `${primaOra.P} °C` : quando === "oggi" && fresco ? `${fresco.percepita} °C` : "—"}</span>
-        </div>
-        <div>
-          <span className="k">Cielo</span>
-          <span className="v">{maiuscola(primaOra ? CIELI[primaOra.c] ?? "—" : quando === "oggi" && fresco ? CIELI[fresco.codice] ?? "—" : "—")}</span>
-        </div>
-        <div>
-          <span className="k">Stagione</span>
-          <span className="v">{maiuscola(a.nome)}</span>
-        </div>
-      </div>
-
-
       </div>
 
       <div className="cons-destra">
@@ -219,10 +206,9 @@ export default function Consigliami() {
             <section className="sez" aria-labelledby="t-alt">
               <div className="sez-testa">
                 <h3 id="t-alt">In alternativa</h3>
-                <i className="linea" />
               </div>
               <ol className="alt alt-cons">
-                {resto.map((x, i) => (
+                {resto.map((x) => (
                   <li key={x.p.id}>
                     <Link className="alt-riga" to={vediIn(x.p)}>
                       <span className="mini">
@@ -239,7 +225,6 @@ export default function Consigliami() {
                           {x.contro.length ? <em> · ma {x.contro[0]}</em> : null}
                         </span>
                       </span>
-                      <span className="nr">{ROMANI[i + 1]}.</span>
                     </Link>
                     {puoMettere ? <LoMetto p={x.p} uso={{ occasione: occ, momento: momentoPer(occ, da) }} compatto /> : null}
                   </li>
@@ -280,7 +265,7 @@ export default function Consigliami() {
 /** Da Consigliami il profumo si segna con l'occasione scelta e il momento in cui lo porterai (come l'app di oggi). */
 const momentoPer = (occ: Occasione, da: Date): "giorno" | "sera" => ((ORA_PER_OCCASIONE[occ] || 9) >= 17 ? "sera" : adesso(da).momento);
 
-function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; totale: number; occ: Occasione; quando: Quando | Date; da: Date }) {
+function Scelta({ c, n, occ, quando, da }: { c: Candidato; n: number; occ: Occasione; quando: Quando | Date; da: Date }) {
   const { p } = c;
   const puoMettere = quando === "oggi" || quando === "stasera";
   const momentoUso = momentoPer(occ, da);
@@ -316,9 +301,6 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
           {concPerEsteso(p.conc)} · {p.famiglia}
           {quando === "domani" ? ` · domani dalle ${da.getHours()}` : quando instanceof Date ? ` · ${GIORNI[da.getDay()]} dalle ${da.getHours()}` : ""}
         </p>
-        <p className="cons-conto">
-          Il primo consiglio su {totale} {occ === "ufficio" ? "valutati" : "adatti"}
-        </p>
       </div>
       {/* subito sotto il nome: si deve vedere all'apertura, senza scorrere */}
       {puoMettere ? (
@@ -330,14 +312,14 @@ function Scelta({ c, n, totale, occ, quando, da }: { c: Candidato; n: number; to
       <ol className="motivi">
         {c.pro.map((m, i) => (
           <li key={"p" + i}>
-            <em>{ROMANI[i] ?? i + 1}.</em>
+            <i aria-hidden="true" />
             <span>{maiuscola(m)}</span>
           </li>
         ))}
         {c.contro.map((m, i) => (
           <li key={"c" + i} className="ma">
-            <em>ma</em>
-            <span>{maiuscola(m)}</span>
+            <i aria-hidden="true" />
+            <span>Ma {m}</span>
           </li>
         ))}
       </ol>
@@ -360,7 +342,6 @@ function SenzaFiltri({ c, occ, da, puoMettere }: { c: Candidato; occ: Occasione;
     <section className="sez senza-filtri" aria-labelledby="t-libero">
       <div className="sez-testa">
         <h3 id="t-libero">Senza filtri</h3>
-        <i className="linea" />
       </div>
       <p className="senza-filtri-nota">Il più di stagione adesso, senza guardare occasione e giorno o sera.</p>
       <ol className="alt alt-cons">
@@ -403,7 +384,6 @@ function Giornata({ f }: { f: Finestra | null }) {
     <section className="sez meteo" aria-labelledby="t-met">
       <div className="sez-testa">
         <h3 id="t-met">Sulla pelle</h3>
-        <i className="linea" />
         <span className="scala">
           dalle {f.dalle} {f.alle === 0 ? "a mezzanotte" : "alle " + f.alle} · percepiti
         </span>

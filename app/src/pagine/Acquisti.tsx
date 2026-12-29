@@ -15,7 +15,6 @@ export default function Acquisti() {
   if (!dati)
     return (
       <section className="segnaposto">
-        <p className="incisa">Acquisti</p>
         <h1 className="titolo-pagina">Un momento…</h1>
       </section>
     );
@@ -24,7 +23,7 @@ export default function Acquisti() {
   let gruppo = "";
   return (
     <section className="vista acquisti">
-      <Testata incisa="Acquisti" titolo="Lacune e idee" testo={`Dove la collezione è scoperta e con cosa riempirla, letta sulle ${boccette} boccette di oggi.`} />
+      <Testata daAltro titolo="Acquisti" testo={`Dove la collezione è scoperta e con cosa riempirla, letta sulle ${boccette} boccette di oggi.`} />
 
       {a.finendo.length ? (
         <div className="carta-avorio">

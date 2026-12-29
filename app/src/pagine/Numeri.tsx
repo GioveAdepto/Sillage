@@ -31,7 +31,7 @@ export default function Numeri() {
   const tot = n.boccette;
   return (
     <section className="vista numeri">
-      <Testata titolo="La collezione in cifre" testo="Tocca un profumo per trovarlo nella sua teca." />
+      <Testata titolo="Numeri" testo="Tocca un profumo per trovarlo nella sua teca." />
 
       <div className="misure">
         <div>

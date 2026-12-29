@@ -52,6 +52,8 @@ jobs:
           VITE_LETTORE: finto
       - name: Apre l'app e la percorre
         run: node prove/prova-nuova.mjs
+      - name: I comandi (filtri, parti della scheda, menu, Altro)
+        run: node prove/prova-comandi.mjs
       - name: I gesti della scheda col dito
         run: node prove/prova-gesti.mjs
       - name: Aggiungi profumo (cartolina sintetica, ponte e lettore finti)

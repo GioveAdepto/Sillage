@@ -195,9 +195,7 @@
 .targa {
   padding: 5px 8px 4px;
   border: 1px solid var(--ottone);
-  font: 500 10px/1.1 var(--f-dati);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font: 400 13px/1.1 var(--f-dati);
   color: var(--ottone-testo);
 }
 /* «Corretto da te»: piena, perché si distingua dalle altre */
@@ -226,9 +224,7 @@
   border-left: 1px solid var(--filo-2);
 }
 .misure .k {
-  font: 500 10.5px/1 var(--f-dati);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  font: 400 13px/1 var(--f-dati);
   color: var(--cenere);
 }
 .misure .v {
@@ -270,16 +266,8 @@
 }
 .sez-testa h3 {
   margin: 0;
-  font: 500 10.5px/1 var(--f-dati);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font: 400 13px/1 var(--f-dati);
   color: var(--seppia);
-}
-.sez-testa .linea {
-  flex: 1;
-  height: 1px;
-  background: var(--ottone);
-  opacity: 0.6;
 }
 .sez-testa .scala {
   font: 400 11.5px/1 var(--f-dati);
@@ -307,9 +295,7 @@
 }
 .piramide dt {
   padding-top: 12px;
-  font: 500 10px/1 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 13px/1 var(--f-dati);
   color: var(--cenere);
 }
 .piramide dd {
@@ -384,22 +370,6 @@
 }
 .righe li.attuale .v {
   font-weight: 500;
-}
-.scala-num {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 34px;
-  gap: 10px;
-  margin-bottom: 2px;
-}
-.scala-num span {
-  display: flex;
-  justify-content: space-between;
-  font: 400 10px/1 var(--f-dati);
-  color: var(--cenere);
-  font-variant-numeric: tabular-nums;
-}
-.scala-num b {
-  font-weight: 400;
 }
 
 .asta {
@@ -563,9 +533,7 @@
   gap: 4px;
 }
 .boccetta-dati dt {
-  font: 500 10.5px/1 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 13px/1 var(--f-dati);
   color: var(--cenere);
 }
 .boccetta-dati dd {
@@ -663,9 +631,7 @@
   color: var(--inchiostro);
 }
 .pubblica-cosa {
-  font: 500 10px/1.2 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 13px/1.2 var(--f-dati);
   color: var(--ottone-testo);
   text-align: right;
 }

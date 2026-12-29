@@ -31,7 +31,6 @@ export default function Confronta() {
   if (!dati)
     return (
       <section className="segnaposto">
-        <p className="incisa">Confronta</p>
         <h1 className="titolo-pagina">Un momento…</h1>
       </section>
     );
@@ -71,7 +70,7 @@ export default function Confronta() {
   if (lista.length < 2)
     return (
       <section className="vista confronta">
-        <Testata incisa="Confronta" titolo="Fianco a fianco" testo="Due o tre profumi affiancati. Si scelgono qui, dalla Collezione («Confronta») o dalla scheda di un profumo." />
+        <Testata daAltro titolo="Confronta" testo="Due o tre profumi affiancati. Si scelgono qui, dalla Collezione («Confronta») o dalla scheda di un profumo." />
         {lista.length ? <Teste lista={lista} numeri={numeri} togli={(id) => imposta(ids.filter((x) => x !== id))} /> : null}
         {scelta}
       </section>
@@ -94,7 +93,7 @@ export default function Confronta() {
   );
   return (
     <section className="vista confronta">
-      <Testata incisa="Confronta" titolo="Fianco a fianco" testo="In ottone il migliore su rating e durata, e quello che hanno in comune." />
+      <Testata daAltro titolo="Confronta" testo="In ottone il migliore su rating e durata, e quello che hanno in comune." />
       <Teste lista={lista} numeri={numeri} togli={(id) => imposta(ids.filter((x) => x !== id))} />
 
       <Sezione titolo="In comune">

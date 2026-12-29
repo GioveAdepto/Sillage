@@ -1,5 +1,5 @@
-import { Link, useLocation, useNavigate, useParams } from "react-router";
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { Profumo } from "../tipi";
 import { useDati } from "../dati";
 import {
@@ -28,6 +28,7 @@ import {
   voto
 } from "../profumo";
 import { Boccetta, useMenoMovimento, useTitolo } from "../componenti/comuni";
+import Foglietto from "../componenti/Foglietto";
 import Piedistallo from "../componenti/Piedistallo";
 import { entraDaLato, useGesti } from "../componenti/Gesti";
 import { ORDINE_DI_PARTENZA, ordina } from "../viste/filtri";
@@ -42,12 +43,21 @@ import { rifiutoChiave, scriviAlPonte } from "../ponte";
 import { indiceStrati } from "../viste/calcoli";
 import { vediIn } from "../componenti/Tessera";
 import { condividiScheda } from "../viste/condividi";
-import { IconaFuori, IconaIndietro, IconaMezzo, IconaNo, IconaSi } from "../componenti/Icone";
+import { IconaAltro, IconaIndietro, IconaMezzo, IconaNo, IconaSi } from "../componenti/Icone";
 
 /* La scheda di un profumo, pagina con indirizzo proprio (#/profumo/24).
    Si arriva dalla teca con la boccetta in volo (View Transition): la stessa foto passa
-   dalla mensola al piedistallo. In questa tappa è in sola lettura: «Lo metto oggi» e il residuo
-   da cambiare arrivano col Diario (tappa 3). */
+   dalla mensola al piedistallo. Sotto la vetrina i dati stanno in quattro parti (Profumo, Quando, Simili, Il mio), con
+   la parte aperta nell'indirizzo (?parte=quando): «indietro» la ritrova, un altro profumo riparte dalla prima. Le azioni
+   sul profumo stanno nel menu «…» in alto a destra. */
+
+type Parte = "profumo" | "quando" | "simili" | "mio";
+const PARTI: [Parte, string][] = [
+  ["profumo", "Profumo"],
+  ["quando", "Quando"],
+  ["simili", "Simili"],
+  ["mio", "Il mio"]
+];
 
 const NOMI_STAGIONE = { inverno: "Inverno", primavera: "Primavera", estate: "Estate", autunno: "Autunno" };
 
@@ -105,7 +115,6 @@ export function Sezione({ titolo, scala, children }: { titolo: string; scala?: s
     <section className="sez" aria-labelledby={idT}>
       <div className="sez-testa">
         <h3 id={idT}>{titolo}</h3>
-        <i className="linea" />
         {scala ? <span className="scala">{scala}</span> : null}
       </div>
       {children}
@@ -139,14 +148,30 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
   const simili = similiA(p, tutti);
   const residuo = livelloResiduo(p);
   const campione = eCampione(p);
+  const { dati } = useDati();
+  const ricette = indiceStrati(dati?.layering ?? []).get(p.id) ?? [];
+  const [par, setPar] = useSearchParams();
+  const parte = PARTI.find(([k]) => k === par.get("parte"))?.[0] ?? "profumo";
+  const apri = (k: Parte) => {
+    const n = new URLSearchParams(par);
+    if (k === "profumo") n.delete("parte");
+    else n.set("parte", k);
+    setPar(n, { replace: true, state: loc.state, preventScrollReset: true });
+  };
+  const vuota = parte === "simili" ? !simili.length && !p.dupe && !copie.length && !ricette.length : parte === "profumo" && !piramide(p).length && !p.accordi.length && !p.desc;
+  const [menu, setMenu] = useState(false);
 
   return (
+    <>
     <article className={"scheda " + p.colore} ref={mobile}>
       <div className="scheda-vetrina" ref={zona}>
         <div className="barra">
           <Torna id={p.id} />
           {/* il numero è inciso sul piedistallo; qui resta un filo che dice che la scheda si tira giù */}
           <i className="maniglia" aria-hidden="true" />
+          <button type="button" className="tondo" aria-label="Altre azioni" aria-haspopup="dialog" onClick={() => setMenu(true)}>
+            <IconaAltro />
+          </button>
         </div>
 
         <Testata p={p} volo={volo} privato numero={(campione ? "Campione " : "") + nr(n)} />
@@ -155,116 +180,174 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
 
       <div className="scheda-dati">
         <Artistica p={p} />
-        <DatiComuni p={p} />
-
-        {p.notePersonali ? (
-          <Sezione titolo="Note personali">
-            <p className="citazione">«{p.notePersonali}»</p>
-          </Sezione>
-        ) : null}
-
-        <QuandoConsigliato p={p} tutti={tutti} />
-
-        <SuDiTeSezione p={p} />
-
-        {p.desc ? (
-          <Sezione titolo="Racconto">
-            <p className="racconto">{rinumera(p.desc, numeri)}</p>
-          </Sezione>
-        ) : null}
-
-        {p.dupe || copie.length ? (
-          <Sezione titolo="Parentele">
-            <ul className="alt">
-              {p.dupe ? (
-                <RigaAlt
-                  q={orig}
-                  sopra="Copia di"
-                  nome={p.dupe.split(" (")[0]}
-                  sotto={
-                    (orig ? (eCampione(orig) ? "L'originale è tra i campioni" : "L'originale è in collezione") : "L'originale non è in collezione") +
-                    (p.cloneStato ? ` · ${p.cloneStato}` : "")
-                  }
-                  destra={orig ? nr(numeri.get(orig.id) ?? orig.id) : null}
-                />
-              ) : null}
-              {copie.map((q) => (
-                <RigaAlt
-                  key={q.id}
-                  q={q}
-                  sopra={eCampione(q) ? "Il suo clone, tra i campioni" : "Il suo clone, in collezione"}
-                  nome={q.name}
-                  sotto={q.brand}
-                  destra={nr(numeri.get(q.id) ?? q.id)}
-                />
-              ))}
-            </ul>
-          </Sezione>
-        ) : null}
-
-        {simili.length ? (
-          <Sezione titolo="Somiglia a" scala="affinità">
-            <ul className="alt">
-              {simili.map(({ q, v }) => (
-                <RigaAlt
-                  key={q.id}
-                  q={q}
-                  sopra={eCampione(q) ? "Campione · " + q.brand : q.brand}
-                  nome={q.name}
-                  sotto={q.famiglia}
-                  destra={Math.round(v * 100) + "%"}
-                />
-              ))}
-            </ul>
-          </Sezione>
-        ) : null}
-
-        <Sezione titolo={campione ? "Il campione" : "La boccetta"}>
-          <dl className="boccetta-dati">
-            <div>
-              <dt>Formato</dt>
-              <dd>{p.formatoMl ? `${p.formatoMl} ml` : "Non indicato"}</dd>
-            </div>
-            <div>
-              <dt>Quanto ne resta</dt>
-              <dd>{residuo ? residuo.l : "Non indicato"}</dd>
-            </div>
-          </dl>
-          <Residuo p={p} />
-          {campione ? <PassaABoccetta p={p} /> : null}
-        </Sezione>
-
-        <RicetteDi p={p} />
-
-        <div className="scheda-azioni">
-          {p.fragrantica ? (
-            <a className="btn-filo esterno" href={p.fragrantica} target="_blank" rel="noopener noreferrer">
-              Apri su Fragrantica
-              <IconaFuori />
-            </a>
+        <Parti parte={parte} apri={apri} />
+        <div className="parte" role="tabpanel" id="parte" aria-labelledby={"scheda-" + parte}>
+          {parte === "profumo" ? (
+            <>
+            <DatiComuni p={p} parte="profumo" />
+            {p.desc ? (
+              <Sezione titolo="Racconto">
+                <p className="racconto">{rinumera(p.desc, numeri)}</p>
+              </Sezione>
+            ) : null}
+            </>
           ) : null}
-          <Link className="btn-filo" to={`/confronta?ids=${p.id}`}>
-            Confronta con…
-          </Link>
-          <button type="button" className="btn-filo" onClick={() => void condividiScheda(p)}>
-            Condividi la scheda
-          </button>
-          <CorreggiIl p={p} />
-          <TogliDallaVetrina p={p} />
+          {parte === "quando" ? (
+            <>
+            <QuandoConsigliato p={p} tutti={tutti} />
+            <DatiComuni p={p} parte="quando" />
+            </>
+          ) : null}
+          {parte === "simili" ? (
+            <>
+            {simili.length ? (
+              <Sezione titolo="Somiglia a" scala="affinità">
+                <ul className="alt">
+                  {simili.map(({ q, v }) => (
+                    <RigaAlt
+                      key={q.id}
+                      q={q}
+                      sopra={eCampione(q) ? "Campione · " + q.brand : q.brand}
+                      nome={q.name}
+                      sotto={q.famiglia}
+                      destra={Math.round(v * 100) + "%"}
+                    />
+                  ))}
+                </ul>
+              </Sezione>
+            ) : null}
+            {p.dupe || copie.length ? (
+              <Sezione titolo="Parentele">
+                <ul className="alt">
+                  {p.dupe ? (
+                    <RigaAlt
+                      q={orig}
+                      sopra="Copia di"
+                      nome={p.dupe.split(" (")[0]}
+                      sotto={
+                        (orig ? (eCampione(orig) ? "L'originale è tra i campioni" : "L'originale è in collezione") : "L'originale non è in collezione") +
+                        (p.cloneStato ? ` · ${p.cloneStato}` : "")
+                      }
+                      destra={orig ? nr(numeri.get(orig.id) ?? orig.id) : null}
+                    />
+                  ) : null}
+                  {copie.map((q) => (
+                    <RigaAlt
+                      key={q.id}
+                      q={q}
+                      sopra={eCampione(q) ? "Il suo clone, tra i campioni" : "Il suo clone, in collezione"}
+                      nome={q.name}
+                      sotto={q.brand}
+                      destra={nr(numeri.get(q.id) ?? q.id)}
+                    />
+                  ))}
+                </ul>
+              </Sezione>
+            ) : null}
+            <Ricette ric={ricette} />
+            </>
+          ) : null}
+          {parte === "mio" ? (
+            <>
+            <Sezione titolo={campione ? "Il campione" : "La boccetta"}>
+              <dl className="boccetta-dati">
+                <div>
+                  <dt>Formato</dt>
+                  <dd>{p.formatoMl ? `${p.formatoMl} ml` : "Non indicato"}</dd>
+                </div>
+                <div>
+                  <dt>Quanto ne resta</dt>
+                  <dd>{residuo ? residuo.l : "Non indicato"}</dd>
+                </div>
+              </dl>
+              <Residuo p={p} />
+              {campione ? <PassaABoccetta p={p} /> : null}
+            </Sezione>
+            {p.notePersonali ? (
+              <Sezione titolo="Note personali">
+                <p className="citazione">«{p.notePersonali}»</p>
+              </Sezione>
+            ) : null}
+            <SuDiTeSezione p={p} />
+            </>
+          ) : null}
+          {vuota ? <p className="parte-vuota">Qui non c'è ancora niente per questo profumo.</p> : null}
         </div>
       </div>
     </article>
+    {menu ? <Azioni p={p} chiudi={() => setMenu(false)} /> : null}
+    </>
   );
 }
 
-/** «Correggi»: i dati di questo profumo come li vuoi tu, solo nella tua vetrina. */
-function CorreggiIl({ p }: { p: Profumo }) {
-  const { chi } = useDati();
-  if (!chi?.persona) return null;
+/** Le quattro parti della scheda. Restano in vista scorrendo; cambiando parte da metà pagina si riparte dal suo inizio. */
+function Parti({ parte, apri }: { parte: Parte; apri: (k: Parte) => void }) {
+  const segno = useRef<HTMLDivElement>(null);
+  const [ferma, setFerma] = useState(false);
+  useEffect(() => {
+    const s = segno.current;
+    if (!s) return;
+    const o = new IntersectionObserver(([e]) => setFerma(!e.isIntersecting && e.boundingClientRect.top < 0));
+    o.observe(s);
+    return () => o.disconnect();
+  }, []);
+  const vai = (k: Parte) => {
+    apri(k);
+    const y = segno.current?.getBoundingClientRect().top ?? 0;
+    if (y < 0) window.scrollTo({ top: window.scrollY + y, behavior: "instant" });
+  };
+  const freccia = (e: KeyboardEvent<HTMLDivElement>) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    const k = PARTI[(PARTI.findIndex(([x]) => x === parte) + d + PARTI.length) % PARTI.length][0];
+    vai(k);
+    document.getElementById("scheda-" + k)?.focus({ preventScroll: true });
+  };
   return (
-    <Link className="btn-filo" to={"/correggi/" + p.id}>
-      Correggi
-    </Link>
+    <>
+      <div ref={segno} className="parti-segno" aria-hidden="true" />
+      <div className={"parti" + (ferma ? " ferma" : "")} role="tablist" aria-label="Parti della scheda" onKeyDown={freccia}>
+        {PARTI.map(([k, l]) => (
+          <button key={k} id={"scheda-" + k} type="button" role="tab" aria-selected={k === parte} aria-controls="parte" tabIndex={k === parte ? 0 : -1} onClick={() => vai(k)}>
+            {l}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Il menu «…»: quello che si può fare con questo profumo. */
+function Azioni({ p, chiudi }: { p: Profumo; chiudi: () => void }) {
+  const { chi } = useDati();
+  return (
+    <Foglietto titolo={p.name} chiudi={chiudi}>
+      <Link className="voce-menu" to={`/confronta?ids=${p.id}`}>
+        Confronta con un altro
+      </Link>
+      <button
+        type="button"
+        className="voce-menu"
+        onClick={() => {
+          chiudi();
+          void condividiScheda(p);
+        }}
+      >
+        Condividi
+      </button>
+      {/* i dati come li vuoi tu, solo nella tua vetrina */}
+      {chi?.persona ? (
+        <Link className="voce-menu" to={"/correggi/" + p.id}>
+          Correggi i dati
+        </Link>
+      ) : null}
+      {p.fragrantica ? (
+        <a className="voce-menu" href={p.fragrantica} target="_blank" rel="noopener noreferrer" onClick={chiudi}>
+          Apri su Fragrantica
+        </a>
+      ) : null}
+      <TogliDallaVetrina p={p} />
+    </Foglietto>
   );
 }
 
@@ -292,7 +375,7 @@ function TogliDallaVetrina({ p }: { p: Profumo }) {
     }
   };
   return (
-    <button type="button" className="btn-filo spento" disabled={invio} onClick={togli}>
+    <button type="button" className="voce-menu togli" disabled={invio} onClick={togli}>
       Togli dalla vetrina
     </button>
   );
@@ -491,9 +574,7 @@ function PassaABoccetta({ p }: { p: Profumo }) {
 }
 
 /** Le ricette di layering in cui entra questo profumo, con il suo ruolo: portano alla ricetta aperta. */
-function RicetteDi({ p }: { p: Profumo }) {
-  const { dati } = useDati();
-  const ric = indiceStrati(dati?.layering ?? []).get(p.id) ?? [];
+function Ricette({ ric }: { ric: { i: number; nome: string; ruolo: string }[] }) {
   if (!ric.length) return null;
   return (
     <Sezione titolo="Layering" scala={`${ric.length} ${ric.length === 1 ? "ricetta" : "ricette"}`}>
@@ -555,12 +636,10 @@ export function Testata({ p, volo = false, privato = false, numero }: { p: Profu
           {p.longevita ?? "—"}
           <small> ore</small>
         </span>
-        <span className="s">longevità</span>
       </div>
       <div>
         <span className="k">Sillage</span>
         <span className={"v" + (p.sillage ? " parola" : " da-verificare")}>{p.sillage || "da verificare"}</span>
-        <span className="s">scia</span>
       </div>
     </div>
     </>
@@ -572,8 +651,13 @@ export function Artistica({ p }: { p: Profumo }) {
   return p.artistica ? <p className="artistica">{p.artistica}</p> : null;
 }
 
-/** I dati comuni a tutti, come li dà Fragrantica: piramide, accordi, stagioni, giorno e sera, uso. */
-export function DatiComuni({ p }: { p: Profumo }) {
+/** Quando si sente ogni piano della piramide: «Testa subito, Cuore dopo un'ora, Fondo fino a N ore» (le ore sono la durata). */
+const quandoSiSente = (livello: string, p: Profumo) =>
+  livello === "Testa" ? "subito" : livello === "Cuore" ? "dopo un'ora" : livello === "Fondo" ? (p.longevita ? `fino a ${p.longevita} ore` : "fino alla fine") : null;
+
+/** I dati comuni a tutti, come li dà Fragrantica: piramide e accordi (`parte="profumo"`), stagioni, giorno e sera e uso
+    (`parte="quando"`); senza `parte` tutti di fila, come nella scheda pubblica. */
+export function DatiComuni({ p, parte }: { p: Profumo; parte?: "profumo" | "quando" }) {
   const ora = adesso();
   const pir = piramide(p);
   const acc = accordiConForza(p);
@@ -581,13 +665,18 @@ export function DatiComuni({ p }: { p: Profumo }) {
   const giorno = p.giornoPct != null && Number.isFinite(+p.giornoPct) ? Math.round(+p.giornoPct) : null;
   return (
     <>
+    {parte !== "quando" ? (
+    <>
     {pir.length ? (
       <Sezione titolo="Piramide">
         <dl className="piramide">
           {pir.map((r, i) =>
             r.livello ? (
               <div key={i} className="piano">
-                <dt>{r.livello}</dt>
+                <dt>
+                  {r.livello}
+                  <small>{quandoSiSente(r.livello, p)}</small>
+                </dt>
                 <dd>
                   <NoteConFamiglia note={r.note} />
                 </dd>
@@ -607,19 +696,6 @@ export function DatiComuni({ p }: { p: Profumo }) {
     {acc.length ? (
       <Sezione titolo="Accordi" scala={conForza ? "forza su 100" : undefined}>
         {conForza ? (
-          <>
-            <Ghiera acc={acc} />
-            <div className="scala-num" aria-hidden="true">
-              <i />
-              <span>
-                <b>0</b>
-                <b>25</b>
-                <b>50</b>
-                <b>75</b>
-                <b>100</b>
-              </span>
-              <i />
-            </div>
             <ul className="righe accordi">
               {acc.map((a) => (
                 <li key={a.nome} style={coloreFam(coloreAccordo(a.nome))}>
@@ -634,7 +710,6 @@ export function DatiComuni({ p }: { p: Profumo }) {
                 </li>
               ))}
             </ul>
-          </>
         ) : (
           <p className="semplice accordi-semplici">
             {acc.map((a, i) => (
@@ -649,6 +724,11 @@ export function DatiComuni({ p }: { p: Profumo }) {
       </Sezione>
     ) : null}
 
+    </>
+    ) : null}
+
+    {parte !== "profumo" ? (
+    <>
     <Sezione titolo="Stagioni" scala={p.stagioni ? "% dei voti" : undefined}>
       {p.stagioni ? (
         <Fiale stagioni={p.stagioni} attuale={ora.nome} />
@@ -690,32 +770,8 @@ export function DatiComuni({ p }: { p: Profumo }) {
       </ul>
     </Sezione>
     </>
-  );
-}
-
-/** Gli accordi a ghiera: un anello diviso per forza, coi colori delle famiglie (Boutique di vetro, tappa 4). */
-function Ghiera({ acc }: { acc: { nome: string; forza: number }[] }) {
-  const tot = acc.reduce((t, a) => t + (a.forza || 1), 0);
-  const C = 2 * Math.PI * 46;
-  let fatto = 0;
-  return (
-    <svg className="ghiera" viewBox="0 0 118 118" aria-hidden="true">
-      <circle className="ghiera-fondo" cx="59" cy="59" r="46" />
-      {acc.map((a) => {
-        const l = ((a.forza || 1) / tot) * C;
-        const el = (
-          <circle
-            key={a.nome}
-            cx="59"
-            cy="59"
-            r="46"
-            style={{ ...coloreFam(coloreAccordo(a.nome)), strokeDasharray: `${Math.max(0, l - 2)} ${C}`, strokeDashoffset: -fatto }}
-          />
-        );
-        fatto += l;
-        return el;
-      })}
-    </svg>
+    ) : null}
+    </>
   );
 }
 

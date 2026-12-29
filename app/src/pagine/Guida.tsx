@@ -20,14 +20,13 @@ export default function Guida() {
   if (!dati)
     return (
       <section className="segnaposto">
-        <p className="incisa">Guida</p>
         <h1 className="titolo-pagina">Un momento…</h1>
       </section>
     );
   const g = guida(dati.profumi, scelta.k, adesso().stagione);
   return (
     <section className="vista guida">
-      <Testata incisa="Guida" titolo="Occasione per occasione" testo="Cosa mettere, a seconda di dove vai. Si aggiorna da sola quando la collezione cambia." />
+      <Testata daAltro titolo="Guida" testo="Cosa mettere, a seconda di dove vai. Si aggiorna da sola quando la collezione cambia." />
       <div className="chips occasioni" role="tablist" aria-label="Occasione">
         {SEZIONI_GUIDA.map((x) => (
           <button

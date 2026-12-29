@@ -27,25 +27,7 @@ body {
   height: 2px;
   background: var(--metallo-filo);
 }
-.sez-testa .linea {
-  position: relative;
-  height: 2px;
-  opacity: 1;
-  background: var(--metallo-filo);
-}
 /* una losanga d'ottone in fondo al filo */
-.sez-testa .linea::after {
-  content: "";
-  position: absolute;
-  right: -1px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  transform: rotate(45deg);
-  background: var(--metallo);
-  box-shadow: 0 0 0 2px var(--parete);
-}
 .divisorio,
 .carta-testa,
 .scelta-testa {
@@ -252,16 +234,14 @@ body {
 }
 
 /* ——— lastre di pietra incise: le misure della scheda, i numeri, gli strumenti di Consigliami ——— */
-.misure,
-.strumenti {
+.misure {
   gap: 7px;
   border: 0;
 }
 .misure.seconda {
   margin-top: 7px;
 }
-.misure div,
-.strumenti div {
+.misure div {
   background:
     var(--grana) 0 0 / 240px 240px,
     var(--incavo);
@@ -271,16 +251,14 @@ body {
     inset 0 0 0 1px var(--filo-2),
     0 1px 0 var(--luce-bordo);
 }
-.misure div + div,
-.strumenti div + div {
+.misure div + div {
   border-left: 0;
 }
 .misure .v {
   color: var(--ottone-testo);
 }
 /* sulla pietra scavata --cenere è sotto 4,5:1 */
-.misure .k,
-.strumenti .k {
+.misure .k {
   color: var(--seppia);
 }
 

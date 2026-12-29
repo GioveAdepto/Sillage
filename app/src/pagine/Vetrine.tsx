@@ -1,10 +1,11 @@
+import TornaAdAltro from "../componenti/TornaAdAltro";
 import { Link, useParams } from "react-router";
 import type { Profumo } from "../tipi";
 import { useDati } from "../dati";
 import { eCampione } from "../profumo";
 import { Mini, useTitolo } from "../componenti/comuni";
 import { useDalPonte } from "../componenti/dalPonte";
-import { IconaAvanti } from "../componenti/Icone";
+import { IconaAvanti, IconaIndietro } from "../componenti/Icone";
 
 /* Le vetrine degli altri (decisione dell'utente: agli altri si mostra solo la collezione). Le vede solo chi è
    entrato, in sola lettura; mai diario, note personali, residuo, ricette o consigli. */
@@ -34,7 +35,7 @@ export function Vetrine() {
   const altri = (dati?.persone ?? []).filter((p) => p.id !== chi?.persona);
   return (
     <section className="indice pagina-vetrine">
-      <p className="incisa">Sillage</p>
+      <TornaAdAltro />
       <h1 className="titolo-pagina">Le vetrine</h1>
       <div className="filo-ottone" />
       <p className="testo">Le collezioni delle altre persone di Sillage. Il loro diario resta loro.</p>
@@ -55,7 +56,6 @@ export function Vetrine() {
                   <b>{p.nome}</b>
                   <span>{p.profumi === 1 ? "1 profumo" : `${p.profumi} profumi`}</span>
                 </span>
-                <span className="indice-tappa" />
                 <IconaAvanti className="indice-freccia" />
               </Link>
             </li>
@@ -91,11 +91,10 @@ export function VetrinaDi() {
   );
   return (
     <section className="vetrina-altro">
-      <p className="incisa">
-        <Link className="collegamento" to="/vetrine">
-          Le vetrine
-        </Link>
-      </p>
+      <Link className="torna" to="/vetrine" state={{ da: "altro" }}>
+        <IconaIndietro />
+        Le vetrine
+      </Link>
       <h1 className="titolo-pagina">{dati?.nome ? "La vetrina di " + dati.nome : "Una vetrina"}</h1>
       <div className="filo-ottone" />
       {!chi?.persona ? (
@@ -116,7 +115,6 @@ export function VetrinaDi() {
             <section className="sez" aria-labelledby="t-boccette">
               <div className="sez-testa">
                 <h3 id="t-boccette">Boccette</h3>
-                <i className="linea" />
               </div>
               <ul className="classifica">{boccette.map(riga)}</ul>
             </section>
@@ -125,7 +123,6 @@ export function VetrinaDi() {
             <section className="sez" aria-labelledby="t-campioni">
               <div className="sez-testa">
                 <h3 id="t-campioni">Campioni</h3>
-                <i className="linea" />
               </div>
               <ul className="classifica">{campioni.map(riga)}</ul>
             </section>

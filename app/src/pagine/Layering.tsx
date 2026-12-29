@@ -39,7 +39,6 @@ export default function Layering() {
   if (!dati)
     return (
       <section className="segnaposto">
-        <p className="incisa">Layering</p>
         <h1 className="titolo-pagina">Un momento…</h1>
       </section>
     );
@@ -47,8 +46,8 @@ export default function Layering() {
   return (
     <section className="vista layering">
       <Testata
-        incisa="Layering"
-        titolo="Due strati"
+        daAltro
+        titolo="Layering"
         testo={`${layering.length} abbinamenti fra le tue boccette. Il più denso sotto, il più leggero sopra, e dieci minuti prima di giudicare.`}
       />
       <ol className="regole">

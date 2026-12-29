@@ -160,6 +160,7 @@ try {
   const p3 = await ctx3.newPage();
   seguiErrori(p3);
   await p3.goto(srv.url + "#/profumo/37");
+  await p3.click("#scheda-mio", { timeout: 20000 });
   await p3.waitForSelector(".scheda-finito", { timeout: 20000 });
   await p3.click("text=L'ho finito");
   await p3.waitForSelector(".finito-nota", { timeout: 10000 });

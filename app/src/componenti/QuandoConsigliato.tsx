@@ -80,7 +80,6 @@ export default function QuandoConsigliato({ p, tutti }: { p: Profumo; tutti: Pro
     <section className="sez quando-cons" aria-labelledby="t-quando">
       <div className="sez-testa">
         <h3 id="t-quando">Quando te lo consiglierei</h3>
-        <i className="linea" />
         <span className="scala">posto su {totale}</span>
       </div>
       <div className="quando-griglia" role="table" aria-label="Il suo posto in Consigliami, mese per mese">

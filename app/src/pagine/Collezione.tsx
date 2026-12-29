@@ -1,27 +1,30 @@
 import { Link, useLocation, useNavigate, useSearchParams, useViewTransitionState } from "react-router";
+import { flushSync } from "react-dom";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { Profumo } from "../tipi";
 import { useDati } from "../dati";
-import { COLORI, FAMIGLIE, adesso, eCampione, eFinito, eNovita, immagineAssoluta, migliaia, nr, voto, type Vetrina } from "../profumo";
+import { COLORI, adesso, eCampione, eFinito, eNovita, immagineAssoluta, migliaia, nr, voto, type Vetrina } from "../profumo";
 import { ETICHETTE_FILTRO, FILTRI_VALIDI, GRUPPI_FILTRO, ORDINAMENTI, ORDINE_DI_PARTENZA, quantiCon, selezione, type Scelte } from "../viste/filtri";
 import { Boccetta, Mini, useMenoMovimento, useTitolo } from "../componenti/comuni";
 import { useAvviso } from "../componenti/Avvisi";
-import { IconaCerca, IconaX } from "../componenti/Icone";
+import { IconaCerca, IconaGiu, IconaX } from "../componenti/Icone";
 import { InAttesa } from "../componenti/AggiunteVive";
 import { useMeteo } from "../meteo-contesto";
 
-/* La collezione: due vetrine (boccette e campioni), la ricerca, le scelte rapide, il cassetto dei filtri con gli
-   ordinamenti e le mensole. Tutto vive nell'indirizzo (#/?v=campioni&f=verde,ufficio&n=vetiver&o=rating&q=…):
+/* La collezione: due vetrine (boccette e campioni), la ricerca (dalla lente), una sola riga di filtri con quelli scelti
+   davanti (la × li toglie), il cassetto con tutti i filtri, l'ordine accanto alle mensole. Tutto vive nell'indirizzo (#/?v=campioni&f=verde,ufficio&n=vetiver&o=rating&q=…):
    «indietro» lo ritrova, una nuova apertura riparte pulita. Le regole sono in src/viste/filtri.ts, verificate con
    strumenti/verifica-filtri.mjs. #/?vedi=24 arriva da un'altra pagina: si scorre fino alla teca (chiusa) e la si
    illumina. «Confronta» sceglie fino a tre teche (?scegli=1&sel=3,24). */
 
 // le boccette scendono sulla mensola solo la prima volta che si apre la vetrina
 let giaPosate = false;
+const maiuscola = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const lista = (x: string | null) => (x ? x.split(",").filter(Boolean) : []);
-const RAPIDI: [string, string][] = [
-  ["adesso", "Adesso"], ["ufficio", "Ufficio"], ["appuntamento", "Appuntamento"], ["sera", "Sera"], ["dupe", "Cloni"], ["recenti", "Novità"]
-];
+// le scelte rapide, dopo quelle attive: stesso nome nella riga, nel cassetto e quando sono scelte
+const RAPIDI = ["adesso", ...COLORI, "ufficio", "appuntamento", "sera", "dupe", "recenti"];
+/** «6 boccette», «1 campione» */
+const quante = (n: number, v: Vetrina) => `${n} ${v === "campioni" ? (n === 1 ? "campione" : "campioni") : n === 1 ? "boccetta" : "boccette"}`;
 const INCLINAZIONE = 16; // gradi ai bordi della nicchia
 
 export default function Collezione() {
@@ -66,6 +69,25 @@ export default function Collezione() {
     imposta({ n: [...s].join(",") || null });
   };
   const azzera = () => imposta({ f: null, n: null, q: null });
+  // la ricerca compare dalla lente; il campo prende il fuoco nello stesso tocco, se no l'iPhone non apre la tastiera
+  const [cercaAperta, setCercaAperta] = useState(false);
+  const conCerca = cercaAperta || !!cerca;
+  const campo = useRef<HTMLInputElement>(null);
+  const lente = () => {
+    if (conCerca) {
+      setCercaAperta(false);
+      if (cerca) imposta({ q: null });
+      return;
+    }
+    flushSync(() => setCercaAperta(true));
+    campo.current?.focus();
+  };
+  // i filtri scelti stanno in testa alla riga: a ogni scelta la riga torna all'inizio, così si vedono
+  const riga = useRef<HTMLDivElement>(null);
+  const chiaveFiltri = [...filtri, ...note].join();
+  useEffect(() => {
+    if (riga.current) riga.current.scrollLeft = 0;
+  }, [chiaveFiltri]);
   // il cassetto si apre con un passo nella cronologia: «indietro» lo chiude
   const apriCassetto = () => {
     const n = new URLSearchParams(par);
@@ -106,7 +128,6 @@ export default function Collezione() {
   const quanti = (f?: string, n?: string) => quantiCon(profumi, vetrina, scelte, momento, f, n);
   const nVetrine = useMemo(() => ({ boccette: profumi.filter((p) => !eCampione(p)).length, campioni: profumi.filter(eCampione).length }), [profumi]);
   const ciSonoNovita = profumi.some((p) => eNovita(p));
-  const famiglieAttive = COLORI.filter((c) => filtri.has(c));
 
   /* Arrivo da un'altra pagina, in due tempi: prima l'indirizzo si pulisce (vetrina giusta, filtri tolti), poi,
      quando la teca è davvero sulla mensola, si scorre fino a lei e si illumina. */
@@ -218,7 +239,7 @@ export default function Collezione() {
         <div className="filo-ottone" />
         <p className="testo">La tua vetrina è vuota.</p>
         <InAttesa />
-        <p className="testo-piccolo">I tuoi profumi, boccette e campioni, si aggiungono da Aggiungi profumo (anche da Altro).</p>
+        <p className="testo-piccolo">I tuoi profumi, boccette e campioni, si aggiungono da «Aggiungi un profumo» (anche da Altro).</p>
         <Link className="collegamento" to="/aggiungi">
           Aggiungi il primo profumo
         </Link>
@@ -247,20 +268,17 @@ export default function Collezione() {
     <section className="collezione">
       <header className="maison">
         <div className="riga">
-          <div>
-            <p className="incisa">Collezione privata</p>
-            <h1 className="marchio">Sillage</h1>
-          </div>
-          <p className="conta">
-            <b>{profumi.length}</b>fragranze
-          </p>
+          <h1 className="marchio">Sillage</h1>
+          <p className="conta vh">{profumi.length} fragranze</p>
+          <button type="button" className="tondo" aria-label={conCerca ? "Chiudi la ricerca" : "Cerca nella collezione"} aria-expanded={conCerca} onClick={lente}>
+            <IconaCerca />
+          </button>
           <Link className="piu-ottone" to="/aggiungi" aria-label="Aggiungi un profumo">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
           </Link>
         </div>
-        <div className="filo-ottone" />
         <InAttesa />
 
         <div className="vetrine" role="group" aria-label="Vetrina">
@@ -278,10 +296,10 @@ export default function Collezione() {
           ))}
         </div>
 
-        <label className="cerca">
+        <label className="cerca" hidden={!conCerca}>
           <IconaCerca />
           <span className="vh">Cerca nella collezione</span>
-          <input type="search" placeholder="Nome, marca o nota" autoComplete="off" enterKeyHint="search" value={cerca} onChange={(e) => imposta({ q: e.target.value })} />
+          <input ref={campo} type="search" placeholder="Nome, marca o nota" autoComplete="off" enterKeyHint="search" value={cerca} onChange={(e) => imposta({ q: e.target.value })} />
           {cerca ? (
             <button type="button" className="cerca-via" aria-label="Svuota la ricerca" onClick={() => imposta({ q: null })}>
               <IconaX />
@@ -289,75 +307,56 @@ export default function Collezione() {
           ) : null}
         </label>
 
-        <div className="filtri" role="group" aria-label="Scelte rapide">
+        <div className="filtri" role="group" aria-label="Filtri" ref={riga}>
           <button type="button" className={"chip chip-cassetto" + (nAttivi ? " acceso" : "")} onClick={apriCassetto} aria-haspopup="dialog">
             Filtri{nAttivi ? <small>{nAttivi}</small> : null}
           </button>
-          <button type="button" className="chip" aria-pressed={!famiglieAttive.length} onClick={() => imposta({ f: [...filtri].filter((f) => !COLORI.includes(f as never)).join(",") || null })}>
-            Tutte
-          </button>
-          {COLORI.map((c) => {
-            const on = filtri.has(c),
-              n = quanti(c);
-            return (
-              <button key={c} type="button" className={"chip chip-" + c + (!on && !n ? " zero" : "")} aria-pressed={on} title={FAMIGLIE[c].lunga} onClick={() => commuta(c)}>
-                <i className="gemma" aria-hidden="true" />
-                {FAMIGLIE[c].breve} <small>{n}</small>
-              </button>
-            );
-          })}
-          {RAPIDI.filter(([k]) => k !== "recenti" || ciSonoNovita).map(([k, l]) => {
-            const on = filtri.has(k),
-              n = quanti(k);
-            return (
-              <button
-                key={k}
-                type="button"
-                className={"chip chip-rapido" + (!on && !n ? " zero" : "")}
-                aria-pressed={on}
-                title={k === "adesso" ? `Adatti a ${momento.nome}, ${momento.momento === "sera" ? "di sera" : "di giorno"}` : ETICHETTE_FILTRO[k]}
-                onClick={() => commuta(k)}
-              >
-                {k === "adesso" ? `Adesso · ${momento.nome}, ${momento.momento}${momento.meteo ? ` · ${momento.meteo.temperatura}°` : ""}` : l} <small>{n}</small>
-              </button>
-            );
-          })}
-        </div>
-
-        {nAttivi ? (
-          <div className="attivi" aria-label="Filtri attivi">
-            {[...filtri].map((f) => (
-              <button key={f} type="button" className="tolgo" onClick={() => commuta(f)}>
-                {ETICHETTE_FILTRO[f] || f}
-                <IconaX />
-              </button>
-            ))}
-            {[...note].map((n) => (
-              <button key={"n" + n} type="button" className="tolgo nota" onClick={() => commutaNota(n)}>
-                {n}
-                <IconaX />
-              </button>
-            ))}
-            <button type="button" className="collegamento" onClick={azzera}>
-              Azzera tutto
+          {[...filtri].map((f) => (
+            <Scelto key={"via-" + f} nome={ETICHETTE_FILTRO[f] || f} togli={() => commuta(f)} />
+          ))}
+          {[...note].map((n) => (
+            <Scelto key={"via-nota-" + n} nome={maiuscola(n)} togli={() => commutaNota(n)} />
+          ))}
+          {RAPIDI.filter((k) => !filtri.has(k) && (k !== "recenti" || ciSonoNovita)).map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={"chip" + (quanti(k) ? "" : " zero")}
+              title={k === "adesso" ? `Adatti a ${momento.nome}, ${momento.momento === "sera" ? "di sera" : "di giorno"}` : undefined}
+              onClick={() => commuta(k)}
+            >
+              {ETICHETTE_FILTRO[k]}
             </button>
-          </div>
-        ) : null}
+          ))}
+        </div>
       </header>
 
       <div className="registro">
         <span>
-          {r.lista.length === r.tot ? `In vetrina · ${r.lista.length}` : `${r.lista.length} di ${r.tot}`}
-          {" · "}
-          {ORDINAMENTI.find((o) => o.k === ordine)!.lbl.toLowerCase()}
+          {r.lista.length === r.tot ? "" : `${r.lista.length} di `}
+          {quante(r.tot, vetrina)}
         </span>
-        <span>
+        <span className="registro-comandi">
           {scegli ? (
             "tocca fino a tre teche"
           ) : (
-            <button type="button" className="collegamento" onClick={() => imposta({ scegli: "1" })}>
-              Confronta
-            </button>
+            <>
+              {/* il menu dell'ordine è quello del telefono, trasparente sopra il nome dell'ordine scelto */}
+              <label className="ordina">
+                <span>{ORDINAMENTI.find((o) => o.k === ordine)!.breve}</span>
+                <IconaGiu />
+                <select aria-label="Ordina per" value={ordine} onChange={(e) => imposta({ o: e.target.value === ORDINE_DI_PARTENZA ? null : e.target.value })}>
+                  {ORDINAMENTI.map((o) => (
+                    <option key={o.k} value={o.k}>
+                      {o.lbl}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className="collegamento" onClick={() => imposta({ scegli: "1" })}>
+                Confronta
+              </button>
+            </>
           )}
         </span>
       </div>
@@ -390,11 +389,9 @@ export default function Collezione() {
           vetrina={vetrina}
           scelte={scelte}
           momento={momento}
-          ordine={ordine}
           noteChips={dati.note}
           commuta={commuta}
           commutaNota={commutaNota}
-          ordina={(o) => imposta({ o: o === ORDINE_DI_PARTENZA ? null : o })}
           azzera={azzera}
           chiudi={chiudiCassetto}
           nMostra={r.lista.length}
@@ -428,18 +425,26 @@ export default function Collezione() {
   );
 }
 
+/** Un filtro scelto, in testa alla riga: toccandolo si toglie. */
+function Scelto({ nome, togli }: { nome: string; togli: () => void }) {
+  return (
+    <button type="button" className="chip scelto" aria-label={"Togli il filtro " + nome} onClick={togli}>
+      {nome}
+      <IconaX />
+    </button>
+  );
+}
+
 /* Il cassetto dei filtri (gruppiFiltro e costruisciFoglio nell'app di oggi): stagione, occasione, famiglia, momento,
-   provenienza, le note olfattive e l'ordine. Ogni scelta dice quante ne resterebbero. */
+   provenienza e le note olfattive. Ogni scelta dice quante ne resterebbero. */
 function Cassetto({
   profumi,
   vetrina,
   scelte,
   momento,
-  ordine,
   noteChips,
   commuta,
   commutaNota,
-  ordina,
   azzera,
   chiudi,
   nMostra,
@@ -449,11 +454,9 @@ function Cassetto({
   vetrina: Vetrina;
   scelte: Scelte;
   momento: ReturnType<typeof adesso>;
-  ordine: string;
   noteChips: string[];
   commuta: (f: string) => void;
   commutaNota: (n: string) => void;
-  ordina: (o: string) => void;
   azzera: () => void;
   chiudi: () => void;
   nMostra: number;
@@ -481,10 +484,7 @@ function Cassetto({
     <div className="fondale" onClick={(e) => e.target === e.currentTarget && chiudi()}>
       <div className="cassetto" role="dialog" aria-modal="true" aria-labelledby="t-cassetto" tabIndex={-1} ref={pannello}>
         <header className="cassetto-testa">
-          <div>
-            <p className="incisa">Filtri e ordine</p>
-            <h2 id="t-cassetto">{nAttivi === 0 ? "Tutta la collezione" : `${nMostra} di ${tot} ${vetrina === "campioni" ? "campioni" : "boccette"}`}</h2>
-          </div>
+          <h2 id="t-cassetto">Filtri</h2>
           <button type="button" className="cf-x" onClick={chiudi} aria-label="Chiudi">
             <IconaX />
           </button>
@@ -501,7 +501,7 @@ function Cassetto({
             <div className="chips">
               {noteChips
                 .filter((_, i) => tutteLeNote || i < 16)
-                .map((n) => voce("n" + n, n.charAt(0).toUpperCase() + n.slice(1), scelte.note.has(n), quantiCon(profumi, vetrina, scelte, momento, undefined, n), () => commutaNota(n)))}
+                .map((n) => voce("n" + n, maiuscola(n), scelte.note.has(n), quantiCon(profumi, vetrina, scelte, momento, undefined, n), () => commutaNota(n)))}
             </div>
             {noteChips.length > 16 ? (
               <button type="button" className="collegamento" onClick={() => setTutteLeNote(!tutteLeNote)}>
@@ -509,23 +509,13 @@ function Cassetto({
               </button>
             ) : null}
           </section>
-          <section className="cassetto-gruppo">
-            <p className="incisa">Ordina per</p>
-            <div className="chips">
-              {ORDINAMENTI.map((o) => (
-                <button key={o.k} type="button" className="chip" aria-pressed={o.k === ordine} onClick={() => ordina(o.k)}>
-                  {o.lbl}
-                </button>
-              ))}
-            </div>
-          </section>
         </div>
         <footer className="cassetto-piede">
           <button type="button" className="btn-filo" onClick={azzera} disabled={!nAttivi}>
             Azzera
           </button>
           <button type="button" className="btn-filo pieno" onClick={chiudi}>
-            {nMostra === tot ? "Mostra la collezione" : `Mostra ${nMostra} ${nMostra === 1 ? (vetrina === "campioni" ? "campione" : "boccetta") : vetrina === "campioni" ? "campioni" : "boccette"}`}
+            {nMostra === tot ? "Mostra la collezione" : `Mostra ${quante(nMostra, vetrina)}`}
           </button>
         </footer>
       </div>
@@ -589,7 +579,7 @@ function Teca({
         <p className="marca">{p.brand}</p>
         <h2 className="nome">{p.name}</h2>
         <p className="dati">
-          {p.conc} · {p.famiglia}
+          {[p.conc, p.famiglia].filter(Boolean).join(" · ")}
         </p>
         {p.rating ? (
           <p className="voto">

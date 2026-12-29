@@ -46,6 +46,11 @@ export const IconaAvanti = (p: P) => (
     <path d="M9.5 5.5 16 12l-6.5 6.5" />
   </svg>
 );
+export const IconaGiu = (p: P) => (
+  <svg {...base} strokeWidth={1.8} {...p}>
+    <path d="M6 9.5l6 6 6-6" />
+  </svg>
+);
 export const IconaSi = (p: P) => (
   <svg {...base} strokeWidth={1.6} {...p}>
     <path d="M5 12.5l4.2 4.2L19 7" />
