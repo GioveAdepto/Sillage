@@ -96,7 +96,7 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
-- **Vapore più leggero** (28/12, branch `vapore-leggero`, da unire col via libera): a riposo 30 fotogrammi al secondo, a
+- **Vapore più leggero** (pubblicato il 29/12, branch `vapore-leggero`): a riposo 30 fotogrammi al secondo, a
   piena velocità sotto il dito. Deve sembrare uguale a prima; guardare se il telefono scalda o consuma meno. Tolte le
   scritte piccole «Consigliami», «Diario» e «Numeri» sopra i titoli: le dice già la barra.
 
