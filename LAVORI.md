@@ -96,6 +96,10 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Vapore più leggero** (pubblicato il 29/12, branch `vapore-leggero`): a riposo 30 fotogrammi al secondo, a
+  piena velocità sotto il dito. Deve sembrare uguale a prima; guardare se il telefono scalda o consuma meno. Tolte le
+  scritte piccole «Consigliami», «Diario» e «Numeri» sopra i titoli: le dice già la barra.
+
 - **Ritocchi di leggibilità** (28/12, pubblicati, branch `ritocchi-leggibilita`): «Moderato» sta nel riquadro
   della scheda; in Consigliami «Lo metto oggi» si vede all'apertura, sotto il nome; etichette minuscole più grandi e più
   scure sulle lastre; le tacche di «Quanto ne resta» si prendono meglio col dito; via i testi superati («con la chiave», «in prova»).

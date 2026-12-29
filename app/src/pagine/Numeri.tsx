@@ -25,14 +25,13 @@ export default function Numeri() {
   if (!dati || !n)
     return (
       <section className="segnaposto">
-        <p className="incisa">Numeri</p>
         <h1 className="titolo-pagina">Un momento…</h1>
       </section>
     );
   const tot = n.boccette;
   return (
     <section className="vista numeri">
-      <Testata incisa="Numeri" titolo="La collezione in cifre" testo="Tocca un profumo per trovarlo nella sua teca." />
+      <Testata titolo="La collezione in cifre" testo="Tocca un profumo per trovarlo nella sua teca." />
 
       <div className="misure">
         <div>

@@ -10,6 +10,12 @@ import { tintaVapore } from "./Luce";
    («Lo metto oggi»). */
 type Rgb = [number, number, number];
 
+/* Il vapore è lento: a riposo bastano 30 fotogrammi al secondo, metà lavoro per il telefono. Mentre il dito lo smuove
+   (e per poco dopo) va a piena velocità, per seguirlo da vicino. La soglia sta un po' sotto i 33 ms: uno schermo a
+   60 Hz salta un fotogramma sì e uno no, senza scatti. */
+const OGNI_MS = 1000 / 30 - 4;
+const DOPO_IL_DITO_MS = 1200;
+
 export default function Vapore({ colore, spinta = 0 }: { colore: Rgb; spinta?: number }) {
   const tela = useRef<HTMLCanvasElement>(null);
   const riduci = useMenoMovimento();
@@ -45,6 +51,7 @@ export default function Vapore({ colore, spinta = 0 }: { colore: Rgb; spinta?: n
     // il colore scivola verso quello nuovo, non salta
     let col: Rgb = [...stato.current.colore] as Rgb;
     let prima: { x: number; y: number } | null = null;
+    let mosso = -Infinity; // l'ultima volta che il dito ha smosso il vapore
     const tocca = (cx: number, cy: number) => {
       const r = cv.getBoundingClientRect();
       if (cy < r.top || cy > r.bottom || cx < r.left || cx > r.right) {
@@ -56,7 +63,10 @@ export default function Vapore({ colore, spinta = 0 }: { colore: Rgb; spinta?: n
       if (prima) {
         const dx = Math.max(-0.05, Math.min(0.05, x - prima.x)),
           dy = Math.max(-0.05, Math.min(0.05, y - prima.y));
-        if (dx || dy) m.spingi(x, y, dx, dy);
+        if (dx || dy) {
+          m.spingi(x, y, dx, dy);
+          mosso = performance.now();
+        }
       }
       prima = { x, y };
     };
@@ -72,12 +82,15 @@ export default function Vapore({ colore, spinta = 0 }: { colore: Rgb; spinta?: n
       giro = 0;
     const ciclo = (ora: number) => {
       giro = requestAnimationFrame(ciclo);
-      const dt = Math.min(0.033, (ora - ultimo) / 1000);
+      if (ora - ultimo < OGNI_MS && ora - mosso > DOPO_IL_DITO_MS) return;
+      const dt = Math.min(0.034, Math.max(0, ora - ultimo) / 1000);
       ultimo = ora;
       if (!visibile || document.hidden) return;
       const s = stato.current;
-      col = col.map((v, i) => v + (s.colore[i] - v) * 0.04) as Rgb;
-      s.spinta *= 0.98;
+      const passi = dt * 60; // le costanti qui sotto sono tarate a 60 fotogrammi al secondo
+      const verso = 1 - Math.pow(0.96, passi);
+      col = col.map((v, i) => v + (s.colore[i] - v) * verso) as Rgb;
+      s.spinta *= Math.pow(0.98, passi);
       const luce = tintaVapore();
       const c = col.map((v, i) => Math.min(1, v * 0.55 + luce[i] * 0.45));
       const dk = scuro.matches;
@@ -383,13 +396,15 @@ void main(){vec2 uv=gl_FragCoord.xy/r;vec2 p=vec2((uv.x-.5)*r.x/r.y,uv.y-.2);
   const t0 = performance.now();
   return {
     avvia() {},
-    disegna(_dt, forza, col, scuro) {
+    disegna(dt, forza, col, scuro) {
+      const passi = dt * 60,
+        verso = (q: number) => 1 - Math.pow(1 - q, passi);
       const vivo = performance.now() - P.ult < 1200;
-      P.a += ((vivo ? 1 : 0) - P.a) * (vivo ? 0.03 : 0.015);
-      P.vx *= 0.97;
-      P.vy *= 0.97;
-      P.x += (P.tx - P.x) * 0.08;
-      P.y += (P.ty - P.y) * 0.08;
+      P.a += ((vivo ? 1 : 0) - P.a) * verso(vivo ? 0.03 : 0.015);
+      P.vx *= Math.pow(0.97, passi);
+      P.vy *= Math.pow(0.97, passi);
+      P.x += (P.tx - P.x) * verso(0.08);
+      P.y += (P.ty - P.y) * verso(0.08);
       gl.uniform2f(u.pm, P.x, P.y);
       gl.uniform2f(u.pv, P.vx, P.vy);
       gl.uniform1f(u.pa, P.a);

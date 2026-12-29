@@ -161,6 +161,7 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
 - **Boccetta**: ferma. Si muovono solo un riflesso (fascia di luce mascherata sulla sagoma) e il bordo verso il faretto,
   col giroscopio o col mouse; a riposo tornano al centro. Mai ruotare o piegare la foto.
 - **Vapore**: dietro la boccetta, ai lati, lento; colore = colore del profumo mescolato alla luce. Interattivo col dito.
+  A riposo 30 fotogrammi al secondo (dal 28/12, per consumare meno), a piena velocità mentre il dito lo smuove.
 - **Barra in basso**: capsula di vetro sospesa a 14px dal fondo, losanga d'ottone sopra la voce attiva; Consigliami
   per prima.
 - **Accordi a ghiera** (anello SVG a spicchi coi colori di famiglia) e **stagioni come fiale** che si riempiono (con
@@ -180,6 +181,7 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
 ## Ricetta: una pagina nuova
 
 1. Un file in `app/src/pagine/`, un indirizzo in `app/src/rotte.tsx` (nessuna memoria: le scelte nell'indirizzo).
-2. In testa `Testata` (incisa, titolo, testo) da `componenti/Righe.tsx`; le parti in `Sezione`.
+2. In testa `Testata` (incisa, titolo, testo) da `componenti/Righe.tsx`; le parti in `Sezione`. L'incisa si mette solo se
+   dice qualcosa in più: mai se ripete la voce accesa nella barra (Consigliami, Diario e Numeri non ce l'hanno).
 3. Profumi nominati: `Tessera` o righe con `Mini`, che portano alla teca (`#/?vedi=ID`).
 4. Solo token di `token.css`; provare in chiaro e in scuro, a 390px e largo, con «meno movimento».
