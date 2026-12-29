@@ -75,7 +75,7 @@ export default function Diario() {
   return (
     <section className="diario">
       <header className="diario-testa">
-        <h1 className="titolo-pagina">Cosa hai indossato</h1>
+        <h1 className="titolo-pagina">Diario</h1>
         <div className="filo-ottone" />
       </header>
 
@@ -527,7 +527,6 @@ function Cronologia({ perGiorno, scegli }: { perGiorno: Map<string, Voce[]>; sce
     <section className="sez cronologia" aria-labelledby="t-cron">
       <div className="sez-testa">
         <h3 id="t-cron">Cronologia</h3>
-        <i className="linea" />
       </div>
       {!tutte.length ? (
         <p className="diario-vuoto">

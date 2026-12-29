@@ -72,9 +72,7 @@
 .ag-passi li {
   display: grid;
   gap: 7px;
-  font: 500 10.5px/1.1 var(--f-dati);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 400 13px/1.1 var(--f-dati);
   color: var(--cenere);
 }
 .ag-passi li::before {
@@ -139,9 +137,7 @@
 .ag-ris-marca {
   display: block;
   margin-top: 4px;
-  font: 500 10px/1.2 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 13px/1.2 var(--f-dati);
   color: var(--seppia);
 }
 .ag-ris-stato {
@@ -170,9 +166,7 @@
   align-items: center;
   gap: 12px;
   margin: 26px 0 0;
-  font: 500 10.5px/1 var(--f-dati);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font: 400 13px/1 var(--f-dati);
   color: var(--cenere);
 }
 .ag-oppure::before,
@@ -363,9 +357,7 @@
 .ag-campo label,
 .ag-et {
   padding-top: 10px;
-  font: 500 10px/1.2 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 13px/1.2 var(--f-dati);
   color: var(--cenere);
 }
 .ag-campo input,
@@ -807,9 +799,7 @@
   gap: 2px;
 }
 .ag-serve dt {
-  font: 500 10.5px/1.25 var(--f-dati);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font: 400 13px/1.25 var(--f-dati);
   color: var(--ottone-testo);
 }
 .ag-serve dd {

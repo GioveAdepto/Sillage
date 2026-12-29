@@ -363,9 +363,7 @@ body {
 }
 .perche-titolo {
   margin: 18px 0 0;
-  font: 500 11px/1 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 13.5px/1 var(--f-dati);
   color: var(--ottone-testo);
 }
 .perche-titolo + .motivi {
@@ -406,24 +404,6 @@ body {
 /* mentre la scheda si sposta col dito la pagina non deve allargarsi di lato */
 .foglio {
   overflow-x: clip;
-}
-/* gli accordi a ghiera */
-.ghiera {
-  display: block;
-  width: 140px;
-  height: 140px;
-  margin: 6px auto 16px;
-  transform: rotate(-90deg);
-}
-.ghiera circle {
-  fill: none;
-  stroke: var(--c, var(--ottone));
-  stroke-width: 12;
-  transition: stroke-dasharray 900ms var(--curva);
-}
-.ghiera .ghiera-fondo {
-  stroke: var(--vetro);
-  stroke-width: 14;
 }
 /* le stagioni come fiale */
 .fiale {

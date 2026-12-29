@@ -74,7 +74,7 @@ try {
 
   // Altro ▸ Aggiungi profumo
   await page.goto(srv.url + "#/altro");
-  await page.click("text=Aggiungi profumo");
+  await page.click("text=Aggiungi un profumo");
   await page.waitForSelector(".aggiungi input[type=search]", { timeout: 10000 });
   await page.fill(".aggiungi input[type=search]", "eros");
   await page.waitForSelector(".ag-ris", { timeout: 10000 });

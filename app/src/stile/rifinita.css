@@ -1,0 +1,717 @@
+/* Boutique rifinita (DESIGN.md, scelta il 29/12/2026): gli stessi materiali con meno segni. Tutto è parente della barra
+   in basso (capsule), i titoli hanno il carattere della maison, una sola cornice per volta, niente maiuscole spaziate.
+   Con i comandi nuovi: filtri in una riga, scheda in quattro parti, menu «…», Altro in gruppi. Si carica per ultimo. */
+:root {
+  /* la parete resta di travertino, senza le righe sopra */
+  --vena: transparent;
+  --vena-2: transparent;
+  --capsula: 999px;
+  --raggio-lastra: 22px;
+  --togli: #9a3a22;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --togli: #eb9b82;
+  }
+}
+
+/* ——— capsule: pillole e bottoni ——— */
+.chip {
+  padding-inline: 15px;
+  border-radius: var(--capsula);
+  border-color: var(--filo-2);
+  background: var(--vetro);
+  box-shadow: none;
+  font-size: 14.5px;
+}
+.chip[aria-pressed="true"],
+.chip.scelto,
+.chip-calendario.scelto {
+  border-color: transparent;
+  background: var(--metallo);
+  color: var(--su-ottone);
+  font-weight: 500;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.chip.scelto svg {
+  width: 13px;
+  height: 13px;
+  margin-right: -3px;
+  opacity: 0.75;
+}
+.chip-cassetto.acceso {
+  border-color: var(--filo-3);
+  box-shadow: none;
+}
+.chip-cassetto small {
+  border-radius: var(--capsula);
+}
+.uso-mom button {
+  border-radius: var(--capsula);
+}
+.btn-filo {
+  border: 1px solid var(--filo-3);
+  border-radius: var(--capsula);
+  background: transparent;
+  box-shadow: none;
+  font: 500 16px/1.2 var(--f-dati);
+}
+.btn-filo.pieno {
+  border-color: transparent;
+}
+.btn-filo.pieno:not(:focus-visible),
+.indossa:not(.fatto):not(:focus-visible) {
+  outline: 0;
+}
+.indossa {
+  height: 58px;
+  border-radius: var(--capsula);
+  font: 500 17.5px/1.2 var(--f-dati);
+}
+.indossa::after {
+  left: 28px;
+  right: 28px;
+}
+.metto-piccolo {
+  height: 42px;
+  padding-inline: 15px;
+  border-color: var(--filo-3);
+  border-radius: var(--capsula);
+  background: transparent;
+  box-shadow: none;
+  font: 500 14px/1.2 var(--f-dati);
+}
+.metto-piccolo.fatto {
+  background: var(--piastra);
+}
+.targa,
+.novita {
+  padding: 4px 10px;
+  border: 1px solid var(--filo-3);
+  border-radius: var(--capsula);
+  background: transparent;
+  box-shadow: none;
+  font: 400 13px/1.2 var(--f-dati);
+}
+.tondo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--inchiostro);
+  cursor: pointer;
+}
+.tondo svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ——— titoli: il carattere della maison, niente losanghe né filo accanto ——— */
+.titolo-pagina {
+  font-size: 46px;
+  letter-spacing: -0.01em;
+}
+.titolo-pagina + .filo-ottone {
+  opacity: 0.6;
+  height: 1px;
+}
+.sez {
+  margin-top: 44px;
+}
+.sez-testa {
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+.sez-testa h3 {
+  font: 500 27px/1.1 var(--f-maison);
+  letter-spacing: -0.005em;
+  color: var(--inchiostro);
+}
+.sez-testa .scala {
+  margin-left: auto;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.marca {
+  font-size: 14px;
+  color: var(--seppia);
+}
+.titolo .marca {
+  font-size: 16px;
+}
+.nome-grande {
+  margin-top: 4px;
+  font-size: clamp(46px, 14vw, 60px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.titolo .sotto {
+  margin-top: 10px;
+  font-size: 15.5px;
+}
+.mini,
+.mini.vuota {
+  border-radius: 10px;
+}
+
+/* ——— Consigliami ——— */
+.cons-scelte {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cons-sinistra {
+  min-width: 0;
+}
+/* «Oggi, Stasera, Domani, Altro giorno» stanno tutte sullo schermo */
+.cons-scelte > .chips .chip {
+  padding-inline: 12px;
+}
+.cons-scelte > .chips {
+  gap: 7px;
+}
+@media (max-width: 374px) {
+  .cons-scelte > .chips .chip {
+    padding-inline: 9px;
+  }
+  .cons-scelte > .chips {
+    gap: 5px;
+  }
+}
+/* «Dove vai?»: le pillole scorrono e sfumano, «Tutte» resta ferma a destra */
+.dove {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: calc(-1 * var(--margine));
+}
+.dove > .chips {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-right: 18px;
+  -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+}
+@media (min-width: 960px) {
+  .dove {
+    margin-left: 0;
+    align-items: flex-start;
+  }
+  .dove > .chips {
+    padding-right: 0;
+    -webkit-mask: none;
+    mask: none;
+  }
+}
+.consigliami .cons-testa h1 {
+  font-size: 34px;
+  letter-spacing: -0.01em;
+}
+.scelta {
+  outline: 0;
+  border-radius: 28px;
+}
+.scelta-testa {
+  justify-content: center;
+  background: none;
+}
+.scelta-testa .incisa {
+  font: italic 500 20px/1.2 var(--f-maison);
+  color: var(--seppia);
+}
+.scelta .titolo {
+  margin-top: 8px;
+}
+.scelta .nome-grande {
+  font-size: clamp(44px, 12.6vw, 56px);
+}
+.scelta .titolo .sotto {
+  margin-top: 6px;
+}
+.scelta .azioni {
+  margin-top: 14px;
+}
+.perche-titolo {
+  margin-top: 28px;
+  font: 500 23px/1.2 var(--f-maison);
+  color: var(--inchiostro);
+}
+.motivi li,
+.motivi li:last-child {
+  display: flex;
+  gap: 12px;
+  padding: 5px 0;
+  border: 0;
+  font-size: 15.5px;
+}
+.motivi li > i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ottone);
+  transform: translateY(-3px);
+}
+.motivi li.ma > i {
+  background: var(--ambra);
+}
+.alt > li {
+  border-color: var(--filo-2);
+}
+.alt-riga .n {
+  font-size: 23px;
+  line-height: 1.1;
+}
+.alt-testo .perche {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+}
+.osare {
+  margin-top: 18px;
+  border-top: 1px solid var(--filo-2);
+}
+.osare::before {
+  display: none;
+}
+.osare .n {
+  font: 500 23px/1.1 var(--f-maison);
+}
+
+/* ——— Collezione ——— */
+.maison .riga {
+  align-items: center;
+  gap: 2px;
+}
+.maison .marchio {
+  flex: 1;
+  margin-top: 0;
+}
+.maison .piu-ottone {
+  margin-left: 6px;
+}
+.cerca[hidden] {
+  display: none;
+}
+.filtri {
+  gap: 7px;
+}
+.registro {
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding-bottom: 0;
+}
+.registro span,
+.registro .collegamento {
+  font: 400 15px/1.2 var(--f-dati);
+  letter-spacing: 0;
+}
+.registro .collegamento {
+  min-height: 44px;
+}
+.registro-comandi {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.ordina {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+.registro .ordina span {
+  font-weight: 500;
+  color: var(--inchiostro);
+}
+.ordina svg {
+  width: 15px;
+  height: 15px;
+}
+/* il menu vero sta sopra, trasparente: lo apre il telefono col suo modo di scegliere */
+.ordina select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ordina:focus-within {
+  outline: 2px solid var(--ottone-testo);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.voce .nicchia {
+  border-radius: 24px 24px 0 0;
+}
+/* il cartellino è solo testo sotto la mensola */
+.cartellino {
+  margin-top: 0;
+  padding: 14px 4px 11px;
+  border: 0;
+  outline: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.cartellino::before {
+  display: none;
+}
+.cartellino .marca {
+  font-size: 13.5px;
+}
+.cartellino .nome {
+  margin-top: 2px;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+.cartellino .dati {
+  font-size: 13px;
+}
+.cartellino .voto {
+  margin-top: 2px;
+  padding-top: 0;
+  border: 0;
+  font-size: 13px;
+}
+.voce.nel-vassoio .cartellino {
+  background: var(--vetro-alto);
+  box-shadow:
+    0 0 0 1px var(--inchiostro),
+    inset 0 -3px 0 var(--ottone);
+}
+.voce.ancorata .cartellino {
+  animation-name: illumina;
+}
+@keyframes illumina {
+  0%,
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+  20%,
+  65% {
+    background-color: var(--vetro-alto);
+    box-shadow:
+      0 0 0 1px var(--ottone),
+      0 0 24px 3px var(--bagliore);
+  }
+}
+
+/* ——— fogli dal basso: filtri, «Dove vai?», menu «…» ——— */
+.cassetto {
+  background: var(--parete);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-top: 0;
+  border-radius: 28px 28px 0 0;
+  overflow: hidden;
+}
+.cassetto-testa {
+  align-items: center;
+  padding: 12px 10px 4px 20px;
+  border-bottom: 0;
+}
+.cassetto-testa h2 {
+  margin: 0;
+  font-size: 28px;
+}
+.cassetto-testa .cf-x {
+  position: static;
+  width: 44px;
+  height: 44px;
+}
+.cassetto-testa .cf-x svg {
+  width: 20px;
+  height: 20px;
+}
+.cassetto-gruppo .incisa {
+  font-size: 15px;
+}
+.cassetto-gruppo .chips {
+  gap: 8px;
+}
+.cassetto-piede {
+  border-top-color: var(--filo-2);
+}
+.foglietto .cassetto-corpo {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
+}
+.voce-menu {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--filo-2);
+  background: none;
+  font: 400 18px/1.2 var(--f-dati);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.voce-menu:first-child {
+  border-top: 0;
+}
+.voce-menu.togli {
+  color: var(--togli);
+}
+
+/* ——— Scheda ——— */
+.misure {
+  gap: 0;
+  padding: 16px 0;
+  border: 1px solid var(--vetro-bordo);
+  border-radius: var(--raggio-lastra);
+  background: linear-gradient(180deg, var(--vetro-alto), var(--vetro));
+  box-shadow: var(--vetro-ombra);
+}
+.misure div {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.misure div + div {
+  border-left: 1px solid var(--filo-2);
+}
+.misure .k {
+  font-size: 13.5px;
+}
+.misure .v {
+  color: var(--inchiostro);
+}
+.artistica {
+  margin-block: 36px 8px;
+  font-size: 27px;
+  line-height: 1.24;
+  text-wrap: pretty;
+}
+.parti {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 calc(-1 * var(--margine));
+  padding: 0 var(--margine);
+  border-bottom: 1px solid var(--filo-2);
+}
+.parti-segno {
+  height: 1px;
+  margin-top: 28px;
+}
+/* ferma in cima, la riga copre quello che le passa sotto, fin dietro l'ora del telefono */
+.parti.ferma,
+.parti.ferma::before {
+  background: var(--parete);
+}
+.parti.ferma::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: env(safe-area-inset-top);
+}
+.parti button {
+  position: relative;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 20px/1 var(--f-maison);
+  color: var(--seppia);
+  cursor: pointer;
+}
+.parti button[aria-selected="true"] {
+  color: var(--inchiostro);
+}
+.parti button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--metallo-filo);
+}
+.parte {
+  min-height: 60svh;
+}
+.parte > .sez:first-child {
+  margin-top: 28px;
+}
+.parte-vuota {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  font: 400 16px/1.45 var(--f-dati);
+  color: var(--seppia);
+}
+.piramide {
+  padding: 20px 18px;
+  border-radius: var(--raggio-lastra);
+}
+.piramide .piano {
+  grid-template-columns: 104px minmax(0, 1fr);
+  border: 0;
+}
+.piramide .senza-livello {
+  grid-template-columns: minmax(0, 1fr);
+}
+.piramide .piano + .piano {
+  margin-top: 16px;
+}
+.piramide dt {
+  padding: 3px 0 0;
+  font: 500 20px/1.15 var(--f-maison);
+  color: var(--inchiostro);
+}
+.piramide dt small {
+  display: block;
+  margin-top: 2px;
+  font: 400 13px/1.3 var(--f-dati);
+  color: var(--seppia);
+}
+.piramide dd {
+  padding: 0;
+}
+/* barre lisce: una pista e l'asta, senza tacche né incavo */
+.traccia {
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--filo-2);
+}
+.traccia::before {
+  display: none;
+}
+.traccia i {
+  top: 0;
+  height: 6px;
+  border-radius: 6px;
+}
+.gemma-acc {
+  border-radius: 50%;
+  transform: none;
+}
+
+/* ——— Altro in gruppi: una lastra per gruppo ——— */
+.indice-gruppo {
+  margin-top: 30px;
+}
+.indice-gruppo h2 {
+  margin: 0 0 10px;
+  font: 500 24px/1.1 var(--f-maison);
+}
+.indice-voci {
+  gap: 0;
+  margin-top: 0;
+  padding: 0 18px;
+  border: 1px solid var(--vetro-bordo);
+  border-radius: var(--raggio-lastra);
+  background: linear-gradient(180deg, var(--vetro-alto), var(--vetro));
+  box-shadow: var(--vetro-ombra);
+}
+.pagina-vetrine .indice-voci {
+  margin-top: 20px;
+}
+.indice-voci li + li {
+  border-top: 1px solid var(--filo-2);
+}
+.indice-voce {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 66px;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.indice-voce:active {
+  box-shadow: none;
+}
+.indice-testo b {
+  font: 500 18px/1.25 var(--f-dati);
+}
+.indice-testo span {
+  font-size: 14.5px;
+}
+.indice-freccia {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+/* il ritorno in cima alle pagine che stanno sotto Altro */
+.testata-pagina > .torna,
+.foglio > section > .torna {
+  margin: -12px 0 2px -5px;
+}
+
+/* ——— le altre pagine: angoli tondi, una cornice sola, puntini al posto delle losanghe ——— */
+.carta-avorio {
+  outline: 0;
+  border-radius: var(--raggio-lastra);
+}
+.cf-testa,
+.ag-avviso,
+.sett-proposta {
+  border-radius: 18px;
+}
+.vassoio {
+  border: 1px solid var(--vetro-bordo);
+  border-radius: 24px;
+}
+.cal-g,
+.livello button {
+  border-radius: 7px;
+}
+.segmenti,
+.asta {
+  border-radius: 6px;
+  overflow: hidden;
+}
+.c-nr i,
+.legenda i,
+.med.senza i {
+  border-radius: 50%;
+  transform: none;
+}
+.asta-barra {
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--filo-2);
+}
+.asta-barra::before {
+  display: none;
+}
+.asta-barra i {
+  height: 6px;
+  margin-top: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .chip,
+  .misure,
+  .indice-voci {
+    background: var(--avorio);
+  }
+  .indice-voce,
+  .cartellino {
+    background: none;
+  }
+}

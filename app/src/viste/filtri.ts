@@ -1,5 +1,5 @@
 import type { Profumo } from "../tipi";
-import { aggiuntoIl, eCampione, eFinito, eNovita, piega, type Adesso } from "../profumo";
+import { FAMIGLIE, aggiuntoIl, eCampione, eFinito, eNovita, piega, type Adesso } from "../profumo";
 
 /* Filtri, scelte rapide e ordinamenti della Collezione, portati da js/collezione.js (passa, selezione, quanti),
    js/consigliami.js (gruppiFiltro) e js/dati.js (ordinamenti, etichetteFiltro). Niente React: li usa anche
@@ -8,7 +8,7 @@ import { aggiuntoIl, eCampione, eFinito, eNovita, piega, type Adesso } from "../
 export const ETICHETTE_FILTRO: Record<string, string> = {
   pe: "Primavera / Estate", ai: "Autunno / Inverno", tutto: "Tutto l'anno", ufficio: "Ufficio", appuntamento: "Appuntamento",
   quotidiano: "Quotidiano", informale: "Informale", formale: "Formale", palestra: "Palestra", casa: "In casa", festivita: "Festività",
-  blu: "Acquatici", verde: "Legnosi", rosso: "Orientali", sera: "Solo sera", giorno: "Solo giorno", dupe: "Cloni e dupe",
+  blu: FAMIGLIE.blu.breve, verde: FAMIGLIE.verde.breve, rosso: FAMIGLIE.rosso.breve, sera: "Solo sera", giorno: "Solo giorno", dupe: "Cloni e dupe",
   adesso: "Adatti adesso", recenti: "Aggiunti di recente"
 };
 export const GRUPPI_FILTRO: { t: string; v: [string, string][] }[] = [
@@ -18,22 +18,23 @@ export const GRUPPI_FILTRO: { t: string; v: [string, string][] }[] = [
     v: [["ufficio", "Ufficio"], ["appuntamento", "Appuntamento"], ["quotidiano", "Quotidiano"], ["informale", "Informale"],
       ["formale", "Formale"], ["palestra", "Palestra"], ["casa", "In casa"], ["festivita", "Festività"]]
   },
-  { t: "Famiglia", v: [["blu", "Acquatici e freschi"], ["verde", "Aromatici e legnosi"], ["rosso", "Orientali e intensi"]] },
+  { t: "Famiglia", v: [["blu", FAMIGLIE.blu.breve], ["verde", FAMIGLIE.verde.breve], ["rosso", FAMIGLIE.rosso.breve]] },
   { t: "Momento", v: [["giorno", "Solo giorno"], ["sera", "Solo sera"], ["adesso", "Adatti adesso"]] },
   { t: "Provenienza", v: [["dupe", "Cloni e dupe"], ["recenti", "Aggiunti di recente"]] }
 ];
 export const FILTRI_VALIDI = new Set(GRUPPI_FILTRO.flatMap((g) => g.v.map(([k]) => k)));
 
-export const ORDINAMENTI: { k: string; lbl: string; fn: (p: Profumo) => string | number }[] = [
-  { k: "alpha", lbl: "Nome A → Z", fn: (p) => p.name.toLowerCase() },
-  { k: "brand", lbl: "Marchio A → Z", fn: (p) => p.brand.toLowerCase() + p.name },
-  { k: "rating", lbl: "Rating più alto", fn: (p) => -(p.rating || 0) },
-  { k: "famiglia", lbl: "Famiglia olfattiva", fn: (p) => p.famiglia.toLowerCase() },
-  { k: "stagione", lbl: "Stagione", fn: (p) => ({ pe: 0, tutto: 1, ai: 2 } as Record<string, number>)[p.stagione] ?? 3 },
-  { k: "longevita", lbl: "Longevità più lunga", fn: (p) => -(p.longevita || 0) },
-  { k: "id", lbl: "Numero di catalogo", fn: (p) => p.id },
+/** `breve`: come si legge accanto alle mensole, dove si sceglie. */
+export const ORDINAMENTI: { k: string; lbl: string; breve: string; fn: (p: Profumo) => string | number }[] = [
+  { k: "alpha", lbl: "Nome A → Z", breve: "Nome", fn: (p) => p.name.toLowerCase() },
+  { k: "brand", lbl: "Marchio A → Z", breve: "Marchio", fn: (p) => p.brand.toLowerCase() + p.name },
+  { k: "rating", lbl: "Rating più alto", breve: "Voto più alto", fn: (p) => -(p.rating || 0) },
+  { k: "famiglia", lbl: "Famiglia olfattiva", breve: "Famiglia", fn: (p) => p.famiglia.toLowerCase() },
+  { k: "stagione", lbl: "Stagione", breve: "Stagione", fn: (p) => ({ pe: 0, tutto: 1, ai: 2 } as Record<string, number>)[p.stagione] ?? 3 },
+  { k: "longevita", lbl: "Longevità più lunga", breve: "Più duraturi", fn: (p) => -(p.longevita || 0) },
+  { k: "id", lbl: "Numero di catalogo", breve: "Numero", fn: (p) => p.id },
   // a pari data (o senza data, la collezione di partenza) il numero più alto, cioè l'ultimo arrivato, prima
-  { k: "recenti", lbl: "Aggiunti di recente", fn: (p) => -((aggiuntoIl(p)?.getTime() || 0) * 1000 + p.id) }
+  { k: "recenti", lbl: "Aggiunti di recente", breve: "Più recenti", fn: (p) => -((aggiuntoIl(p)?.getTime() || 0) * 1000 + p.id) }
 ];
 /** L'ordine con cui si apre la vetrina: i più nuovi prima (scelta dell'utente del 30/11). */
 export const ORDINE_DI_PARTENZA = "recenti";

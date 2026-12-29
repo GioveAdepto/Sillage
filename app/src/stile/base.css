@@ -110,9 +110,7 @@ img {
 /* testi comuni */
 .incisa {
   margin: 0;
-  font: 500 10.5px/1.25 var(--f-dati);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font: 400 13px/1.25 var(--f-dati);
   color: var(--seppia);
 }
 .filo-ottone {
@@ -183,9 +181,7 @@ img {
   border: 1px solid var(--inchiostro);
   background: transparent;
   cursor: pointer;
-  font: 500 12px/1 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 14.5px/1 var(--f-dati);
   color: var(--inchiostro);
   transition:
     background-color 250ms var(--curva),

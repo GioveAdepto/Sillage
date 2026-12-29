@@ -135,34 +135,6 @@
 .filtri::-webkit-scrollbar {
   display: none;
 }
-.chip .gemma {
-  display: block;
-  width: 6px;
-  height: 6px;
-  transform: rotate(45deg);
-  background: currentColor;
-}
-.chip-blu .gemma {
-  background: var(--acqua);
-}
-.chip-verde .gemma {
-  background: var(--bosco);
-}
-.chip-rosso .gemma {
-  background: var(--ambra);
-}
-.chip-adesso {
-  margin-left: 6px;
-}
-.chip-adesso::before {
-  content: "";
-  position: absolute;
-  left: -7px;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: var(--filo);
-}
 
 .registro {
   display: flex;
@@ -294,10 +266,8 @@
 .novita {
   padding: 2px 5px 1px;
   border: 1px solid var(--ottone);
-  font: 500 10.5px/1.1 var(--f-dati);
+  font: 400 13px/1.1 var(--f-dati);
   font-style: normal;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 /* finito (residuo «Finita»): resta sulla mensola, spento, in fondo; fuori da Consigliami e CheMetto */
 .novita.finito {
@@ -313,9 +283,7 @@
 }
 .marca {
   margin: 5px 0 0;
-  font: 500 10px/1.3 var(--f-dati);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font: 400 13px/1.3 var(--f-dati);
   color: var(--cenere);
 }
 .nome {

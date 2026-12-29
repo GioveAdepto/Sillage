@@ -17,8 +17,8 @@ export interface PaginaInArrivo {
 export const IN_ARRIVO: PaginaInArrivo[] = [
   {
     percorso: "aggiungi",
-    titolo: "Aggiungi profumo",
-    breve: "Dalle schede di Sillage o dalla cartolina di Fragrantica",
+    titolo: "Aggiungi un profumo",
+    breve: "Dal catalogo o da una schermata",
     tappa: "",
     pronta: true,
     cosa: ["Un profumo già in Sillage, o uno nuovo dalla cartolina di Fragrantica"]
@@ -34,7 +34,7 @@ export const IN_ARRIVO: PaginaInArrivo[] = [
   {
     percorso: "layering",
     titolo: "Layering",
-    breve: "Ricette a due strati",
+    breve: "Due profumi insieme, ricetta per ricetta",
     tappa: "Tappa 4",
     pronta: true,
     cosa: ["Le ricette a due strati, sotto e sopra", "Da ogni scheda, le ricette in cui entra quel profumo"]
@@ -42,7 +42,7 @@ export const IN_ARRIVO: PaginaInArrivo[] = [
   {
     percorso: "guida",
     titolo: "Guida",
-    breve: "Cosa mettere per ogni occasione",
+    breve: "Che cosa mettere per ogni occasione",
     tappa: "Tappa 4",
     pronta: true,
     cosa: ["I profumi giusti per ufficio, serata, appuntamento, palestra e le altre occasioni"]
@@ -50,7 +50,7 @@ export const IN_ARRIVO: PaginaInArrivo[] = [
   {
     percorso: "acquisti",
     titolo: "Acquisti",
-    breve: "Le lacune e cosa comprare",
+    breve: "Che cosa manca e che cosa comprare",
     tappa: "Tappa 4",
     pronta: true,
     cosa: ["Le lacune della collezione", "Consigli d'acquisto"]
@@ -74,7 +74,7 @@ export const IN_ARRIVO: PaginaInArrivo[] = [
   {
     percorso: "impostazioni",
     titolo: "Impostazioni",
-    breve: "Account, posizione per il meteo, dati",
+    breve: "Account, meteo e dati",
     tappa: "Tappa 3",
     pronta: true,
     cosa: ["Il tuo account", "La posizione per il meteo", "Da dove arrivano i dati e la versione dell'app"]
@@ -113,7 +113,6 @@ export default function Segnaposto({ pagina }: { pagina?: PaginaInArrivo }) {
   if (!pagina)
     return (
       <section className="segnaposto">
-        <p className="incisa">Sillage</p>
         <h1 className="titolo-pagina">Pagina non trovata</h1>
         <div className="filo-ottone" />
         <p className="testo">Questo indirizzo non porta a nessuna pagina.</p>
