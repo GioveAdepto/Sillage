@@ -97,7 +97,7 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
-- **Boutique rifinita e comandi nuovi** (29/12, branch `boutique-rifinita`, **aspetta il via libera per `main`**): in
+- **Boutique rifinita e comandi nuovi** (pubblicata il 29/12, branch `boutique-rifinita`): in
   chiaro e in scuro. Collezione: la lente apre la tastiera, i filtri scelti in testa alla riga si tolgono con la ×,
   l'ordine si sceglie col menu dell'iPhone. Scheda: le quattro parti restano in cima scorrendo e non finiscono sotto l'ora
   del telefono; di lato si passa ancora al profumo dopo; menu «…» ▸ Condividi. Altro: tre gruppi e «‹ Altro» in ogni
