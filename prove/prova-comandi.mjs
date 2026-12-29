@@ -58,6 +58,21 @@ try {
   controlla(true, "la lente cerca subito e, richiusa, svuota la ricerca");
 
   await p.click("#teca-24");
+  // ora per ora (№ 24, Encre Noire: cipresso · vetiver · legno di cashmere e muschio, 7 ore)
+  const banda = p.locator(".ore-banda");
+  await banda.scrollIntoViewIfNeeded();
+  controlla(/cipresso/.test(await p.textContent(".ore-senti")), "ora per ora: appena messo si sente la testa");
+  const r = await banda.boundingBox();
+  await p.mouse.move(r.x + 5, r.y + 30);
+  await p.mouse.down();
+  await p.mouse.move(r.x + r.width * 0.3, r.y + 30);
+  await p.mouse.up();
+  controlla(/soprattutto\s*vetiver/.test(await p.textContent(".ore-senti")), "trascinando si passa al cuore");
+  await banda.press("End");
+  controlla(/quasi svanito.*muschio/.test(await p.textContent(".ore-senti")) && /dopo 7 ore/.test(await p.textContent(".ore-quando")), "in fondo, dopo la durata, è quasi svanito");
+  await p.fill(".ore-inizio input", "22:00");
+  await banda.press("End");
+  controlla(/Ore 05:00/.test(await p.textContent(".ore-quando")), "l'ora di partenza si cambia, anche oltre la mezzanotte");
   await p.click("#scheda-quando");
   await p.waitForSelector(".parte h3:text-is('Stagioni')");
   controlla(!(await p.$(".parte h3:text-is('Piramide')")), "la parte «Quando» mostra solo i suoi dati");
