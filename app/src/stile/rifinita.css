@@ -559,6 +559,115 @@
   font: 400 16px/1.45 var(--f-dati);
   color: var(--seppia);
 }
+/* ——— Ora per ora: la fascia del tempo, sempre un rettangolo pieno (mai forme a goccia) ——— */
+.ore-lastra {
+  padding: 16px 18px 18px;
+  border: 1px solid var(--vetro-bordo);
+  border-radius: var(--raggio-lastra);
+  background: var(--vetro);
+  box-shadow: var(--vetro-ombra);
+}
+.ore-inizio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 10px;
+  font: 400 16px/1.3 var(--f-dati);
+  color: var(--seppia);
+}
+.ore-inizio input {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 84px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--filo);
+  border-radius: var(--capsula);
+  background: var(--chip);
+  font: 500 17px/1 var(--f-dati);
+  color: var(--inchiostro);
+}
+.ore-banda {
+  position: relative;
+  height: 72px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.ore-banda svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  -webkit-mask-image: linear-gradient(90deg, #000 50%, rgba(0, 0, 0, 0.3));
+  mask-image: linear-gradient(90deg, #000 50%, rgba(0, 0, 0, 0.3));
+}
+.ore-banda path {
+  fill: var(--c, var(--ottone));
+  stroke: var(--avorio);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.ore-cursore {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--inchiostro);
+  box-shadow: 0 0 0 2px var(--avorio);
+}
+.ore-tacche {
+  position: relative;
+  height: 20px;
+  margin-top: 9px;
+}
+.ore-tacche span {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 400 13px/1.3 var(--f-dati);
+  color: var(--seppia);
+}
+.ore-quando {
+  margin: 14px 0 4px;
+  font: 500 27px/1.1 var(--f-maison);
+  font-variant-numeric: lining-nums;
+  color: var(--inchiostro);
+}
+.ore-quando small {
+  margin-left: 10px;
+  font: 400 15px/1.3 var(--f-dati);
+  color: var(--seppia);
+}
+/* l'altezza resta quella mentre si trascina: la piramide sotto non balla */
+.ore-senti {
+  min-height: 6em;
+  margin: 0;
+  font: 400 17px/1.5 var(--f-dati);
+  color: var(--inchiostro);
+}
+.ore-altro {
+  display: block;
+  color: var(--seppia);
+}
+.ore-nota b {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.ore-nota b::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--c, var(--ottone));
+}
+.ore-lastra .nota-piccola {
+  margin: 10px 0 0;
+}
 .piramide {
   padding: 20px 18px;
   border-radius: var(--raggio-lastra);

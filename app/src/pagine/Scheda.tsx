@@ -34,6 +34,8 @@ import { entraDaLato, useGesti } from "../componenti/Gesti";
 import { ORDINE_DI_PARTENZA, ordina } from "../viste/filtri";
 import { useAura } from "../componenti/Aura";
 import QuandoConsigliato from "../componenti/QuandoConsigliato";
+import OraPerOra, { messoOggi } from "../componenti/OraPerOra";
+import { pianiDi } from "../viste/ore";
 import { NoteConFamiglia, coloreFam } from "../componenti/Famiglie";
 import { coloreAccordo } from "../note";
 import { LoMetto, SuDiTe } from "../diario/pezzi";
@@ -160,6 +162,8 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
   };
   const vuota = parte === "simili" ? !simili.length && !p.dupe && !copie.length && !ricette.length : parte === "profumo" && !piramide(p).length && !p.accordi.length && !p.desc;
   const [menu, setMenu] = useState(false);
+  const { diario } = useDiario();
+  const messo = messoOggi(diario.vociDelGiorno(oggiISO()).find((v) => +v.id === p.id));
 
   return (
     <>
@@ -184,7 +188,7 @@ function SchedaAperta({ p, n, tutti, numeri }: { p: Profumo; n: number; tutti: P
         <div className="parte" role="tabpanel" id="parte" aria-labelledby={"scheda-" + parte}>
           {parte === "profumo" ? (
             <>
-            <DatiComuni p={p} parte="profumo" />
+            <DatiComuni key={p.id} p={p} parte="profumo" messo={messo} />
             {p.desc ? (
               <Sezione titolo="Racconto">
                 <p className="racconto">{rinumera(p.desc, numeri)}</p>
@@ -655,9 +659,9 @@ export function Artistica({ p }: { p: Profumo }) {
 const quandoSiSente = (livello: string, p: Profumo) =>
   livello === "Testa" ? "subito" : livello === "Cuore" ? "dopo un'ora" : livello === "Fondo" ? (p.longevita ? `fino a ${p.longevita} ore` : "fino alla fine") : null;
 
-/** I dati comuni a tutti, come li dà Fragrantica: piramide e accordi (`parte="profumo"`), stagioni, giorno e sera e uso
+/** I dati comuni a tutti, come li dà Fragrantica: ora per ora (la stima; `messo`: quando lo si è messo oggi), piramide e accordi (`parte="profumo"`), stagioni, giorno e sera e uso
     (`parte="quando"`); senza `parte` tutti di fila, come nella scheda pubblica. */
-export function DatiComuni({ p, parte }: { p: Profumo; parte?: "profumo" | "quando" }) {
+export function DatiComuni({ p, parte, messo }: { p: Profumo; parte?: "profumo" | "quando"; messo?: number | null }) {
   const ora = adesso();
   const pir = piramide(p);
   const acc = accordiConForza(p);
@@ -667,6 +671,11 @@ export function DatiComuni({ p, parte }: { p: Profumo; parte?: "profumo" | "quan
     <>
     {parte !== "quando" ? (
     <>
+    {pianiDi(p) ? (
+      <Sezione titolo="Ora per ora" scala="stima">
+        <OraPerOra p={p} messo={messo} />
+      </Sezione>
+    ) : null}
     {pir.length ? (
       <Sezione titolo="Piramide">
         <dl className="piramide">

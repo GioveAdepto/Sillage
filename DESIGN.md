@@ -183,6 +183,8 @@ Gli stessi materiali con meno segni; **dove contraddice le sezioni sopra vince q
   (`illumina`) arrivando da un'altra pagina.
 - **Misure** in una lastra sola coi separatori; **barre** lisce da 6px senza tacche; niente ghiera degli accordi;
   la **piramide** dice quando si sente ogni piano («subito», «dopo un'ora», «fino a N ore»: N è la durata).
+- **`.ore-lastra`** («Ora per ora», nella scheda sopra la piramide): fascia rettangolare alta 72px, sempre piena, coi colori
+  `--fam-*` delle note, che sbiadisce verso la fine; cursore d'inchiostro, ore dell'orologio sotto. Mai a goccia o a fuso.
 - **Filtri**: una riga sola; quelli scelti in testa, d'ottone con la × (`.chip.scelto`). `.ordina` è un `<select>` vero,
   trasparente sopra il nome dell'ordine: lo apre il telefono.
 - **`.parti`**: le quattro parti della scheda, in Cormorant 20px col filo d'ottone sotto quella aperta; restano in cima

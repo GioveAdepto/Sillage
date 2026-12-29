@@ -97,6 +97,8 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
 
 ## Da provare dall'iPhone (l'utente)
 
+- **Ora per ora** (pubblicata il 29/12, branch `ora-per-ora`): nella scheda, sopra la piramide, trascinare la fascia col dito
+  (la pagina deve ancora scorrere in su e in giù), cambiare l'ora, e vedere se la stima somiglia a quello che senti.
 - **Boutique rifinita e comandi nuovi** (pubblicata il 29/12, branch `boutique-rifinita`): in
   chiaro e in scuro. Collezione: la lente apre la tastiera, i filtri scelti in testa alla riga si tolgono con la ×,
   l'ordine si sceglie col menu dell'iPhone. Scheda: le quattro parti restano in cima scorrendo e non finiscono sotto l'ora
