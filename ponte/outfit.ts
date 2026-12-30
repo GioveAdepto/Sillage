@@ -31,7 +31,7 @@
    «sposta» l'orologio: un istante la cui ora UTC è l'ora del telefono (fuso in minuti, mandato da CheMetto).
    Il meteo di Open-Meteo arriva già nell'ora del posto («2026-11-17T08:00»), che il Worker legge come UTC:
    tutto torna. Chi lo prova in Node deve girare con TZ=UTC (la prova lo fa da sola). */
-import { candidati, delGiorno, semeDi, senzaFiltri, maiuscola, profiloAccordi, ORA_PER_OCCASIONE, eOccasione, type Candidato, type Occasione, type Tono } from "../app/src/consiglio";
+import { candidati, delGiorno, inizioOggi, semeDi, senzaFiltri, maiuscola, profiloAccordi, ORA_PER_OCCASIONE, eOccasione, type Candidato, type Occasione, type Tono } from "../app/src/consiglio";
 import { eCampione } from "../app/src/profumo";
 import { scaricaMeteo, type Meteo } from "../app/src/meteo";
 import type { Profumo } from "../app/src/tipi";
@@ -86,9 +86,9 @@ export function contesto(r: Richiesta, ora = Date.now()) {
     // l'ora dell'occasione, come «Domani» in Consigliami; per la sera non prima delle 19
     const h = ORA_PER_OCCASIONE[occ] ?? 9;
     da.setHours(mo === "sera" ? Math.max(h, 19) : h, 0, 0, 0);
-  } else if (mo === "sera" && da.getHours() < 19 && da.getHours() >= 5) da.setHours(19, 0, 0, 0);
-  // di giorno, oggi: adesso, come «Oggi» in Consigliami
-  else da = adesso;
+  } else if (mo === "sera" && da.getHours() < 19) da.setHours(19, 0, 0, 0);
+  // di giorno, oggi: adesso, ma prima delle 8 la giornata che comincia, come «Oggi» in Consigliami
+  else da = inizioOggi(adesso);
   return { occ, mo, da, tono, oggi: dataISO(adesso) };
 }
 

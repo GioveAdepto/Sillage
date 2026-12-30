@@ -5,7 +5,7 @@ import { useDati } from "../dati";
 import { useMeteo } from "../meteo-contesto";
 import { adesso, concPerEsteso, eCampione, nr } from "../profumo";
 import { CIELI, finestraMeteo, piovosa, type Finestra, type OraMeteo } from "../meteo";
-import { ORA_PER_OCCASIONE, candidati, delGiorno, semeDi, senzaFiltri, eOccasione, giornoPer, inizioPer, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
+import { ORA_PER_OCCASIONE, candidati, delGiorno, semeDi, senzaFiltri, eOccasione, giornoPer, inizioPer, primaDellaGiornata, maiuscola, occasioneDelGiorno, occasioneProbabile, type Candidato, type Occasione, type Quando } from "../consiglio";
 import Piedistallo from "../componenti/Piedistallo";
 import { GRUPPI, SITUAZIONI, SITUAZIONE_DI_OCCASIONE, VELOCI, situazioneDi } from "../situazioni";
 import { IconaX } from "../componenti/Icone";
@@ -124,7 +124,8 @@ export default function Consigliami() {
     domani ? new Date(new Date(da).setHours(7, 0, 0, 0)) : da,
     domani ? 16 : Math.max(1, (mezzanotte - da.getTime()) / 36e5)
   );
-  const fresco = a.meteo; // il meteo di adesso, se ha meno di 3 ore
+  // il meteo di adesso, se ha meno di 3 ore; prima delle 8 «Oggi» è la giornata che comincia: i gradi della notte non servono
+  const fresco = primaDellaGiornata() ? null : a.meteo;
   const [primo, ...resto] = lista.slice(0, 5);
 
   return (
@@ -281,7 +282,7 @@ function Scelta({ c, n, occ, quando, da }: { c: Candidato; n: number; occ: Occas
           ? "di stasera"
           : { mattina: "di stamattina", pomeriggio: "di oggi pomeriggio", sera: "di stasera", notte: "di stanotte" }[fasciaDi(da.getHours())];
   // il cielo solo per adesso, e solo se il meteo è fresco (meno di tre ore, come il resto di Consigliami)
-  const cielo = quando === "oggi" && meteo && Date.now() - meteo.quando < 3 * 3600e3 ? (CIELI[meteo.codice] ?? "") : "";
+  const cielo = quando === "oggi" && !primaDellaGiornata() && meteo && Date.now() - meteo.quando < 3 * 3600e3 ? (CIELI[meteo.codice] ?? "") : "";
   return (
     <article className={"scelta " + p.colore} aria-labelledby="t-scelta">
       <div className="scelta-testa">

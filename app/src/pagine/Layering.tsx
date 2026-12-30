@@ -7,7 +7,7 @@ import { useDiario } from "../diario/uso";
 import { oggiISO } from "../diario/coda";
 import { TIPI_STRATO, partiRicetta, spray } from "../viste/calcoli";
 import { adesso, rinumera } from "../profumo";
-import { occasioneProbabile } from "../consiglio";
+import { inizioOggi, occasioneProbabile } from "../consiglio";
 import { Testata } from "../componenti/Righe";
 import { vediIn } from "../componenti/Tessera";
 import { Mini, useTitolo } from "../componenti/comuni";
@@ -173,7 +173,7 @@ function LoFaccio({ sotto, sopra }: { sotto: number; sopra: number }) {
           diario.segna(sotto, oggi, undefined, ids);
           return;
         }
-        const e = diario.segnaLayering(sotto, sopra, oggi, { occasione: occasioneProbabile("oggi", meteo), momento: adesso(new Date(), meteo).momento }, ids, (id) => perId.get(id)?.name ?? "");
+        const e = diario.segnaLayering(sotto, sopra, oggi, { occasione: occasioneProbabile("oggi", meteo), momento: adesso(inizioOggi(), meteo).momento }, ids, (id) => perId.get(id)?.name ?? "");
         avvisa(e.ok ? "Layering segnato nel diario di oggi." : e.avviso);
       }}
     >

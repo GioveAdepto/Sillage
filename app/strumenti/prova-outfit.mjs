@@ -80,7 +80,7 @@ PER_OCC.festivita = [[null, "sera"]];
 
 const DATE = ["2026-01-15", "2026-04-20", "2026-07-20", "2026-10-25"];
 const BASE = { "01": [3, 75, null], "04": [15, 60, 14], "07": [29, 75, null], "10": [13, 80, 9] };
-const ORE = [8, 13, 20];
+const ORE = [1, 8, 13, 20]; // all'una di notte «Oggi» è la giornata che comincia (30/12)
 const GRIGI = ["#8a8b8d", "#55565a"];
 
 // ── 1. prima/dopo con l'outfit neutro ──
@@ -89,7 +89,7 @@ for (const data of DATE) for (const ora of ORE) for (const conMeteo of [false, t
   const [b, u, pd] = BASE[data.slice(5, 7)];
   const meteo = conMeteo ? meteoFinto(ORA, b, u, pd) : null;
   for (const [occ] of M.OCCASIONI) for (const quando of ["oggi", "domani"]) for (const [sit, mo] of PER_OCC[occ]) {
-    // come lo chiede l'app di Sillage: «Oggi» = adesso, «Stasera» = dalle 19, «Domani» = l'ora dell'occasione
+    // come lo chiede l'app di Sillage: «Oggi» = adesso (prima delle 8, dalle 8), «Stasera» = dalle 19, «Domani» = l'ora dell'occasione
     const qSillage = quando === "domani" ? "domani" : mo === "sera" && ora < 19 ? "stasera" : "oggi";
     if (quando === "domani" && mo === "sera") continue; // Consigliami non ha «domani sera»: provato sotto, al punto 3
     const r = { situazione: sit, occasione: sit ? null : occ, momento: sit ? null : mo, quando, fuso: 0 };
@@ -155,6 +155,14 @@ c = M.contesto({ situazione: "ristorante", quando: "domani", fuso: 60 }, ORA);
 ok("ristorante domani: alle 19 del 18, appuntamento", c.occ === "appuntamento" && c.da.getHours() === 19 && c.da.getDate() === 18, JSON.stringify(c));
 c = M.contesto({ situazione: "sconosciuta", fuso: 60 }, VeraData.parse("2026-11-17T23:30:00Z"));
 ok("dopo mezzanotte in Italia è già il 18; situazione sconosciuta = quotidiano", c.oggi === "2026-11-18" && c.occ === "quotidiano", JSON.stringify(c));
+// dopo mezzanotte «oggi» è la giornata che comincia: di giorno dalle 8, di sera dalle 19, sempre dello stesso giorno
+const NOTTE = VeraData.parse("2026-12-29T23:55:00Z"); // in Italia le 00:55 del 30
+for (const [situazione, h] of [["lavoro", 8], ["casual", 8], ["aperitivo", 19], ["discoteca", 19]]) {
+  c = M.contesto({ situazione, fuso: 60 }, NOTTE);
+  ok(`${situazione} alle 00:55: dalle ${h} del 30`, c.da.getHours() === h && c.da.getMinutes() === 0 && c.da.getDate() === 30 && c.oggi === "2026-12-30", JSON.stringify(c));
+}
+c = M.contesto({ situazione: "lavoro", fuso: 60 }, VeraData.parse("2026-12-30T07:10:00Z"));
+ok("lavoro alle 8:10: adesso", c.da.getHours() === 8 && c.da.getMinutes() === 10, JSON.stringify(c));
 c = M.contesto({ occasione: "casa", momento: "sera", fuso: 120 }, VeraData.parse("2026-07-01T21:00:00Z"));
 ok("d'estate (fuso 120) alle 23: adesso, casa", c.occ === "casa" && c.da.getHours() === 23, JSON.stringify(c));
 const TONI = { "#1c1c1c": "scuro", "#1f2b47": "scuro", "#5e4232": "scuro-caldo", "#6a1f2d": "scuro-caldo", "#f4f4f2": "chiaro",

@@ -333,6 +333,8 @@ entravano nei primi cinque meno di 3 volte su 100, 5 mai). Le regole sopra resta
   una piccola parte.
 - `classico: true` rifà il punteggio di prima: serve al prima/dopo con l'app di prima ed è la via di ritorno.
 
+- **Dopo mezzanotte** (scelta dell'utente, 30/12) «Oggi» è la giornata che comincia: prima delle 8 si sceglie dalle 8
+  (`inizioOggi` di `consiglio.ts`), non per la notte, e i gradi di quel momento non si mostrano. Vale anche per CheMetto.
 - **Stasera** è nuovo: lo stesso punteggio con l'inizio alle 19 di oggi (o adesso, se è più tardi).
 - **Senza meteo** (posizione mai data o niente rete) conta il calendario, come nell'app di oggi.
 - La posizione si chiede solo dal pulsante; resta sul telefono arrotondata a una decina di chilometri

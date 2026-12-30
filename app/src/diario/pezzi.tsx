@@ -3,7 +3,7 @@ import type { Profumo } from "../tipi";
 import { diario } from "../ponte";
 import { oggiISO, ruoloStrato, type Voce } from "./coda";
 import { useDiario, useSegna } from "./uso";
-import { OCCASIONI, occasioneProbabile, type Occasione } from "../consiglio";
+import { OCCASIONI, inizioOggi, occasioneProbabile, type Occasione } from "../consiglio";
 import { adesso } from "../profumo";
 import { useMeteo } from "../meteo-contesto";
 import { IconaSi } from "../componenti/Icone";
@@ -84,7 +84,7 @@ export function LoMetto({ p, uso, compatto = false }: { p: Profumo; uso?: { occa
   const lay = indossato ? d.layeringDel(oggi) : null;
   const inLay = !!lay && (lay.sotto === p.id || lay.sopra === p.id);
   const metti = () =>
-    segna(p.id, oggi, uso ?? { occasione: occasioneProbabile("oggi", meteo), momento: adesso(new Date(), meteo).momento });
+    segna(p.id, oggi, uso ?? { occasione: occasioneProbabile("oggi", meteo), momento: adesso(inizioOggi(), meteo).momento });
   if (compatto)
     return (
       <button type="button" className={"metto-piccolo" + (indossato ? " fatto" : "")} aria-pressed={indossato} onClick={metti}>
