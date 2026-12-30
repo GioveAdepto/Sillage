@@ -28,6 +28,7 @@ Ultimo aggiornamento: 30 dicembre 2026.
 | 30/11 | Come un'app vera: niente zoom (pinch e doppio tocco), niente testo selezionabile fuori dai campi, niente menu del tocco lungo su immagini e link, niente rimbalzo della pagina; i campi sul telefono ad almeno 16px. Le prove contano i profumi da `data/profumi.json` invece di 41 fissi | unione di `come-un-app` |
 | 01/12 | Valentino Uomo (n. 41) è il 2021 EDT: dati, piramide e foto della versione giusta; in Acquisti la lacuna «iris da ufficio» passa tra i gap chiusi (Valentino Uomo 2021 e Muse), Herod corretto sul tabacco; skill `profumo-nuovo` per i prossimi profumi | `8cde815`, database, branch `skill-profumo-nuovo` |
 | 01/12 | Layering: 7 ricette nuove (Encre Noire → Valentino Uomo 2021, Leo → ANGELSEAR, Muse → Ginepro Nero, Uomo Signature → Valentino Uomo 2021, Leo → The One, Luna Rossa Ocean LP → Eau Givrée, Leo → Amber Oud Gold); in Acquisti Ombre Noire non è più l'unico con incenso | database, branch `ricette-nuove` |
+| 30/12 | iPhone: niente più richiesta del giroscopio a ogni apertura (iOS non ricorda il consenso); il riflesso sulla boccetta scorre piano da solo. Da provare dall'iPhone | unione di `consenso-giroscopio` |
 | 30/12 | Dopo mezzanotte «Oggi» è la giornata che comincia: prima delle 8 Consigliami e il ponte per CheMetto scelgono dalle 8 (di sera dalle 19), non per la notte. Da provare dall'iPhone dopo mezzanotte | branch `oggi-dopo-mezzanotte` |
 | 29/12 | Vapore più leggero (a riposo 30 fotogrammi al secondo) e titoli senza scritte doppie; provato dall'iPhone dall'utente | `be35ae3` |
 | 26/12 | Narciso Rodriguez For Her Intense (n. 51, 2025, EDP) nella vetrina di Andreea, boccetta da 100 ml: dati dalla cartolina (grafica nuova di Fragrantica), piramide dalla schermata, foto ritagliata dalla cartolina | database (`azione=aggiungi` con `per=`) |
@@ -89,12 +90,12 @@ ruotata o piegata in 3D (con una foto sola sembra sempre finta: la boccetta rest
 | 5. Collezione ✓ (pubblicata) | nicchie di vetro con faretto e mensola; **«+» d'ottone** in testata che apre Aggiungi profumo; resta l'ancoraggio illuminato quando si salta a un profumo | `Collezione.tsx`, `collezione.css` | `verifica-filtri.mjs` |
 | 6. Luce di ora e meteo ✓ (pubblicata) | mattina fredda e chiara, pomeriggio neutra, sera calda, notte fioca, pioggia grigia: variabili CSS dalla `meteo-contesto` già usata da Consigliami | `meteo-contesto.tsx`, `vetro.css` | le cinque luci a mano |
 | 7. Vapore ✓ (pubblicata) | componente `Vapore.tsx`: simulazione di fluido WebGL2 (ripiego WebGL1 a rumore, niente con «meno movimento»), lento, sale ai lati dietro la boccetta, colore del profumo per la luce; il dito lo smuove. Solo nel piedistallo grande (Consigliami, Scheda); fermo fuori schermo e con l'app in background | `componenti/Vapore.tsx` | iPhone dell'utente: fluidità e batteria |
-| 8. Riflesso ✓ (pubblicata) | boccetta ferma; un riflesso scorre sul vetro e il bordo verso il faretto si accende, col giroscopio (permesso di iOS) e col mouse | `Piedistallo.tsx` | iPhone dell'utente |
+| 8. Riflesso ✓ (pubblicata) | boccetta ferma; un riflesso scorre sul vetro e il bordo verso il faretto si accende, col giroscopio (Android) e col mouse; su iPhone da solo dal 30/12 | `Piedistallo.tsx` | iPhone dell'utente |
 | 9. Le altre pagine ✓ (pubblicata) | Diario, Numeri, Altro, Aggiungi, Correggi, Vetrine, ingresso: stesse lastre di vetro, nessuna funzione cambiata. Vetrina d'apertura (ante) com'è | i `.css` delle pagine | prove complete, 390/1440, «meno movimento» |
 
 **Scelte fatte strada facendo (17/12, «vai come un treno»):** «Aggiungi profumo» si apre dal «+» della Collezione e
-resta anche in Altro; il permesso del giroscopio su iOS si chiede al primo tocco sulla scena della boccetta, una volta
-per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 17/12, `28bf586`).
+resta anche in Altro; il giroscopio su iOS dal 30/12 non si chiede più (iOS non ricorda il
+consenso tra un'apertura e l'altra). Tutte le tappe sono **pubblicate** (unione su `main` del 17/12, `28bf586`).
 
 ## Da provare dall'iPhone (l'utente)
 
@@ -138,7 +139,7 @@ per apertura dell'app. Tutte le tappe sono **pubblicate** (unione su `main` del 
   giusta. `sincronizza` fatto dall'utente il 18/12.
 - **Boutique di vetro, tappe 3–9** (pubblicata il 17/12): Consigliami apre col consiglio sul piedistallo di vetro (numero
   inciso) e «Perché proprio lui»; il vapore sale lento ai lati della boccetta e il dito lo smuove (fluido e batteria);
-  al primo tocco (dal 18/12 in qualunque punto della pagina: prima non chiedeva perché iOS non accetta la richiesta all'inizio del tocco) iOS chiede il giroscopio, poi inclinando il telefono il riflesso scorre sul vetro (la boccetta resta
+  il riflesso sul vetro dal 30/12 scorre da solo, senza più la richiesta del giroscopio (la boccetta resta
   ferma); nella scheda il dito di lato porta al profumo prima o dopo, tirata giù la scheda si chiude; accordi a ghiera,
   stagioni a fiale; il «+» d'ottone in Collezione apre Aggiungi profumo; la luce cambia tra mattina, pomeriggio, sera,
   notte e con la pioggia.

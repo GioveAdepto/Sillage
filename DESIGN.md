@@ -160,7 +160,8 @@ pubblicata, quello che segue è il progetto, non lo stato dell'app.
 - **Piedistallo di vetro**: lastra smerigliata col filo d'ottone sopra e il **numero di catalogo inciso** sul fronte
   (Cormorant corsivo 21px, `--ottone-testo`). Niente numero grande dietro la boccetta.
 - **Boccetta**: ferma. Si muovono solo un riflesso (fascia di luce mascherata sulla sagoma) e il bordo verso il faretto,
-  col giroscopio o col mouse; a riposo tornano al centro. Mai ruotare o piegare la foto.
+  col giroscopio (Android) o col mouse, e a riposo tornano al centro; su iPhone scorrono piano da soli, perché iOS
+  richiederebbe il consenso al giroscopio a ogni apertura (30/12). Mai ruotare o piegare la foto.
 - **Vapore**: dietro la boccetta, ai lati, lento; colore = colore del profumo mescolato alla luce. Interattivo col dito.
   A riposo 30 fotogrammi al secondo (dal 28/12, per consumare meno), a piena velocità mentre il dito lo smuove.
 - **Barra in basso**: capsula di vetro sospesa a 14px dal fondo, losanga d'ottone sopra la voce attiva; Consigliami
