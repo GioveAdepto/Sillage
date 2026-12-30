@@ -2,17 +2,14 @@ import { useEffect, type RefObject } from "react";
 
 /* Il riflesso sulla boccetta (Boutique di vetro, tappa 8). La boccetta resta FERMA (scelta dell'utente: ruotare o
    piegare la foto la fa sembrare un'immagine piatta): si muovono solo una fascia di luce sul vetro e il bordo verso il
-   faretto, col giroscopio del telefono o col mouse. A riposo, dopo due secondi e mezzo, tornano al centro.
+   faretto, col giroscopio del telefono o col mouse. A riposo, dopo due secondi e mezzo, tornano al centro (su iPhone scorrono da soli).
    Variabili sull'elemento: --gx, --gy (dove sta la luce, in %), --rl, --rr (bordo sinistro e destro acceso, 0–1),
    --sx (l'ombra si sposta appena, px).
-   Il giroscopio: iOS lo dà solo dopo un permesso chiesto dentro un tocco «completo» (click o fine del tocco: un
-   pointerdown non vale, ed era per questo che prima non chiedeva niente). Si chiede al primo tocco in qualunque punto
-   della pagina dove c'è una boccetta, una volta per apertura dell'app (nessuna memoria tra un'apertura e l'altra,
-   regola dell'utente); se iOS rifiuta la richiesta perché non era un tocco valido, si riprova al tocco dopo.
-   Android lo dà senza chiedere. */
+   Il giroscopio: su Android arriva senza chiedere. iOS invece lo dà solo dopo un permesso che non ricorda quando l'app
+   si chiude, e nessuna pagina web può evitarlo: la domanda tornava a ogni apertura. Perciò dal 30/12 su iOS non si
+   chiede mai, e il riflesso scorre piano da solo. */
 const T = { x: 0, y: 0, tx: 0, ty: 0, ultimo: -1e9, g0: null as number | null, b0: 0, giro: false };
-let ascolto = false,
-  chiesto = false;
+let ascolto = false;
 
 function orienta(e: DeviceOrientationEvent) {
   if (e.gamma == null || e.beta == null) return;
@@ -34,38 +31,20 @@ const ascolta = () => {
   addEventListener("deviceorientation", orienta);
 };
 
-type ConPermesso = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<"granted" | "denied"> };
+/** Un'andata e ritorno del riflesso quando scorre da solo, in millisecondi. */
+const GIRO_DA_SOLO = 9000;
 
-/** Da chiamare dentro un tocco: su iOS chiede il giroscopio (una volta per apertura), altrove non serve. */
-export function chiediGiroscopio() {
-  const D = (typeof DeviceOrientationEvent !== "undefined" ? DeviceOrientationEvent : null) as ConPermesso | null;
-  if (!D || chiesto || ascolto) return;
-  chiesto = true;
-  if (typeof D.requestPermission === "function")
-    D.requestPermission()
-      .then((r) => {
-        if (r === "granted") ascolta();
-      })
-      .catch(() => {
-        chiesto = false; // non era un tocco valido: si riprova al prossimo
-      });
-  else ascolta();
-}
+/** iOS: il giroscopio c'è, ma solo chiedendo il permesso ogni volta. */
+const vuolePermesso = () =>
+  typeof DeviceOrientationEvent !== "undefined" &&
+  typeof (DeviceOrientationEvent as unknown as { requestPermission?: unknown }).requestPermission === "function";
 
 export function useRiflesso(rif: RefObject<HTMLElement | null>, attivo: boolean) {
   useEffect(() => {
     const el = rif.current;
     if (!el || !attivo) return;
-    // senza permesso da chiedere (Android, computer) si ascolta subito
-    const D = (typeof DeviceOrientationEvent !== "undefined" ? DeviceOrientationEvent : null) as ConPermesso | null;
-    if (D && typeof D.requestPermission !== "function") ascolta();
-    // su iOS: il primo tocco completo in qualunque punto chiede il permesso
-    const tocco = () => chiediGiroscopio();
-    const chiede = !!D && typeof D.requestPermission === "function" && !ascolto && !chiesto;
-    if (chiede) {
-      addEventListener("click", tocco, true);
-      addEventListener("touchend", tocco, true);
-    }
+    const daSolo = vuolePermesso();
+    if (!daSolo) ascolta();
     const mouse = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || T.giro) return;
       const r = el.getBoundingClientRect();
@@ -81,7 +60,7 @@ export function useRiflesso(rif: RefObject<HTMLElement | null>, attivo: boolean)
       giro = requestAnimationFrame(anima);
       if (document.hidden) return;
       if (ora - T.ultimo > 2500) {
-        T.tx = 0;
+        T.tx = daSolo ? Math.sin((ora / GIRO_DA_SOLO) * 2 * Math.PI) * 0.8 : 0;
         T.ty = 0;
       }
       T.x += (T.tx - T.x) * 0.07;
@@ -96,8 +75,6 @@ export function useRiflesso(rif: RefObject<HTMLElement | null>, attivo: boolean)
     return () => {
       cancelAnimationFrame(giro);
       removeEventListener("pointermove", mouse);
-      removeEventListener("click", tocco, true);
-      removeEventListener("touchend", tocco, true);
     };
   }, [rif, attivo]);
 }

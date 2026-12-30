@@ -116,6 +116,26 @@ try {
     return c && c.left >= r.left - 1 && c.right <= r.right + 1;
   });
   controlla(true, "l'occasione scelta da «Tutte» si vede nella riga");
+
+  // come su iPhone: il giroscopio vuole un permesso, che non si chiede mai; il riflesso scorre da solo
+  const ios = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ios.addInitScript(() => {
+    localStorage.setItem("sillage-app:chiave", "prova");
+    window.richieste = 0;
+    DeviceOrientationEvent.requestPermission = () => (window.richieste++, Promise.resolve("granted"));
+  });
+  const q = await ios.newPage();
+  q.setDefaultTimeout(20000);
+  q.on("pageerror", (e) => errori.push("errore: " + e.message));
+  await q.goto(srv.url + "#/profumo/24");
+  await q.waitForSelector(".scena .riflesso.vivo", { state: "attached" });
+  await q.waitForTimeout(3000);
+  await q.tap("#scheda-quando");
+  await q.waitForSelector(".parte h3:text-is('Stagioni')");
+  const luce = () => q.$eval(".scena", (e) => parseFloat(e.style.getPropertyValue("--gx")));
+  const prima = await luce();
+  await q.waitForFunction((x) => Math.abs(parseFloat(document.querySelector(".scena").style.getPropertyValue("--gx")) - x) > 10, prima);
+  controlla((await q.evaluate(() => window.richieste)) === 0, "su iPhone il riflesso scorre da solo e il giroscopio non si chiede");
 } catch (e) {
   errori.push("interrotta: " + (e.stack || e.message));
 } finally {

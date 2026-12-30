@@ -12,7 +12,7 @@ import { useRiflesso } from "./Riflesso";
     inciso, la boccetta e la sua ombra (Boutique di vetro, DESIGN.md).
     `inVolo`: la boccetta è appena arrivata con una View Transition e non ricade dall'alto.
     `inMano` (la scheda): all'arrivo un riflesso attraversa il vetro una volta; toccandola la si guarda da vicino.
-    La boccetta resta ferma: si muovono solo il riflesso e il bordo verso il faretto (giroscopio o mouse). */
+    La boccetta resta ferma: si muovono solo il riflesso e il bordo verso il faretto (giroscopio, mouse o, su iPhone, da soli). */
 export default function Piedistallo({
   p,
   inVolo = false,
