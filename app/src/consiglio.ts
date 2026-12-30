@@ -35,12 +35,22 @@ export const ORA_PER_OCCASIONE: Record<Occasione, number> = {
   ufficio: 8, quotidiano: 9, casa: 10, palestra: 18, appuntamento: 19, formale: 19, festivita: 19
 };
 
+/** Dopo la mezzanotte «Oggi» è la giornata che comincia (scelta dell'utente, 30/12): finché non sono le 8 il profumo si
+    sceglie per quando si esce, non per quell'ora. Dalle 8 in poi «Oggi» è adesso. Vale anche per CheMetto (ponte/outfit.ts). */
+export const INIZIO_GIORNATA = 8;
+export const primaDellaGiornata = (d = new Date()) => d.getHours() < INIZIO_GIORNATA;
+export function inizioOggi(d = new Date()): Date {
+  const da = new Date(d);
+  if (primaDellaGiornata(da)) da.setHours(INIZIO_GIORNATA, 0, 0, 0);
+  return da;
+}
+
 /** Da quando il profumo starà sulla pelle. «Stasera» è una scelta nuova rispetto all'app di oggi:
     oggi alle 19, o adesso se è già più tardi. Il punteggio poi è lo stesso. */
 export function inizioPer(quando: Quando | Date, occ: Occasione): Date {
   if (quando instanceof Date) return quando; // un giorno preciso (il piano della settimana, col Diario)
   const d = new Date();
-  if (quando === "oggi") return d;
+  if (quando === "oggi") return inizioOggi(d);
   if (quando === "stasera") {
     if (d.getHours() < 19) d.setHours(19, 0, 0, 0);
     return d;
@@ -69,7 +79,7 @@ export function occasioneProbabile(quando: Quando, meteo: Meteo | null = null): 
     const g = (new Date().getDay() + 1) % 7;
     return g >= 1 && g <= 5 ? "ufficio" : "quotidiano";
   }
-  const a = adesso(quando === "stasera" ? inizioPer("stasera", "casa") : new Date(), meteo),
+  const a = adesso(quando === "stasera" ? inizioPer("stasera", "casa") : inizioOggi(), meteo),
     g = a.giorno,
     feriale = g >= 1 && g <= 5;
   if (a.momento === "sera") return g === 5 || g === 6 ? "appuntamento" : "casa";
@@ -174,12 +184,13 @@ function stagioneDelMomento(da: Date, f: Finestra | null): { w: Record<NomeStagi
   STAGIONI.forEach((k) => (w[k] = (1 - kt) * cal[k] + kt * temp[k]));
   return { w: norm(w), T };
 }
-/** Senza previsione oraria (posizione mai data, o rete assente) vale il meteo di adesso, solo per oggi. */
+/** Senza previsione oraria (posizione mai data, o rete assente) vale il meteo di adesso, solo per oggi e non di notte
+    (prima delle 8 si sceglie per la giornata: allora conta il calendario). */
 function finestraPer(p: Profumo, da: Date, quando: Quando | Date, meteo: Meteo | null): Finestra | null {
   let f = finestraMeteo(meteo, da, durataSullaPelle(p));
   // oltre i tre giorni e mezzo la previsione è meno affidabile: la temperatura pesa meno del calendario
   if (f && da.getTime() - Date.now() > 3.5 * 864e5) f = { ...f, incerto: true };
-  if (f || quando !== "oggi") return f;
+  if (f || quando !== "oggi" || primaDellaGiornata()) return f;
   const m = adesso(new Date(), meteo).meteo;
   if (!m) return null;
   return {

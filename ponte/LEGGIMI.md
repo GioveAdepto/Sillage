@@ -263,7 +263,7 @@ merito con l'outfit e `VARIA` guardano il punteggio del giorno (`r`). Con tono s
   ponte. Dal 18/12: lavoro, riunione, conferenza, colloquio → ufficio; elegante, cerimonie, teatro, cena elegante e cena
   di lavoro → formale; ristorante e appuntamento → appuntamento; compleanno, festa, discoteca → festività; sport e
   trekking → palestra; il resto → quotidiano); di sera
-  si parte dalle 19, domani all'ora dell'occasione, come in Consigliami. Il meteo lo prende il ponte da Open-Meteo
+  si parte dalle 19, oggi prima delle 8 si parte dalle 8 (`inizioOggi`: dopo mezzanotte è la giornata che comincia, 30/12), domani all'ora dell'occasione, come in Consigliami. Il meteo lo prende il ponte da Open-Meteo
   (al più 1,5 secondi, se no vale il calendario).
 - **L'abbinamento**: i colori dei capi diventano toni (scuri e caldi, scuri, chiari e caldi, pastello, chiari,
   verdi, blu, caldi; i grigi di mezzo non contano) e i toni gli accordi che vanno d'accordo (`AFFINI`). Dentro un
